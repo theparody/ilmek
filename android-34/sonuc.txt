@@ -16,3 +16,8 @@ tekrar: 12-24 10:09:29.646 I/ILMEK   ( 2439): ipucu <> Sola ya da sağa kaydır
 12-24 10:10:22.122 I/ILMEK   ( 2439): ipucu ^ Yukarı kaydır, zıpla
 12-24 10:11:14.947 I/ILMEK   ( 2439): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
 tekrar: 12-24 10:11:14.947 I/ILMEK   ( 2439): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 10:11:14.947 I/ILMEK   ( 2439): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 10:12:05.305 I/ILMEK   ( 2439): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+tekrar: 12-24 10:12:05.305 I/ILMEK   ( 2439): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 10:12:05.305 I/ILMEK   ( 2439): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 10:12:44.546 I/ILMEK   ( 2439): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
