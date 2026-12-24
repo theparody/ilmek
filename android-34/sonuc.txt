@@ -10,3 +10,4 @@ Activity: com.febihub.ilmek/.AnaEkran
 TotalTime: 1771
 WaitTime: 1779
 Complete
+OLMADI: süre doldu
