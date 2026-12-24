@@ -4,3 +4,5 @@
 12-24 09:29:29.105 I/ILMEK   ( 2100): ekran KOS
 12-24 09:29:29.137 I/ILMEK   ( 2100): kare 300.0 ms, kalite 0
 12-24 09:30:12.281 I/ILMEK   ( 2100): ipucu <> Sola ya da sağa kaydır
+12-24 09:34:57.249 I/ILMEK   ( 2100): ekran DUR
+12-24 09:35:22.924 I/ILMEK   ( 2100): ekran KOS
