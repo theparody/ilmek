@@ -29,14 +29,15 @@ class Diyar(val ad: String, val desen: Int, yo: IntArray, ya: IntArray, qo: IntA
 }
 
 /** Engel türleri: yarım en, boy, yarım derinlik */
-enum class Tur(val w: Double, val h: Double, val d: Double) {
+enum class Tur(val w: Double, val h: Double, val d: Double, /** altından yuvarlanılan boşluk */ val alt: Double = 0.0) {
     MAKARA(.8, 2.1, .6), MAKAS(.6, 2.3, .35), DUGME(.9, 1.9, .25), KULAH(.85, 2.2, .65), UTU(1.75, 1.9, .5), MEZURA(3.1, 3.1, .2), HALKA(.7, 1.8, .35), GUVE(.85, 2.2, .3),
     SISLER(.8, 2.1, .5), SEPET(.88, 2.0, .7), PUSKUL(.7, 2.1, .5), PATI(.85, 2.4, .7), DEVPATI(3.1, 2.8, 1.0), /** kızgın ütünün buharı */ BUHAR(.85, 3.4, .5), DEVBUHAR(3.1, 3.4, .5),
     IGNELER(.85, .95, .3), YUKSUK(.7, 1.0, .6), KANCA(1.7, .85, .2), FERMUAR(3.1, .75, .35), SILINDIR(.95, 1.0, .45), PONPONLAR(.85, .85, .4), KOZA(.88, .95, .45),
+    /** asılı çamaşır: altından yuvarlan */ CAMASIR(.95, 2.75, .15, .95), /** çıta: üstünden atla ya da altından yuvarlan */ CITA(.95, 1.5, .15, .9),
     DELIK(0.0, 0.0, 0.0),
     /** üstünde koşulan uzun kumaş yığını */ BALYA(.95, 1.9, 8.0)
 }
-enum class Es { BONCUK, IPLIK, MIKNATIS, NAZAR, DEV, SIRMA, HALI, SANDIK }
+enum class Es { BONCUK, IPLIK, MIKNATIS, NAZAR, DEV, SIRMA, HALI, SANDIK, /** yüksek zıplatan yaylar */ YAY, /** düğmeden kaykay */ KAYKAY, /** günün kelimesinin harfi */ HARF, /** alt dünyaya açılan kasnak */ GECIT }
 
 object Dunya {
     private fun c(vararg a: Int) = a
@@ -61,25 +62,75 @@ object Dunya {
     val SAPKA = listOf(Sapka("Şapkasız", 0), Sapka("Bere", 300), Sapka("Hasır şapka", 600), Sapka("Fes", 900), Sapka("Pervane", 1400), Sapka("Kedi kulağı", 1800), Sapka("Silindir", 2400), Sapka("Taç", 4000))
     class Guc(val ad: String, val a: String)
     val GUC = listOf(Guc("Sıkı sarım", "İp koşusunda ip yavaş biter"), Guc("Mıknatıs", "Boncukları çeker"), Guc("Dev yumak", "Engelleri ezer"), Guc("Sırma", "İki kat puan"),
-        Guc("Uçan halı", "Yolun üstünden uçar"), Guc("Uğurlu başlangıç", "Koşuya nazar boncuğuyla başlama şansı"), Guc("Bereket", "Bazı boncuklar iki sayılır"))
+        Guc("Uçan halı", "Yolun üstünden uçar"), Guc("Uğurlu başlangıç", "Koşuya korumayla başlama şansı"), Guc("Bereket", "Bazı boncuklar iki sayılır"))
     val BED = intArrayOf(120, 300, 650, 1300, 2400)
-    class GorevT(val k: Char, val t: String, val n: Int)
-    val GOR = listOf(GorevT('d', "Tek koşuda % metre koş", 400), GorevT('b', "Tek koşuda % boncuk topla", 80), GorevT('f', "Tek koşuda % kez öbür yüze dal", 8), GorevT('p', "Tek koşuda % kez iğne deliğinden geç", 2),
-        GorevT('k', "Dev yumakla % engel ez", 5), GorevT('t', "Çarpmadan % metre koş", 300), GorevT('m', "Dikiş makinesini % kez atlat", 1), GorevT('h', "Uçan halıda % boncuk topla", 20), GorevT('c', "Kediden % kez kaç", 1), GorevT('o', "Tek koşuda % boss atlat", 2))
+    /** görev: sayaç harfi, yazı, ilk hedef, her turda artış, koşular boyunca toplanır mı */
+    class GorevT(val k: Char, val t: String, val n: Int, val a: Int, val top: Boolean)
+    val GOR = listOf(GorevT('d', "Tek koşuda % metre koş", 400, 300, false), GorevT('b', "Tek koşuda % boncuk topla", 70, 50, false), GorevT('b', "Toplam % boncuk topla", 250, 250, true), GorevT('z', "% kez zıpla", 25, 20, true), GorevT('y', "% kez yuvarlan", 15, 15, true),
+        GorevT('r', "% balyanın üstünde koş", 4, 4, true), GorevT('g', "% güç topla", 4, 4, true), GorevT('u', "% kez kıl payı kurtul", 5, 5, true), GorevT('o', "% boss atlat", 1, 1, true), GorevT('a', "Alt dünyaya % kez gir", 1, 2, true), GorevT('s', "% sandık aç", 2, 2, true),
+        GorevT('k', "% kez kaykaya bin", 1, 2, true), GorevT('c', "Kediden % kez kurtul", 1, 2, true), GorevT('q', "% boncuk dizisini eksiksiz topla", 5, 6, true), GorevT('t', "Tökezlemeden % metre koş", 300, 250, false))
+    /** ilk setler elle dizili: iki tanıdık iş, bir yenisi */
+    val SET = listOf(intArrayOf(2, 3, 0), intArrayOf(4, 1, 11), intArrayOf(5, 6, 9), intArrayOf(13, 2, 8), intArrayOf(10, 7, 0), intArrayOf(12, 5, 14), intArrayOf(1, 9, 13))
+    val KELIME = listOf("KİLİM", "YUMAK", "MAKAS", "İPEK", "DANTEL", "KUMAŞ", "MAKARA", "NAKIŞ", "PAMUK", "ATLAS", "KADİFE", "PÜSKÜL", "İLMEK", "KETEN")
 }
-class Gorev(i: Int) {
-    private val g = Dunya.GOR[i % Dunya.GOR.size]; private val v = i / Dunya.GOR.size
-    val k = g.k; val n = if (g.k == 'm' || g.k == 'c') 1 + v else if (g.k == 'o') 2 + v else (g.n * (1 + v * .5)).roundToInt(); val t = g.t.replace("%", n.toString()); val o = 60 + 40 * v
+class Gorev(set: Int, i: Int) {
+    private val g = Dunya.GOR[Dunya.SET[set % Dunya.SET.size][i]]; private val v = set / Dunya.SET.size
+    val k = g.k; val top = g.top; val n = g.n + g.a * v; val t = g.t.replace("%", n.toString())
+}
+/** ekranda gösterilen görev: yapılan ve hedef */
+class GorevD(val t: String, val v: Double, val n: Int, val bitti: Boolean)
+
+/** Yol kalıbı: her satır üç şerit, yakından uzağa. # uzun engel, _ atla, ^ yuvarlan, = ikisi de, R rampalı balya, T balya, M üstüne gelen balya */
+class Kalip(val zor: Int, s: String) { val r = s.split(" ") }
+object Yol {
+    val K = listOf(
+        Kalip(0, "#.. ... ... ..#"), Kalip(0, "..# ... ... _.."), Kalip(0, "#.# ... ... ..."),
+        Kalip(1, "#.# ... ... .## ... ... ##."), Kalip(1, "___ ... ... ... #.."), Kalip(1, "^^^ ... ... ... ___"), Kalip(1, "#_# ... ... #.#"), Kalip(1, "=== ... ... .#."), Kalip(1, "R.. T.. T.. T.. ... ..."),
+        Kalip(1, "T.T T.T T.T ... ..."), Kalip(1, ".#. ... ... #.# ... ... .#."), Kalip(1, "T.. T.. T._ ... ... ^.. ..."), Kalip(1, "#^. ... ... .^# ... ..."), Kalip(1, ".R. .T. .T. .T. ... ..."), Kalip(1, "_#. ... ... .#_ ... ... _._"),
+        Kalip(2, "R.T T.T T.T T.. T.. ... ..."), Kalip(2, "#^# ... ... _#_ ... ... #=#"), Kalip(2, ".RT .TT .TT .T. ... ..."), Kalip(2, "M.. M.. M.. ... ... ..."), Kalip(2, "T#. T.. T.. T.# T.. ... ..."), Kalip(2, "___ ... ... ^^^ ... ... ___"),
+        Kalip(2, "TRT TTT TTT T.T ... ..."), Kalip(2, "^.# ... ... #.^ ... ... ^.#"), Kalip(2, "_^_ ... ... ^_^ ... ..."), Kalip(2, "RT. TT. TT. .T# .T. ... ..."), Kalip(2, "M.R M.T M.T ..T ... ... ..."), Kalip(2, "T.T T.T T.T ... .#. ... ... #.#"),
+        Kalip(3, "R#T T.T T.T TTT TTT .T. .T. ... ..."), Kalip(3, "T_T T.T T.T T^T T.T ... ..."), Kalip(3, "M.M M.M M.M ... ... ..."), Kalip(3, "#_# ... ... #^# ... ... #_# ... ..."), Kalip(3, "TM. TM. TM. T.. T.# ... ..."), Kalip(3, "R.. T#. T.. T.# TT. TT. .T. .T. ... ..."),
+        Kalip(3, "=#^ ... ... _=# ... ... #_= ... ..."), Kalip(3, "T.T T_T T.T T.T T=T T.T ... ..."), Kalip(3, "##. ... .## ... ##. ... ..."), Kalip(3, "^^^ ... ... #_# ... ... ^#^ ... ..."), Kalip(3, "TRT TTT TTT #T# .T. ... ... ___ ..."), Kalip(3, "M#. M.. M.. ..# ... .M. #M. .M. ... ... ..."))
+    private fun t(c: Char) = c == 'T' || c == 'R' || c == 'M'
+    /** kalıptan geçen güvenli yolu bulur: her satır için şerit, kat (1 balya üstü) ve hareket (0 yok, 1 atla, 3 yuvarlan); yol yoksa boş */
+    fun coz(r: List<String>, l0: Int, rn: Random): List<IntArray> {
+        // durum: şerit 0..2, kat, dinlenme (hareketten ya da balyadan inişten sonra)
+        fun gec(i: Int, l: Int, k: Int, d: Int): List<IntArray> {
+            val o = ArrayList<IntArray>(); val q = r[i]; val e = if (i > 0) r[i - 1] else "..."
+            for (n in max(0, l - 1)..min(2, l + 1)) { val c = q[n]
+                if (k == 1) { if (t(c) && t(e[n])) o.add(intArrayOf(n, 1, 0, 0)) else if (c == '.' && (n == l || e[n] == '.')) o.add(intArrayOf(n, 0, 1, 0)); continue }
+                if (n != l && t(e[n])) continue
+                if (c == '.') o.add(intArrayOf(n, 0, max(0, d - 1), 0)) else if (n == l && d == 0) when (c) { 'R' -> o.add(intArrayOf(n, 1, 0, 0)); '_' -> o.add(intArrayOf(n, 0, 1, 1)); '^' -> o.add(intArrayOf(n, 0, 1, 3)); '=' -> { o.add(intArrayOf(n, 0, 1, 1)); o.add(intArrayOf(n, 0, 1, 3)) } }
+            }
+            return o
+        }
+        val iyi = HashMap<Int, Boolean>()
+        fun biter(i: Int, l: Int, k: Int, d: Int): Boolean = if (i == r.size) k == 0 else iyi.getOrPut(i * 100 + l * 10 + k * 3 + d) { gec(i, l, k, d).any { biter(i + 1, it[0], it[1], it[2]) } }
+        if (!biter(0, l0 + 1, 0, 0)) return listOf()
+        val y = ArrayList<IntArray>(); var l = l0 + 1; var k = 0; var d = 0; val ust = rn.nextDouble() < .65; val gez = rn.nextDouble() < .5
+        for (i in r.indices) {
+            val a = gec(i, l, k, d).filter { biter(i + 1, it[0], it[1], it[2]) }
+            // balya varsa çoğu kez üstüne çık; yoksa çoğu kez aynı şeritte kal
+            fun p(x: IntArray) = (if (ust && x[1] == 1) 4.0 else 0.0) + (if (x[3] != 0) .6 else 0.0) + (if (x[0] == l) (if (gez) .3 else 1.0) else 0.0) + rn.nextDouble() * .8 + (if (ust && k == 0 && x[0] != l && i + 1 < r.size && r[i + 1][x[0]] == 'R') 3.0 else 0.0)
+            val s = a.maxByOrNull { p(it) }!!; y.add(intArrayOf(s[0] - 1, s[1], s[3])); l = s[0]; k = s[1]; d = s[2]
+        }
+        return y
+    }
 }
 
 /** Kalıcı kayıt */
 class Kayit {
-    var e = 0L; var z = 0.0; var p = 0L; var g = IntArray(7); var k = 1; var r = 0; var hk = 1; var h = 0; var m = intArrayOf(0, 1, 2)
+    var e = 0L; var z = 0.0; var p = 0L; var g = IntArray(7); var k = 1; var r = 0; var hk = 1; var h = 0
+    /** görev seti, bitenler (bit), toplanan ilerleme; set sayısı kalıcı puan çarpanıdır */ var set = 0; var gm = 0; val gi = DoubleArray(3); val cr get() = min(30, 1 + set)
+    /** eldeki kaykay */ var kay = 3
+    /** günün kelimesi: gün, bulunan harfler, art arda gün, son tamamlanan gün */ var hg = 0; var hb = 0; var hs = 0; var hl = 0
+    /** sonsuz koşunun öğreticisi bitti mi */ var yo = false
+   
     var o = false; var d = false; var q = 0; var muzik = true; var efekt = true; var titre = true; var gunG = 0; var gunE = 0L; var kosu = 0
     /** sonsuz koşu mu seçili, onun rekorları */ var son = true; /** gösterilen dalış ipucu sayısı */ var dl = 0; var se = 0L; var sz = 0.0
     /** en iyi koşuların kumaşları: "puan;gün;ilmekler" */
     var ar = ArrayList<String>()
-    fun yaz() = listOf("e" to e, "z" to z, "p" to p, "g" to g.joinToString(","), "k" to k, "r" to r, "hk" to hk, "h" to h, "m" to m.joinToString(","), "o" to o, "d" to d, "q" to q, "mu" to muzik, "ef" to efekt, "ti" to titre, "gg" to gunG, "ge" to gunE, "ks" to kosu, "sn" to son, "dl" to dl, "se" to se, "sz" to sz, "ar" to ar.joinToString("|"))
+    fun yaz() = listOf("e" to e, "z" to z, "p" to p, "g" to g.joinToString(","), "k" to k, "r" to r, "hk" to hk, "h" to h, "gs" to set, "gm" to gm, "gi" to gi.joinToString(","), "ky" to kay, "hg" to hg, "hb" to hb, "hs" to hs, "hl" to hl, "yo" to yo, "o" to o, "d" to d, "q" to q, "mu" to muzik, "ef" to efekt, "ti" to titre, "gg" to gunG, "ge" to gunE, "ks" to kosu, "sn" to son, "dl" to dl, "s2" to se, "sz" to sz, "ar" to ar.joinToString("|"))
         .joinToString("\n") { "${it.first}=${it.second}" }
     fun oku(s: String) {
         for (l in s.lines()) try {
@@ -88,9 +139,8 @@ class Kayit {
                 "e" -> e = v.toLong(); "z" -> z = v.toDouble(); "p" -> p = v.toLong(); "k" -> k = v.toInt() or 1; "hk" -> hk = v.toInt() or 1
                 "r" -> r = kis(v.toInt(), 0, Dunya.IPL.size - 1); "h" -> h = kis(v.toInt(), 0, Dunya.SAPKA.size - 1)
                 "g" -> v.split(",").forEachIndexed { i, x -> if (i < g.size) g[i] = kis(x.toInt(), 0, 5) }
-                "m" -> v.split(",").map { it.toInt() }.let { if (it.size == 3) m = it.toIntArray() }
                 "o" -> o = v == "true"; "d" -> d = v == "true"; "q" -> q = v.toInt(); "mu" -> muzik = v == "true"; "ef" -> efekt = v == "true"; "ti" -> titre = v == "true"
-                "gg" -> gunG = v.toInt(); "ge" -> gunE = v.toLong(); "ks" -> kosu = v.toInt(); "dl" -> dl = v.toInt(); "sn" -> son = v == "true"; "se" -> se = v.toLong(); "sz" -> sz = v.toDouble(); "ar" -> ar = ArrayList(v.split("|").filter { it.count { c -> c == ';' } == 2 })
+                "gg" -> gunG = v.toInt(); "ge" -> gunE = v.toLong(); "ks" -> kosu = v.toInt(); "dl" -> dl = v.toInt(); "sn" -> son = v == "true"; "s2" -> se = v.toLong(); "gs" -> set = max(0, v.toInt()); "gm" -> gm = v.toInt() and 7; "gi" -> v.split(",").forEachIndexed { i, x -> if (i < 3) gi[i] = x.toDouble() }; "ky" -> kay = max(0, v.toInt()); "hg" -> hg = v.toInt(); "hb" -> hb = v.toInt(); "hs" -> hs = v.toInt(); "hl" -> hl = v.toInt(); "yo" -> yo = v == "true"; "sz" -> sz = v.toDouble(); "ar" -> ar = ArrayList(v.split("|").filter { it.count { c -> c == ';' } == 2 })
             }
         } catch (_: Exception) {}
     }
@@ -106,7 +156,7 @@ class Engel(val m: Tur, val x: Double, val z: Double, val s: Int, val f: Double,
     /** balyanın önünde cetvelden rampa var mı */ var rampa = false
     var dogum = -1.0; var ses = -9.0; var ez: Savrul? = null
 }
-class Esya(val m: Es, var x: Double, var y: Double, var z: Double, var s: Int, val f: Double) { var al = false }
+class Esya(val m: Es, var x: Double, var y: Double, var z: Double, var s: Int, val f: Double) { var al = false; /** boncuk dizisi */ var gr = 0; /** harfin sırası, geçidin bitişi */ var n = 0.0 }
 class Parca(val m: Int, var x: Double, var y: Double, var z: Double, val a: Double, var b: Double, val c: Double, var r: Double, val q: Double, var t: Double, val k: Renk, val s: Double)
 class Iz(val x0: Double, val z0: Double, val x1: Double, val z1: Double, val s: Int)
 class Dalga(val z: Double, val a: Int, val b: Int) { var t = 0.0; val r get() = 60 * t + 170 * t * t }
@@ -114,17 +164,20 @@ class Olay { /** x makas, g güve kraliçesi, u ütü */ var tur = ' '; var t = 
 class Oyuncu(var dt: Double, val kz: Double) {
     var x = 0.0; var l = 0; var y = 0.0; var vy = 0.0; var g = 40.0; var s = 0; var ip = 100.0; var inv = 0.0; var dal = 0.0; var buf = -9.0; var faz = 0.0; var eg = 0.0
     var kal = 0; var big = 0.0; var bigR = 0.0; var mag = 0.0; var x2 = 0.0; var kb = 0; var olu = 0.0; var yon = PI; var yv = 0.0; var sq = 0.0; var son = 0.0; var xs = Double.NaN
-    var gt = 0; var dr = 0; var bs = 0; var dus = false; var dv = false; var gd = false; var di = false; var rk = false; var yr = false; var gs = 0
+    var dr = 0; var bs = 0; var dus = false; var dv = false; var gd = false; var di = false; var rk = false; var yr = false; var gs = 0
     /** ayak bastığı yükseklik */ var zem = 0.0
     /** alt dünyada kalma süresi (1 dolunay) */ var ay = 1.0; var ayAc = false
     /** kedi peşinde: kalan saniye */ var kov = 0.0; var kovR = 0.0; /** arkadaki kedinin görünürlüğü */ var kedR = 0.0; var yaka = false
     /** koşu nasıl bitti: 0 ip bitti, 1 çarptı, 2 yırtığa düştü, 3 kedi yakaladı */ var neden = 0
     val yerde get() = p0 && vy == 0.0; private val p0 get() = y <= zem + .02
+    /** yuvarlanma */ var yuv = 0.0; var yuvR = 0.0; /** yaylı ayakkabı ve kaykay süresi */ var yay = 0.0; var kay = 0.0; var bS = 0.0; var bE = 0.0; var ust = false
     var hal = 0.0; var halR = 0.0; val yuk get() = 4.3 * halR * halR * (3 - 2 * halR)
 }
 class Sayac { var d = 0.0; var b = 0; var f = 0; var p = 0; var k = 0; var t = 0.0; var tt = 0.0; var m = 0; var c = 0; var h = 0; var o = 0; var pu = 0.0
-    fun al(q: Char): Double = when (q) { 'd' -> d; 'b' -> b.toDouble(); 'f' -> f.toDouble(); 'p' -> p.toDouble(); 'k' -> k.toDouble(); 't' -> t; 'm' -> m.toDouble(); 'h' -> h.toDouble(); 'o' -> o.toDouble(); else -> c.toDouble() } }
-class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0; val cv = ArrayList<Char>(); var dv = false }
+    private val say = IntArray(128); fun art(q: Char) { say[q.code]++ }
+    fun al(q: Char): Double = when (q) { 'd' -> d; 'b' -> b.toDouble(); 't' -> t; 'o' -> o.toDouble(); 'c' -> c.toDouble(); else -> say[q.code].toDouble() } }
+class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0; val cv = ArrayList<Char>(); var dv = false
+    /** sonsuz koşu: son kalıplar, moladan beri kalıp, sıradaki mola, geçit ve harf */ val sonK = ArrayDeque<Int>(); var kn = 0; var mola = 3; var bo = 420.0; var bz = 0.0; var hf = 180.0; var gr = 0; var asama = 0 }
 class Adim(val z: Double, val sn: Double, val kosul: () -> Boolean, val ok: String, val t: String, val yavas: Boolean = true)
 enum class St { MENU, KOS, DUR, SON, DUKKAN, ARSIV, AYAR }
 
@@ -147,7 +200,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     fun dif(z: Double) = 1 - exp(-max(z, 0.0) / 2400); fun hizZ(z: Double) = 13.5 + 15.5 * dif(z)
     fun und(z: Double) = sin(z * .07) * .4 + sin(z * .031 + 1) * .6
     fun bio(z: Double) = floor(max(z, 0.0) / BL).toInt() % Dunya.D.size
-    fun kat() = (1 + min(7, p.kb / 30)) * (if (p.x2 > 0) 2 else 1)
+    fun kat() = (if (sonsuz) ky.cr else 1 + min(7, p.kb / 30)) * (if (p.x2 > 0) 2 else 1)
     fun kaydet() = sakla(ky.yaz())
     fun bildir(s: String) { bildirim = s; bildirimNo++ }
     fun ipucu(s: String = "", k: String = "") { ipuc = s; ipucOk = k }
@@ -158,7 +211,8 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     fun yeni() {
         pz = 0.0; hz = 0.0; zm = 1.0; ss = 0.0; ds.clear(); ob = ArrayList(); it = ArrayList(); fx = ArrayList(); iz.clear(); ol = ArrayList(); olZ = 0.0; dl = null
         p = Oyuncu(sr, if (sonsuz) ky.sz else ky.z); S = Sayac(); ur = Uretec(); bs = Olay(); bosAd = ""; mk = Olay(); kd = Olay(); og = null; yol = Random(if (gunluk) gun() * 7919L else System.nanoTime())
-        if (!ky.o) ogretici(); while (ur.z < 160) sira()
+        setNo = ky.set; gMaske = ky.gm; gBanka.fill(0.0); dizi.clear(); if (ky.hg != gun()) { ky.hg = gun(); ky.hb = 0 }
+        if (sonsuz && !ky.yo) ogreticiS() else if (!ky.o && !sonsuz) ogretici(); while (ur.z < 160) sira()
     }
     /** bugünün numarası: günün kilimi herkes için aynı yoldur */
     fun gun(): Int { val t = java.util.Calendar.getInstance(); return t.get(java.util.Calendar.YEAR) * 10000 + (t.get(java.util.Calendar.MONTH) + 1) * 100 + t.get(java.util.Calendar.DAY_OF_MONTH) }
@@ -173,17 +227,106 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             Adim(166.0, .62, { p.s == 0 }, "_", "Şimdi aşağı kaydır, geri dal"), Adim(208.0, 2.2, { pz > 207 }, "", if (sonsuz) "Alt dünyada boncuk üç kat,|sandıklar da orada. Kedi inemez" else "Makaradaki ip senin canın.|Küçük yumakları topla", false))
         ogi = 0; ur.z = 214.0; ur.l = 1; ur.ip = 300.0
     }
+    private fun ogreticiS() {
+        koy(Tur.MAKARA, 0.0, 48.0, 0); koy(Tur.FERMUAR, 0.0, 86.0, 0); for (i in -1..1) koy(Tur.CAMASIR, i.toDouble(), 126.0, 0); koy(Tur.BALYA, 0.0, 172.0, 0) { d = 10.0; rampa = true }; koy(Tur.BALYA, 1.0, 172.0, 0) { d = 10.0 }
+        for (q in listOf(intArrayOf(52, 76, -1), intArrayOf(92, 118, 0), intArrayOf(132, 158, 0))) { var z = q[0].toDouble(); while (z < q[1]) { esya(Es.BONCUK, q[2] * LW, .7, z, 0); z += 1.8 } }; var z = 163.0; while (z < 181) { esya(Es.BONCUK, 0.0, .7 + 1.9 * min(1.0, (z - 162) / RAMPA), z, 0); z += 1.8 }
+        og = listOf(Adim(48.0, .62, { p.l != 0 }, "<>", "Sola ya da sağa kaydır"), Adim(86.0, .42, { p.vy > 0 }, "^", "Yukarı kaydır, zıpla"), Adim(126.0, .4, { p.yuv > 0 }, "_", "Aşağı kaydır,|altından yuvarlan"),
+            Adim(160.0, 1.5, { pz > 160 }, "", "Rampadan çık,|balyaların üstünde koş", false), Adim(204.0, 1.6, { p.kay > 0 || pz > 204 }, "", "Çift dokun: kaykay|bir çarpmayı siler", false))
+        ogi = 0; ur.z = 214.0; ur.l = 0; ur.asama = 2; if (ky.kay < 3) ky.kay = 3
+    }
+    // ----- sonsuz koşu: ısınma, alıştırma, ödül, sonra kalıplar ve aralarında mola -----
+    private var setNo = 0; private var gMaske = 0; private val gBanka = DoubleArray(3); private val dizi = HashMap<Int, Int>()
+    val kelime get() = Dunya.KELIME[(ky.hg / 10000 * 372 + ky.hg / 100 % 100 * 31 + ky.hg % 100) % Dunya.KELIME.size]
+    /** kelimenin bulunan harfleri; bulunmayanlar kısa çizgi */ fun kelimeDurum() = kelime.mapIndexed { i, c -> if (ky.hb shr i and 1 == 1) c else '-' }.joinToString(" ")
+    val kelimeTamam get() = ky.hb == (1 shl kelime.length) - 1
+    private fun sonsuzSira() {
+        val z = ur.z; val v = hizZ(z); val d = dif(z)
+        when {
+            ur.asama == 0 -> { ur.asama = 1; mola(v * 3.2, 0) }
+            ur.asama == 1 -> { ur.asama = 2; kalip(0); mola(v * 2.4, 2) }
+            // alt dünyadan çıkış noktası boş olsun
+            ur.bz > 0 && z > ur.bz - v * 5.2 -> { mola(ur.bz + v * 1.7 - z, 0); ur.bz = 0.0 }
+            ur.kn >= ur.mola -> {
+                ur.kn = 0; ur.mola = 3 + yol.nextInt(3)
+                if (ur.bz == 0.0 && z > ur.mk) {
+                    if (ur.cv.isEmpty()) ur.cv.addAll("mxgu".toList().shuffled(Random(yol.nextLong())))
+                    mola(v * 1.2, 0); ur.m = ur.cv.removeAt(0); ur.n = if (ur.m == 'm') 12 else 9; ur.a = 0; ur.s = 0; ur.dv = false; ur.z0 = ur.z; ur.mk = ur.z + 1000 + r() * 250
+                } else if (ur.bz == 0.0 && z > ur.bo) gecit(v) else mola(v * (1.9 - .5 * d), 1)
+            }
+            else -> { ur.kn++; val q = r(); kalip(if (z < 330) 1 else if (z < 850) (if (q < .45) 1 else 2) else if (q < .16) 1 else if (q < .58 - .2 * d) 2 else 3) }
+        }
+    }
+    private fun kalip(zor: Int) {
+        val v = hizZ(ur.z); val U = v * kar(.41, .35, dif(ur.z)); val aday = Yol.K.indices.filter { Yol.K[it].zor == zor && it !in ur.sonK }; val n = aday[yol.nextInt(aday.size)]; ur.sonK.add(n); if (ur.sonK.size > 4) ur.sonK.removeFirst()
+        val ters = yol.nextBoolean(); val r = listOf("...", "...") + Yol.K[n].r.map { if (ters) it.reversed() else it }; val y = Yol.coz(r, ur.l, yol); if (y.isEmpty()) return
+        val B = Dunya.D[bio(ur.z)]; fun zz(i: Int) = ur.z + (i + .5) * U
+        for (l in 0..2) {
+            var i = 0
+            while (i < r.size) {
+                val c = r[i][l]
+                if (c in "TRM") { var j = i; while (j + 1 < r.size && r[j + 1][l] in "TM" && r[j + 1][l] != 'R' && (c == 'M') == (r[j + 1][l] == 'M')) j++; val b = ur.z + i * U; val yy = max(3.0, floor((j - i + 1) * U / 2)); koy(Tur.BALYA, l - 1.0, b + yy, 0) { this.d = yy; rampa = c == 'R'; if (c == 'M') k = .55 }; i = j + 1; continue }
+                i++
+            }
+        }
+        for (i in r.indices) { val q = r[i]; val z = zz(i)
+            if (q == "___" && yol.nextBoolean()) { koy(Tur.FERMUAR, 0.0, z, 0); continue }
+            for (l in 0..2) when (q[l]) { '#' -> koy(B.uzun[yol.nextInt(B.uzun.size)], l - 1.0, z, 0); '_' -> koy(B.kisa[yol.nextInt(B.kisa.size)], l - 1.0, z, 0); '^' -> koy(Tur.CAMASIR, l - 1.0, z, 0); '=' -> koy(Tur.CITA, l - 1.0, z, 0) }
+        }
+        diz(ur.z, U, r, y, v); ur.z += r.size * U; ur.l = y.last()[0]; ur.s = 0; ur.a = 0
+        izle?.let { f -> y.forEachIndexed { i, q -> f(ur.z - r.size * U + (i + .5) * U, q[0], 0, q[2], if (q[1] == 1) 'r' else 'k') } }
+    }
+    /** boncuklar, güçler ve harfler güvenli yolun üstüne dizilir */
+    private fun diz(z0: Double, U: Double, r: List<String>, y: List<IntArray>, v: Double) {
+        val ara = max(1.75, v * .085); val h = v * kar(.64, .55, dif(z0)) * .46; var i = if (r() < .75) 0 else 2; val n = y.size
+        while (i < n - 1) {
+            val son = min(n - 1, i + 3 + yol.nextInt(4)); val b = z0 + (i + .5) * U; val e = z0 + (son + .5) * U; val ad = ((e - b) / ara).toInt(); val gr = ++ur.gr; var k = 0; val ozel = if (b > ur.gu) 1 else if (!kelimeTamam && b > ur.hf) 2 else 0
+            for (j in 0 until ad) {
+                val z = b + j * ara; val f = (z - z0) / U - .5; val q = kis(floor(f).toInt(), 0, n - 2); val t = f - q; val a = y[q]; val c = y[q + 1]; val x = kar(a[0].toDouble(), c[0].toDouble(), yum(.25, .7, t)) * LW
+                fun kat(m: Int): Double { val w = y[m]; return if (w[1] == 0) 0.0 else if (r[m][w[0] + 1] == 'R') 1.9 * kis((z - (z0 + m * U)) / RAMPA) else 1.9 }
+                var g = kat(if (t < .5) q else q + 1) + .7
+                for (m in q..q + 1) if (y[m][2] == 1) { val u = abs(z - (z0 + (m + .5) * U)); if (u < h) g = max(g, .7 + 2.05 * (1 - (u / h) * (u / h))) } else if (y[m][2] == 3 && abs(z - (z0 + (m + .5) * U)) < 2) g = .5
+                if (ozel > 0 && j == ad / 2) {
+                    if (ozel == 1) { ur.gu = z + 230 + r() * 120; esya(listOf(Es.MIKNATIS, Es.DEV, Es.SIRMA, Es.HALI, Es.YAY, Es.MIKNATIS, Es.KAYKAY)[yol.nextInt(7)], x, g + .3, z, 0) }
+                    else { ur.hf = z + 210 + r() * 90; harfKoy(x, g + .4, z, 0) }
+                    continue
+                }
+                esya(Es.BONCUK, x, g, z, 0); it.last().gr = gr; k++
+            }
+            if (k > 3) dizi[gr] = k; i = son + 1 + yol.nextInt(2)
+        }
+    }
+    private fun harfKoy(x: Double, y: Double, z: Double, s: Int) { val yok = kelime.indices.filter { ky.hb shr it and 1 == 0 && this.it.none { e -> e.m == Es.HARF && !e.al && e.n.toInt() == it } }; if (yok.isEmpty()) return; esya(Es.HARF, x, y, z, s); it.last().n = yok.first().toDouble() }
+    /** nefes payı. tip 0 boş yol, 1 boncuk yılanı ve bazen sandık, 2 ilk ödül */
+    private fun mola(boy: Double, tip: Int) {
+        val v = hizZ(ur.z); val z0 = ur.z + (if (tip == 0) v * .5 else 2.0); val z1 = ur.z + boy; val ara = max(1.75, v * .085); val gr = ++ur.gr; var k = 0; var z = z0; val hedef = if (ur.l != 0) 0 else yan(); var l = ur.l
+        while (z < z1 - 1) { val t = (z - z0) / (z1 - z0); val x = kar(ur.l.toDouble(), hedef.toDouble(), .5 - .5 * cos(t * PI)) * LW; if (tip == 2 && abs(z - (z0 + z1) / 2) < ara * .6 && ur.gu < 9e8) { esya(sec2(), x, 1.0, z, 0); ur.gu = z + 230 } else { esya(Es.BONCUK, x, .7, z, 0); it.last().gr = gr; k++ }; z += ara }
+        if (k > 3) dizi[gr] = k; l = hedef
+        if (tip == 1 && r() < .4) esya(Es.SANDIK, (if (hedef == 0) yan() else 0) * LW, 0.0, z1 - 2, 0)
+        ur.z = z1; ur.l = l; ur.s = 0; ur.a = 0; izle?.invoke(z1, l, 0, 0, 'n')
+    }
+    private fun sec2() = listOf(Es.MIKNATIS, Es.SIRMA, Es.YAY)[yol.nextInt(3)]
+    /** altın kasnak: içinden geçen, engelsiz ve boncuk dolu alt dünyaya düşer */
+    private fun gecit(v: Double) {
+        val z = ur.z + v * 1.5; val l = if (r() < .5) ur.l else kis(ur.l + yan(), -1, 1); val z1 = z + v * 10; var e = ur.z + 2; while (e < z - 2) { esya(Es.BONCUK, kar(ur.l.toDouble(), l.toDouble(), yum(ur.z + 2, z - 4, e)) * LW, .7, e, 0); e += 1.8 }
+        esya(Es.GECIT, l * LW, 0.0, z, 0); it.last().n = z1; ur.bz = z1; ur.bo = z1 + 520 + r() * 250; ur.z = z + v * .5
+        // üç şeritte süzülen boncuk akını
+        e = z + v * .9; var a = l.toDouble(); var b = l; var n = 0; val ara = max(1.5, v * .068); while (e < z1 - v * .5) { if (n % 10 == 0) { a = b.toDouble(); b = if (b != 0) 0 else yan() }; val x = kar(a, b.toDouble(), yum(.35, 1.0, n % 10 / 10.0)); val zi = n % 20 in 6..9; val h = if (zi) .7 + 1.7 * sin((n % 20 - 5.5) / 4 * PI) else .7
+            esya(Es.BONCUK, x * LW, h, e, 1); if (n % 20 >= 12) for (q in -1..1) if (abs(q - x) > .8) esya(Es.BONCUK, q * LW, .7, e, 1); n++; e += ara }
+        esya(Es.SANDIK, b * LW, 0.0, z1 - v * .35, 1); if (!kelimeTamam && r() < .5) harfKoy(0.0, 1.0, (z + z1) / 2, 1)
+        izle?.invoke(ur.z, l, 0, 0, 'n'); ur.l = l; ur.s = 0; ur.a = 0
+    }
     private fun r() = yol.nextDouble()
     private fun yan() = if (yol.nextBoolean()) 1 else -1
     private fun sira() {
+        if (sonsuz && !(ur.n > 0 && ur.m in "mxgu")) { sonsuzSira(); return }
         val d = dif(ur.z); val v = hizZ(ur.z); val q = min(1.0, .35 + ur.z / 700); var a = 0; var dv = false; var l = ur.l; var s = ur.s
         val uzunGece = s == 1 && ur.z - ur.gz > v * 5.2
         if (--ur.n < 0) {
             val r = r()
-            if (ur.z > ur.mk) { // her boss sırayla gelir, sıra her koşuda karışır; sonsuz koşuda kedi zaten arkadadır
-                if (ur.cv.isEmpty()) ur.cv.addAll((if (sonsuz) "mxgu" else "mcxgu").toList().shuffled(Random(yol.nextLong())))
+            if (ur.z > ur.mk) { // her boss sırayla gelir, sıra her koşuda karışır
+                if (ur.cv.isEmpty()) ur.cv.addAll("mcxgu".toList().shuffled(Random(yol.nextLong())))
                 ur.m = ur.cv.removeAt(0); ur.n = if (ur.m == 'm') 13 else 11; ur.kac++; ur.mk = ur.z + 760 }
-            else if (s == 0 && ur.a == 0 && ur.z > 130 && r < (if (sonsuz) .42 else .27)) { balyalar(v, d); return }
+            else if (s == 0 && ur.a == 0 && ur.z > 130 && r < .27) { balyalar(v, d); return }
             else { ur.m = if (ur.z < 200 || r < .55 || s == 1 && r >= .74) 'k' else if (r < .74) 'd' else if (r < .86) 's' else 'h'; ur.n = if (ur.m == 'k') 5 + yol.nextInt(4) else 3 + yol.nextInt(3) }
             ur.z0 = ur.z
         }
@@ -196,7 +339,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             'm' -> if (r() < .85) l = if (l != 0) 0 else yan()
             'x' -> { if (r < .5) a = 2 else l = if (l != 0) -l else yan(); if (a == 0 && l == 0) l = yan() }
             'g' -> { if (r < .36) a = 1 else l = if (l != 0) 0 else yan() }
-            'c', 'u' -> { if (uzunGece || r < .46) { s = s xor 1; dv = true; if (r() < .25) l = kis(l + yan(), -1, 1) } else l = if (l != 0) 0 else yan() }
+            'c', 'u' -> { if (!sonsuz && (uzunGece || r < .46)) { s = s xor 1; dv = true; if (r() < .25) l = kis(l + yan(), -1, 1) } else l = if (l != 0) 0 else yan() }
         }
         if (dv) a = 0; ur.dv = dv
         if (ur.s == 0 && s == 1) ur.gz = z
@@ -298,7 +441,10 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     fun sac(n: Int, x: Double, y: Double, z: Double, g: Double, m: Int, c: () -> Renk) { repeat(n) { fx.add(Parca(m, x, y, z, rast(-g, g), rast(g * .4, g * 1.5), rast(-g * .4, g) + hz * .7, rast(6.0), rast(-9.0, 9.0), rast(.5, 1.1), c(), rast(.6, 1.3))) } }
     private fun onunde(sn: Double) = ob.any { o -> !o.yok && o.ez == null && o.m != Tur.DELIK && o.m != Tur.BALYA && (o.s == p.s || o.s == 2) && o.h > p.y && abs(o.x - p.x) < o.w + .3 && o.z - pz > -.2 && o.z - pz < hz * sn }
     private fun tamam(t: String, n: Int) { if (n == 50) S.p++; p.kb += if (n > 30) 6 else 3; S.pu += n * kat(); ses.tam(); bildir(t + " +" + n * kat()) }
-    private fun zipla() { val t = kar(.64, .55, dif(pz)); p.g = 8 * 2.3 / t / t; p.vy = 4 * 2.3 / t; p.y = max(p.y, p.zem + .03); p.sq = -.35; ses.zipla(); sac(3, p.x, .1, pz, 2.0, 1) { Rk.YU } }
+    private fun zipla() { val b = if (p.yay > 0) 4.3 else 2.3; val t = if (p.yay > 0) .82 else kar(.64, .55, dif(pz)); p.g = 8 * b / t / t; p.vy = 4 * b / t; p.yuv = 0.0; S.art('z'); if (p.yay > 0) ses.yay(); p.y = max(p.y, p.zem + .03); p.sq = -.35; ses.zipla(); sac(3, p.x, .1, pz, 2.0, 1) { Rk.YU } }
+    private fun yuvarlan() { p.yuv = kar(.74, .6, dif(pz)); p.sq = .3; S.art('y'); ses.yuvarla(); sac(3, p.x, p.zem + .1, pz, 2.0, 1) { Rk.YU } }
+    private fun kaykay() { if (!sonsuz || p.kay > 0 || ky.kay <= 0 || p.hal > 0) return; ky.kay--; kaydet(); kaykayBin() }
+    private fun kaykayBin() { p.kay = sure(5); S.art('k'); ses.kaykay(); tit(20); sac(14, p.x, .3 + p.y, pz, 5.0, 0) { sec(ipRenk) }; bildir("Kaykay!") }
     fun dal(sessiz: Boolean = false) {
         if (sr - p.dt < .42 || p.halR > .1) return
         val k = p.big <= 0 && onunde(.4); val koru = if (sr - p.dt > 1.1) .6 else .26; p.dt = sr; p.s = p.s xor 1; p.dal = .36; p.y = 0.0; p.vy = 0.0; p.zem = 0.0; p.inv = max(p.inv, koru); S.f++
@@ -309,20 +455,24 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     fun hamle(a: Char) {
         if (st != St.KOS || p.olu > 0 || bek > 0) return
         when (a) {
-            'l', 'r' -> { val n = kis(p.l + (if (a == 'l') -1 else 1), -1, 1); if (n != p.l) { if (p.big <= 0 && p.halR < .1 && og == null && onunde(.24)) tamam("Kıl payı", 20); p.l = n; ses.serit(n) } }
+            'l', 'r' -> { val n = kis(p.l + (if (a == 'l') -1 else 1), -1, 1); if (n != p.l) { if (p.big <= 0 && p.halR < .1 && og == null && onunde(.24)) { tamam("Kıl payı", 20); S.art('u') }; p.l = n; ses.serit(n) } }
             'u' -> if (p.halR < .1) { if (p.yerde && !p.dus) zipla() else p.buf = sr }
-            'd' -> if (p.halR < .1) { if (!p.yerde) { p.vy = -34.0; p.dv = true } else if (!p.dus) dal() }
+            'k' -> kaykay()
+            'd' -> if (p.halR < .1 && sonsuz) { if (!p.yerde) { p.vy = -34.0; p.dv = true } else if (!p.dus) yuvarlan() } else if (p.halR < .1) { if (!p.yerde) { p.vy = -34.0; p.dv = true } else if (!p.dus) dal() }
         }
     }
     private fun carp(o: Engel?, n: Double, yan: Boolean = false) {
         if (p.inv > 0 || p.olu > 0) return
         if (og != null) { p.inv = 1.0; ss = .3; ses.carp(); return }
+        if (p.kay > 0) { p.kay = 0.0; p.inv = 1.8; ss = .7; tit(40); ses.carp(); if (o != null) ezil(o); sac(20, p.x, .6 + p.y, pz, 8.0, 0) { sec(Rk.RE) }; bildir("Kaykay kurtardı!"); return }
+        // alçak engele çarpan ölmez, tökezler
+        val yan = yan || sonsuz && o != null && o.h < 1.05
         S.tt = 0.0; p.kb = 0; ss = 1.0; tit(60); p.inv = 1.35; ol.add(intArrayOf(p.l, p.s, 1, bio(pz)))
         if (o != null) ezil(o)
         if (p.kal > 0 && o != null) { p.kal--; ses.nazar(); bildir("Nazar çatladı!"); sac(16, p.x, 1.3, pz, 7.0, 2) { sec(NZ) }; p.inv = 1.0; return }
         ses.carp()
         if (o?.m == Tur.GUVE) bildir("Güve ipini kemirdi"); if (o?.m == Tur.BUHAR || o?.m == Tur.DEVBUHAR) bildir("Buhar yaktı!"); if (o?.m == Tur.PATI || o?.m == Tur.DEVPATI) { bildir("Kedi yakaladı!"); ses.miyav(1.35) }
-        if (sonsuz) { if (yan && p.kov <= 0) { p.kov = KOVMA; bildir("Kedi peşinde!"); ses.miyav(1.1) } else { p.yaka = yan || p.kov > 0; olum() } }
+        if (sonsuz) { if (yan && p.kov <= 0) { p.kov = KOVMA; bildir("Kedi yetişti!"); ses.miyav(1.1) } else { p.yaka = yan || p.kov > 0; olum() } }
         else p.ip -= n
         p.yv = if (yan) .45 else .75; sac(16, p.x, 1.0, pz, 7.0, 0) { sec(ipRenk) }; vig[0] = .7; vig[1] = .1; vig[2] = .1; vig[3] = .75
         if (p.ip <= 0 && p.olu == 0.0) olum()
@@ -338,22 +488,23 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             if (o != null) {
                 val u = o.z - pz
                 if (o.kosul()) { ogi++; ipucu() } else if (u < hz * o.sn + 1.2) { if (!o.yavas) { if (!p.gd) { p.gd = true; p.ip = 48.0 } } else hedef = .04; ipucu(o.t, o.ok) } else if (u < hz * (o.sn + .8)) ipucu(o.t, o.ok)
-            } else if (pz > 209) { og = null; ky.o = true; kaydet(); ipucu(); bildir("Artık hazırsın!") }
+            } else if (pz > 207) { og = null; if (sonsuz) ky.yo = true else ky.o = true; kaydet(); ipucu(); bildir("Artık hazırsın!") }
         }
         if (p.olu > 0) hedef = if (p.olu < .5) .4 else 1.0
         zm += (hedef - zm) * (1 - exp(-gt * (if (hedef < .1) 16 else 9))); val dt = gt * zm; sr += dt
         if (kos) { val h = if (p.olu > 0) 0.0 else hizZ(pz) * (if (p.big > 0) 1.35 else if (p.hal > 0) 1.2 else 1.0) * (1 - p.yv * .55); p.yv = max(0.0, p.yv - dt * .85); hz += (h - hz) * (1 - exp(-dt * (if (p.olu > 0) 5 else 4))); pz += hz * dt }
         val v = hz
         // süreler
-        p.inv -= dt; p.dal = max(0.0, p.dal - dt); if (p.big > 0) { p.big -= dt; if (p.big <= 0) { p.inv = 1.2; ses.kon() } }; p.mag = max(0.0, p.mag - dt); p.x2 = max(0.0, p.x2 - dt)
-        if (kos && p.olu == 0.0) { val e = listOf(p.mag, p.big, p.x2, p.hal).filter { it > 0 && it < 3 }.minOrNull(); val n = if (e == null) 0 else ceil(e).toInt(); if (n != sonSn) { sonSn = n; if (n > 0) ses.saat() } }
+        p.inv -= dt; p.dal = max(0.0, p.dal - dt); if (p.big > 0) { p.big -= dt; if (p.big <= 0) { p.inv = 1.2; ses.kon() } }; p.mag = max(0.0, p.mag - dt); p.x2 = max(0.0, p.x2 - dt); p.yuv = max(0.0, p.yuv - dt); p.yuvR += ((if (p.yuv > 0) 1 else 0) - p.yuvR) * (1 - exp(-dt * 22)); if (og == null || !sonsuz) p.yay = max(0.0, p.yay - dt); p.kay = max(0.0, p.kay - dt)
+        if (kos && p.olu == 0.0) { val e = listOf(p.mag, p.big, p.x2, p.hal, p.yay, p.kay).filter { it > 0 && it < 3 }.minOrNull(); val n = if (e == null) 0 else ceil(e).toInt(); if (n != sonSn) { sonSn = n; if (n > 0) ses.saat() } }
         if (p.hal > 0) { p.hal = max(0.0, p.hal - dt); p.halR = min(1.0, p.halR + dt * 1.9) } else if (p.halR > 0) { p.halR -= dt * 1.7; p.inv = max(p.inv, .9); if (p.halR <= 0) { p.halR = 0.0; p.sq = .4; ses.kon(); sac(5, p.x, .1, pz, 3.0, 1) { Rk.YU } } }
         p.kovR += ((if (p.kov > 0 || p.yaka && p.olu > 0) 1 else 0) - p.kovR) * (1 - exp(-dt * (if (p.kov > 0 || p.yaka) 5.0 else .9)))
-        p.kedR += ((if (sonsuz && kos && og == null && (p.s == 0 || p.yaka) && p.halR < .3 && !p.dus) 1 else 0) - p.kedR) * (1 - exp(-dt * (if (p.s == 1) 7.0 else 2.6)))
+        p.kedR += ((if (sonsuz && kos && (og == null && p.s == 0 && !p.dus && (p.kov > 0 || pz < 46) || p.yaka)) 1 else 0) - p.kedR) * (1 - exp(-dt * (if (p.s == 1) 7.0 else 2.6)))
         if (kos && p.olu == 0.0) {
             if (p.kov > 0) { p.kov -= dt; if (p.s == 1) { p.kov = 0.0; S.c++; tamam("Kediyi atlattın", 100) } else if (p.kov <= 0) bildir("Kedi yoruldu") }
             // ay: alt dünyada azalır, üstte dolar
-            if (og == null) { if (p.s == 1 && p.halR < .1) p.ay = max(0.0, p.ay - dt / AY) else p.ay = min(1.0, p.ay + dt / 4.5)
+            if (sonsuz) { p.ay = if (p.s == 1) kis((p.bE - pz) / max(1.0, p.bE - p.bS)) else 1.0; if (p.s == 1 && pz >= p.bE && p.dal == 0.0) { p.dt = -9.0; dal(); p.inv = max(p.inv, 1.25); bildir("Üst dünya") } }
+            else if (og == null) { if (p.s == 1 && p.halR < .1) p.ay = max(0.0, p.ay - dt / AY) else p.ay = min(1.0, p.ay + dt / 4.5)
                 if (p.ay <= 0 && p.yerde && !p.dus && p.halR <= 0) { p.ay = .35; dal(); p.inv = max(p.inv, 1.3); bildir("Ay battı, yukarı!") } }
         }
         p.bigR += ((if (p.big > 0) 1 else 0) - p.bigR) * (1 - exp(-dt * 8))
@@ -375,7 +526,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (kos && bio(pz) != biT) { biT = bio(pz); bildir(Dunya.D[biT].ad) }
         if (kos && p.kz > 200 && !p.rk && !gunluk && pz > p.kz) { p.rk = true; bildir("Yeni rekor mesafe!"); ses.rekor(); sac(26, p.x, 2.4, pz + 3, 9.0, 0) { sec(Rk.RE) } }
         if (kos && ds.isNotEmpty() && pz > ds.first()[1] + 1) { val d = ds.removeFirst(); if (S.tt > d[1] - d[0] + 4) tamam("Dikiş tamam", 100) }
-        if (kos && (sr * 3).toInt() != p.gs) { p.gs = (sr * 3).toInt(); ky.m.forEachIndexed { j, i -> val g = Gorev(i); if (p.gt shr j and 1 == 0 && S.al(g.k) >= g.n) { p.gt = p.gt or (1 shl j); bildir("Görev tamam +" + g.o); ses.rekor() } } }
+        if (kos && (sr * 3).toInt() != p.gs) { p.gs = (sr * 3).toInt(); gorevBak() }
         if (kos && og == null && !ky.d) { val o = ob.find { it.m == Tur.DELIK && !it.yok && it.z + it.d > pz }; if (o != null && o.z - o.d - pz < hz * 1.2) { p.di = true; ipucu("Yırtık!|Üstünden zıpla", "^") } else if (p.di) { ky.d = true; kaydet(); ipucu() } }
         if (kos && og == null && ky.dl < 3 && p.olu == 0.0) {
             val o = ob.find { it.ok && it.s == p.s && it.ez == null && it.z > pz && it.z - pz < hz * 1.5 }
@@ -384,6 +535,15 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (st == St.MENU && sr - p.dt > 8) dal(true)
         if (p.olu > 0) { p.olu += gt; if (p.olu > 1.75 && kos) bitir() }
         ss = max(0.0, ss - gt * 2.6); vig[3] = max(0.0, vig[3] - gt * 1.4); dalKam = max(0.0, dalKam - gt * 2.5)
+    }
+    // ----- görev setleri: üçü bitince kalıcı çarpan bir artar -----
+    private fun ilerleme(i: Int, g: Gorev) = S.al(g.k) + (if (g.top) (if (setNo == ky.set) ky.gi[i] else 0.0) - gBanka[i] else 0.0)
+    fun gorevler() = (0..2).map { i -> val g = Gorev(setNo, i); val b = gMaske shr i and 1 == 1; GorevD(g.t, if (b) g.n.toDouble() else min(g.n.toDouble(), floor(ilerleme(i, g))), g.n, b) }
+    val gorevSet get() = setNo + 1
+    private fun gorevBak() {
+        if (gMaske == 7) return
+        for (i in 0..2) { val g = Gorev(setNo, i); if (gMaske shr i and 1 == 0 && ilerleme(i, g) >= g.n) { gMaske = gMaske or (1 shl i); ky.gm = gMaske; ky.p += 60; ses.rekor(); bildir("Görev tamam +60") } }
+        if (gMaske == 7) { ky.set++; ky.gm = 0; ky.gi.fill(0.0); ky.kay++; ky.p += 200; kaydet(); sac(30, p.x, 2.4, pz + 3, 9.0, 0) { sec(Rk.RE) }; bildir("Set tamam! Çarpan x" + ky.cr) }
     }
     private fun kosu(dt: Double, v: Double) {
         val uc = p.halR > .12
@@ -394,7 +554,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             if (p.dus) { if (p.y < -2.3) { p.dus = false; p.vy = 16.0; p.inv = 0.0; val k = p.kal; p.kal = 0; carp(null, 28.0); if (p.olu == 0.0) { p.kal = k; bildir("İpin seni çekti") } } }
             else if (p.y <= p.zem && p.vy < 0) {
                 if (dl2 && p.zem < .1 && p.big <= 0) { if (p.inv > 0) { p.y = .01; p.vy = 11.0 } else { p.dus = true; p.vy = min(p.vy, -9.0) } }
-                else { p.y = p.zem; p.vy = 0.0; p.sq = .4; ses.kon(); sac(4, p.x, p.zem + .1, pz, 2.4, 1) { Rk.YU }; if (p.dv) dal() else if (sr - p.buf < .2) zipla(); p.dv = false }
+                else { p.y = p.zem; p.vy = 0.0; p.sq = .4; ses.kon(); sac(4, p.x, p.zem + .1, pz, 2.4, 1) { Rk.YU }; if (p.dv) { if (sonsuz) yuvarlan() else dal() } else if (sr - p.buf < .2) zipla(); p.dv = false }
             }
         } else if (dl2 && p.big <= 0 && p.inv < .1 && p.dal == 0.0) { p.dus = true; p.vy = -7.0; p.g = 40.0 }
         val m = v * dt; S.d = pz; S.pu += m * kat(); S.tt += m; S.t = max(S.t, S.tt)
@@ -406,7 +566,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             if (abs(u) < o.d + .34) {
                 val x = abs(o.x - p.x)
                 if (p.big > 0) { if (x < o.w + 1) { ezil(o); S.k++; S.pu += 25 * kat(); p.kb += 2; ss = .45; ses.ez(); sac(9, o.x, 1.0, o.z, 8.0, 0) { o.c }; tit(15) } }
-                else if (x < o.w + .34 && p.y < o.h - .18 && p.inv <= 0) { val y = x > o.w * .55 && abs(p.l * LW - p.x) > .5; carp(o, if (y) 18.0 else 34.0, y) }
+                else if (x < o.w + .34 && p.y < o.h - .18 && p.inv <= 0 && !(p.yuv > 0 && o.m.alt > 0 && p.y - p.zem < .2)) { val y = x > o.w * .55 && abs(p.l * LW - p.x) > .5; carp(o, if (y) 18.0 else 34.0, y) }
             }
         }
         var n = 0
@@ -422,13 +582,13 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (p.halR <= .12 && !p.dus) for (o in ob) {
             if (o.m != Tur.BALYA || o.s != p.s || abs(o.yeri(pz) - pz) > o.d + .2 || abs(o.x - p.x) > o.w + .25) continue
             val h = if (o.rampa) o.h * kis((pz - o.z + o.d) / RAMPA, 0.0, 1.0) else o.h
-            if (p.y >= h - .5) { zem = max(zem, h); continue }
+            if (p.y >= h - .5) { zem = max(zem, h); if (sonsuz && !p.ust && p.y < h + .1) { p.ust = true; S.art('r') }; continue }
             if (abs(p.l * LW - o.x) < .5 && abs(p.l * LW - p.x) > .5 && p.dal == 0.0 && p.big <= 0) { p.l = kis(p.l + (if (o.x > p.x) -1 else 1), -1, 1); if (p.inv <= 0) carp(o, 14.0, true); continue }
             if (abs(p.l * LW - o.x) >= .5 && abs(o.x - p.x) > .5) continue
             if (p.big <= 0 && p.inv <= 0 && p.dal == 0.0) carp(o, 34.0)
             if (p.olu == 0.0) { p.y = h; p.vy = 0.0; zem = max(zem, h) }
         }
-        p.zem = zem
+        p.zem = zem; if (zem == 0.0) p.ust = false
         if (p.vy == 0.0 && !p.dus && (p.y < zem || zem > 0 && once > 0 && p.y - zem < .3)) p.y = zem
     }
     private fun olaylar(dt: Double, kos: Boolean, v: Double) {
@@ -473,11 +633,14 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     private fun odul(t: String) { S.o++; S.b += 40; S.pu += 300 * kat(); bildir(t + 300 * kat()); ss = .4; tit(30); sac(30, p.x, 2.5, pz + 4, 9.0, 0) { sec(Rk.RE) }; ses.guc(p.s); for (i in 0 until 14) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 16 + i * 1.2, p.s, 0.0)) }
     private fun al(o: Esya) {
         if (o.m == Es.BONCUK) {
-            val dg = (if (p.s == 1 && p.halR < .5) 3 else 1); S.b += dg; if (rast(1.0) < .08 * ky.g[6]) S.b++; if (p.halR > .5) S.h++; p.kb++; S.pu += 5 * dg * kat(); ses.boncuk(p.kb % 15, p.s, o.x); if (rast(1.0) < .6) sac(1, o.x, o.y, o.z, 3.0, 2) { Rk.SA }; return }
+            val dg = (if (p.s == 1 && p.halR < .5) 3 else 1); S.b += dg; if (rast(1.0) < .08 * ky.g[6]) S.b++; if (p.halR > .5) S.h++; p.kb++; S.pu += 5 * dg * kat(); if (o.gr > 0) dizi[o.gr]?.let { k -> if (k > 1) dizi[o.gr] = k - 1 else { dizi.remove(o.gr); S.b += 5; S.pu += 50 * kat(); S.art('q'); ses.tam(); sac(10, p.x, p.y + 1.6, pz, 5.0, 2) { Rk.SA } } }; ses.boncuk(p.kb % 15, p.s, o.x); if (rast(1.0) < .6) sac(1, o.x, o.y, o.z, 3.0, 2) { Rk.SA }; return }
         tit(20); sac(12, o.x, 1.0, o.z, 6.0, 0) { sec(ipRenk) }
         if (o.m == Es.IPLIK) { p.ip = min(100.0, p.ip + 24); ses.iplik(p.s); bildir("İplik!"); return }
-        ses.guc(p.s)
+        if (o.m == Es.GECIT) { p.bS = pz; p.bE = o.n; p.dt = -9.0; S.art('a'); p.kov = 0.0; dal(); bildir("Alt dünya! Boncuk x3"); return }
+        if (o.m == Es.HARF) { harfAl(o.n.toInt()); return }
+        ses.guc(p.s); if (o.m != Es.SANDIK) S.art('g')
         if (o.m == Es.SANDIK) {
+            S.art('s'); if (sonsuz) { ss = .3; sac(24, o.x, 1.0, o.z, 8.0, 2) { Rk.SA }; val r = rast(1.0); if (r < .5) { val n = 40 + 10 * (rast(4.0)).toInt(); S.b += n; bildir("Sandık: $n boncuk") } else if (r < .75) { ky.kay++; bildir("Sandık: bir kaykay") } else al(Esya(sec(listOf(Es.MIKNATIS, Es.SIRMA, Es.YAY, Es.DEV)), o.x, 1.0, o.z, p.s, 0.0)); return }
             ss = .3; sac(24, o.x, 1.0, o.z, 8.0, 2) { Rk.SA }; val r = rast(1.0)
             if (r < .45) { val n = 40 + 10 * (rast(3.0)).toInt(); S.b += n; S.pu += 5 * n * kat(); bildir("Sandık: $n boncuk") }
             else if (r < .65 && !sonsuz && p.ip < 70) { p.ip = min(100.0, p.ip + 45); bildir("Sandık: koca bir ip") }
@@ -487,14 +650,23 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         when (o.m) {
             Es.MIKNATIS -> { p.mag = sure(0); bildir("Mıknatıs") }
             Es.NAZAR -> { p.kal = min(2, p.kal + 1); bildir("Nazar boncuğu: bir çarpma bedava") }
+            Es.YAY -> { p.yay = sure(4); bildir("Yaylı ayakkabı!") }
+            Es.KAYKAY -> { ky.kay++; bildir("Bir kaykay kazandın") }
             Es.DEV -> { p.big = sure(1); p.hal = 0.0; ss = .6; bildir("Dev yumak!") }
             Es.SIRMA -> { p.x2 = sure(2); bildir("Sırma: iki kat puan") }
-            Es.HALI -> { p.hal = sure(3); p.big = 0.0; p.y = 0.0; p.vy = 0.0; p.dus = false; bildir("Uçan halı!"); haliBoncuk() }
+            Es.HALI -> { p.hal = sure(3); p.big = 0.0; p.inv = max(p.inv, .6); if (p.y > .8) p.halR = max(p.halR, .4); p.y = 0.0; p.vy = 0.0; p.dus = false; bildir("Uçan halı!"); haliBoncuk() }
             else -> {}
         }
     }
+    private fun harfAl(i: Int) {
+        ky.hb = ky.hb or (1 shl i); ses.iplik(0); S.pu += 50 * kat()
+        if (!kelimeTamam) { bildir(kelimeDurum()); kaydet(); return }
+        // art arda günlerde ödül büyür
+        val dun = java.util.Calendar.getInstance().let { it.add(java.util.Calendar.DAY_OF_MONTH, -1); it.get(java.util.Calendar.YEAR) * 10000 + (it.get(java.util.Calendar.MONTH) + 1) * 100 + it.get(java.util.Calendar.DAY_OF_MONTH) }
+        ky.hs = if (ky.hl == dun) ky.hs + 1 else 1; ky.hl = ky.hg; val o = 200 + 150 * min(5, ky.hs); S.b += o; ky.kay++; kaydet(); ses.rekor(); sac(30, p.x, 2.4, pz + 3, 9.0, 0) { sec(Rk.RE) }; bildir("$kelime! +$o boncuk, bir kaykay")
+    }
     /** güçlerin tam süresi: 0 mıknatıs, 1 dev yumak, 2 sırma, 3 halı */
-    fun sure(i: Int) = sureB(i, ky.g[i + 1])
+    fun sure(i: Int) = if (i == 4) 11.0 else if (i == 5) 30.0 else sureB(i, ky.g[i + 1])
     /** atölyede gösterilen süre: güç ve basamak */
     fun sureB(i: Int, n: Int) = when (i) { 0 -> 8 + 1.6 * n; 1 -> 5 + .9 * n; 2 -> 10 + 2.0 * n; else -> 5.5 + .8 * n }
     private fun haliBoncuk() {
@@ -509,34 +681,33 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         var o = false; S.pu = floor(S.pu); val pu = S.pu.toLong()
         if (gunluk) { if (ky.gunG != gun()) { ky.gunG = gun(); ky.gunE = 0 }; p.yr = pu > ky.gunE; ky.gunE = max(ky.gunE, pu) } else if (sonsuz) { p.yr = pu > ky.se; ky.se = max(ky.se, pu); ky.sz = max(ky.sz, S.d) } else { p.yr = pu > ky.e; ky.e = max(ky.e, pu); ky.z = max(ky.z, S.d) }
         ky.p += S.b - p.bs; p.bs = S.b; f()
-        val m = ArrayList<Int>(); var ust = ky.m.max(); for (i in ky.m) { val g = Gorev(i); if (S.al(g.k) >= g.n) { ky.p += g.o; o = true; m.add(++ust) } else m.add(i) }; ky.m = m.toIntArray(); kaydet(); return o
+        for (i in 0..2) { val g = Gorev(setNo, i); if (g.top && setNo == ky.set) ky.gi[i] += S.al(g.k) - gBanka[i]; gBanka[i] = S.al(g.k) }; if (gMaske == 7 && !setGoster) { setGoster = true; o = true }; kaydet(); return o
     }
     private fun bitir() {
-        if (banka { gorevSon = ky.m.copyOf(); ekran(St.SON) } || p.yr) ses.rekor()
+        if (banka { ekran(St.SON) } || p.yr) ses.rekor()
         // kumaş arşivi: en iyi on koşu
         if (p.dr == 0) ky.kosu++; else ky.ar.removeAll { it.startsWith(arsivAnahtar) }
         arsivAnahtar = S.pu.toLong().toString() + ";" + gun() + ";"
         ky.ar.add(arsivAnahtar + sikistir()); ky.ar = ArrayList(ky.ar.sortedByDescending { it.substringBefore(';').toLong() }.take(10)); kaydet()
     }
-    private var arsivAnahtar = "-"
-    /** sonuç ekranında gösterilecek görevler (yenilenmeden önceki) */ var gorevSon = intArrayOf(0, 1, 2)
+    private var arsivAnahtar = "-"; private var setGoster = false
     fun seyrelt(): List<IntArray> { var l: List<IntArray> = ol; while (l.size > 90) l = l.filterIndexed { i, e -> e[2] != 0 || i % 2 == 1 }.let { if (it.size == l.size) l.filterIndexed { i, _ -> i % 2 == 0 } else it }; return l }
     private fun sikistir() = seyrelt().joinToString("") { (it[0] + 1 + it[1] * 3 + it[2] * 6 + it[3] * 18).toString(16).padStart(2, '0') }
     fun coz(s: String): List<IntArray> = s.chunked(2).mapNotNull { q -> q.toIntOrNull(16)?.let { intArrayOf(it % 3 - 1, it / 3 % 2, it / 6 % 3, min(it / 18, Dunya.D.size - 1)) } }
     fun basla(g: Boolean = false) {
-        if (st == St.DUR) banka(); denIp = -1; denS = -1; val w = p.s; gunluk = g && ky.o; sonsuz = ky.son && !gunluk; yeni(); biT = 0; bek = 0.0; dalIp = false; if (w == 1) { dl = Dalga(0.0, 1, 0); dalKam = 1.0 }
-        if (ky.o && rast(1.0) < .2 * ky.g[5]) { p.kal = 1 }
-        ekran(St.KOS); if (sonsuz && og == null) { p.kovR = 1.0; p.kedR = 1.0; ses.miyav(1.15) }; if (og == null) bildir(if (sonsuz) "Kaç! Kedi arkanda" else if (gunluk) "Günün kilimi" else Dunya.D[0].ad)
+        if (st == St.DUR) banka(); denIp = -1; denS = -1; val w = p.s; gunluk = g && ky.o; sonsuz = ky.son && !g; setGoster = false; yeni(); biT = 0; bek = 0.0; dalIp = false; if (w == 1) { dl = Dalga(0.0, 1, 0); dalKam = 1.0 }
+        if (og == null && rast(1.0) < .2 * ky.g[5]) { if (sonsuz) kaykayBin() else p.kal = 1 }
+        ekran(St.KOS); if (sonsuz && og == null) { p.kovR = 1.0; p.kedR = 1.0; ses.miyav(1.15) }; if (og == null) bildir(if (sonsuz) "Kaç!" else if (gunluk) "Günün kilimi" else Dunya.D[0].ad)
     }
     /** uygulama arka plana geçerken kazancı güvene al */
-    fun yedekle() { if (st == St.KOS && p.olu == 0.0 || st == St.DUR) { banka(); p.gt = 0 } }
+    fun yedekle() { if (st == St.KOS && p.olu == 0.0 || st == St.DUR) banka() }
     fun mola() { if (st == St.KOS && p.olu == 0.0) ekran(St.DUR) }
     val bag get() = 100L shl p.dr
     /** arayüz düğmeleri */
     fun eylem(k: String) {
         ses.dugme()
         when (k) {
-            "kos" -> basla(gunluk && st != St.MENU); "gun" -> basla(true); "ogren" -> { ky.o = false; basla() }
+            "kos" -> basla(gunluk && st != St.MENU); "gun" -> basla(true); "ogren" -> { if (ky.son) ky.yo = false else ky.o = false; basla() }; "kaykay" -> hamle('k'); "kaykayal" -> if (ky.p >= 250) { ky.p -= 250; ky.kay++; ses.guc(0); kaydet() }
             "mod0" -> { ky.son = true; kaydet() }; "mod1" -> { ky.son = false; kaydet() }
             "al" -> { val i = denIp; val h = denS
                 if (i >= 0 && ky.p >= Dunya.IPL[i].f) { ky.p -= Dunya.IPL[i].f; ky.k = ky.k or (1 shl i); ky.r = i; denIp = -1; ses.guc(0) }
@@ -544,7 +715,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             "menu" -> { denIp = -1; denS = -1; if (st == St.DUR) banka(); gunluk = false; yeni(); biT = 0; ekran(St.MENU) }
             "atolye" -> ekran(St.DUKKAN); "arsiv" -> ekran(St.ARSIV); "ayar" -> ekran(St.AYAR); "geri" -> { denIp = -1; denS = -1; ekran(St.MENU) }; "mola" -> mola()
             "devam" -> { ekran(St.KOS); bek = 1.5 }
-            "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.yaka = false; p.neden = 0; p.kov = 0.0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; p.gt = 0; S.tt = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
+            "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.yaka = false; p.neden = 0; p.kov = 0.0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; S.tt = 0.0; p.kov = 0.0; p.yuv = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
             "muzik" -> { ky.muzik = !ky.muzik; ses.muzikAcik = ky.muzik; kaydet() }; "efekt" -> { ky.efekt = !ky.efekt; ses.efektAcik = ky.efekt; kaydet() }; "titre" -> { ky.titre = !ky.titre; kaydet(); tit(30) }
             else -> {
                 val i = k.drop(1).toIntOrNull() ?: return

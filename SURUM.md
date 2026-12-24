@@ -1,7 +1,14 @@
-- **İlmek seçimi kalktı:** koşarken okunacak kart, seçilecek halka yok; akış hiç kesilmiyor.
-- **Üç yeni boss:** Dev makas yolu keser, Güve kraliçesi koza bırakır, Kızgın ütü buhar püskürtür. Dikiş makinesiyle birlikte sırayla, her koşuda değişen düzende gelirler. Üstte adları ve ne kadar kaldığı görünür.
-- **Sonsuz koşuda kedi hep arkanda:** bütün gövdesiyle geçtiğin izden koşar, zıpladığın yerde zıplar. Tökezlersen dibine gelir; alt dünyaya dalarsan izini kaybeder.
-- **Kumaş trenleri:** gözlü balyalar üstüne doğru gelir. Rampalı olanların üstünde koşabilirsin.
-- **Görsel cila:** güneş huzmeleri, daha canlı renkler, kenar ışığı, yumağın altında gölge, yolun üstünde flamalar, kenarda asılı kilimler.
+Sonsuz koşu baştan kuruldu.
 
-Eski sürümün üstüne kurulur; kayıtların silinmez. Android 8.0 ve üstü.
+- **Kedi:** koşunun başında peşine düşer, sonra geride kalır. Yalnız tökezleyince geri gelir; o sırada bir daha tökezlersen yakalar.
+- **Yuvarlanma:** aşağı kaydırınca yuvarlanırsın. Asılı çamaşırın altından geç, çıtanın ister üstünden atla ister altından yuvarlan. Alçak engele takılmak artık koşuyu bitirmez, tökezletir.
+- **Yol:** 39 elle hazırlanmış kalıp var. Koşu ısınma, ilk ödül, zorluk ve nefes molası diye akar.
+- **Kaykay:** çift dokun, 30 saniye boyunca bir çarpmayı siler.
+- **Yaylı ayakkabı:** çok yükseğe zıplatır, balyaların üstüne rampasız çıkarsın.
+- **Alt dünya artık bonus:** altın kasnaktan geç, engelsiz ve boncuk dolu dünyada koş.
+- **Görev setleri:** her set puan çarpanını kalıcı olarak bir artırır.
+- **Günün kelimesi:** harfleri yolda topla; art arda günlerde ödül büyür.
+
+İp koşusu ve öbür yüze dalma eskisi gibi. Puan sistemi değiştiği için sonsuz koşunun puan rekoru sıfırlandı; boncukların, eşyaların ve mesafe rekorun duruyor.
+
+Eski sürümün üstüne kurulur. Android 8.0 ve üstü.

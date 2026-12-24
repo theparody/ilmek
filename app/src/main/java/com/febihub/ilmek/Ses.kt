@@ -139,6 +139,9 @@ class Ses(val hz: Int) {
     fun buhar(x: Double, dev: Boolean) = e(Hisir(0.0, 2600.0, 6200.0, if (dev) .8 else .5, if (dev) .6 else .38, .7, x * .2), Hisir(0.0, 420.0, 160.0, .18, .4, 1.0, x * .2))
     fun koza(x: Double) = e(os(0.0, 720.0, 210.0, .22, .2, 1, .004, 0.0, x * .2), cal(DUM, .2, 1.5, .45, yan = x * .2))
     fun kanat() { for (i in 0..5) e(Hisir(i * .09, 300.0, 900.0, .08, .55, 1.2, if (i % 2 == 0) -.4 else .4)) }
+    fun yuvarla() = e(Hisir(0.0, 900.0, 2200.0, .22, .4, .9, 0.0), cal(DUM, 0.0, 1.5, .4))
+    fun yay() = e(os(0.0, 260.0, 980.0, .22, .2, 1), os(.05, 520.0, 1300.0, .16, .1, 1))
+    fun kaykay() = e(cal(TEK, 0.0, 1.2, .5), Hisir(.02, 700.0, 1900.0, .35, .4, 1.0, 0.0), os(.06, 420.0, 840.0, .2, .14, 1))
     fun miyav(p: Double) = e(Miyav(p))
     fun sokul() { for (i in 0 until 26) e(telV((i / 26.0).pow(1.6) * 1.5, nota((14 - i * .55).toInt(), 1), .42 * (1 - i / 40.0))); e(os(0.0, 300.0, 55.0, 1.4, .16, 2, .02, 1.0)); sira.add { kisik = .2 } }
     fun saat() = e(cal(TEK, 0.0, 1.9, .45), os(0.0, 1180.0, 1180.0, .05, .14, 1))

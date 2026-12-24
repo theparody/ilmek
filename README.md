@@ -14,14 +14,14 @@ Resim, ses, yazı tipi ya da model dosyası bulunmaz. Gördüğün her şekil, d
 | --- | --- |
 | Sola, sağa kaydır | Şerit değiştirir |
 | Yukarı kaydır | Zıplar |
-| Aşağı kaydır | Kumaşın öbür yüzüne dalar |
-| Havadayken aşağı | Hızla iner ve dalar |
+| Aşağı kaydır | Sonsuz koşuda yuvarlanır, ip koşusunda öbür yüze dalar |
+| Çift dokun | Kaykaya biner (sonsuz koşu) |
 
-İki oyun türü var. **Sonsuz koşu:** ip azalmaz, kedi hep arkandan koşar; tökezlersen dibine gelir, bir daha tökezlersen ya da önden çarparsan koşu biter. **İp koşusu:** ip azalır, yoldaki yumaklarla doldurursun.
+İki oyun türü var. **Sonsuz koşu:** kedi başta ve tökezleyince görünür; o sırada bir daha tökezlersen ya da uzun bir engele çarparsan koşu biter. Yol, `Yol` nesnesindeki elle dizilmiş kalıplardan kurulur; altın kasnak engelsiz alt dünyaya açılır, görev setleri kalıcı çarpan verir. **İp koşusu:** ip azalır, yoldaki yumaklarla doldurursun.
 
 Bosslar: Dikiş makinesi, Dev makas, Güve kraliçesi, Kızgın ütü; ip koşusunda bir de Dev kedi.
 
-Alt dünyada boncuklar üç kat değerlidir, sandıklar oradadır ve kedi inemez; ay batınca yukarı çıkarsın.
+Alt dünyada boncuklar üç kat değerlidir; süren bitince yukarı çıkarsın.
 
 İp koşusunda makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
 
