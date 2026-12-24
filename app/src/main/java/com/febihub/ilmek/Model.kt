@@ -313,6 +313,16 @@ object M {
     }
     /** patinin yukarı uzayan bacağı */
     val bacak = Model { torna(listOf(nk(.49, 2.4, BE, 19), nk(.52, 30.0)), 22); for (y in 0..21) { yer(0.0, 3.0 + y * 1.25, 0.0); torna(listOf(nk(.49, 0.0, hx(0x9c4a1c), 9), nk(.54, .12), nk(.54, .36), nk(.49, .48)), 22) } }
+    /** kovalayan kedinin gövdesi: yatay, başı -z yönünde */
+    val govde = Model {
+        val ko = hx(0x9c4a1c); yer(0.0, 0.0, -.72, PI / 2); torna(listOf(nk(0.0, 0.0, BE, 19), nk(.3, .05), nk(.43, .22), nk(.46, .55), nk(.42, .9), nk(.48, 1.2), nk(.44, 1.42), nk(.24, 1.56), nk(0.0, 1.6)), 26)
+        for (y in doubleArrayOf(.38, .68, .98, 1.26)) { yer(0.0, .05, -.72 + y, PI / 2); torna(listOf(nk(.4, -.06, ko, 9), nk(.45, 0.0), nk(.45, .06), nk(.4, .12)), 22) }
+        sifir(); tuy(900, .1, .007, 23) { d -> Triple(v3(d[0] * .42, d[1] * .42, d[2] * .78 + .05), BE, 10) }
+    }
+    /** ipe asılı üçgen flama */
+    val flama = Model { levha(ns(-.42, 0.0, 0.0, -.95, .42, 0.0), .04, BE, 10); levha(ns(-.2, -.12, 0.0, -.62, .2, -.12), .055, YU, 0) }
+    /** çamaşır ipine asılı desenli kilim */
+    val asili = Model { kutu(0.0, -2.3, 0.0, 1.7, 2.3, .06, BE, 10); for (i in 0..4) kutu(0.0, -2.15 + i * .46, 0.0, 1.7, .11, .075, if (i % 2 == 0) YU else SA, 0); for (i in 0..2) { yer(0.0, -1.95 + i * .85, 0.0); for (s in doubleArrayOf(-1.0, 1.0)) { levha(ns(0.0, 0.0, .3, .28, 0.0, .56, -.3, .28), .08, if (s > 0) KI else Rk.TE, 0); carp(.0, .14) } }; sifir(); for (i in 0..11) kutu(-.8 + i * .145, -2.55, 0.0, .04, .28, .04, YU, 0) }
     /** ufuktan bakan dev kedi */
     val kedi = Model {
         val ko = hx(0x9c4a1c); val pe = hx(0xf29aa6)
@@ -338,5 +348,5 @@ object M {
     val kulak = Model { for (s in doubleArrayOf(-1.0, 1.0)) { yer(s * .5, -.16, 0.0, 0.0, 0.0, -s * .4); torna(listOf(nk(.27, 0.0, BE, 19), nk(.15, .32), nk(0.0, .56)), 16); yer(s * .5, -.14, .08, .1, 0.0, -s * .4); torna(listOf(nk(.17, .02, hx(0xf29aa6), 0), nk(.09, .26), nk(0.0, .42)), 12) } }
 
     val hepsi: List<Model> = listOf(balya, cetvel, sandik, makara, igneler, topuz, dugme, makas, mezura, utu, kanca, yuksuk, guve, kanat, kulah, ponpon, fermuar, kasnak, boncuk, top, cam, yumak, telYumak, dikis, sis,
-        miknatis, nazar, ok, halka, makine, batan, ayak, sepet, puskul, koza, haliSerit, sacak, pati, bacak, kedi, bere, fes, tac, hasir, silindir, pervane, pal, kulak)
+        miknatis, nazar, ok, halka, makine, batan, ayak, sepet, puskul, koza, haliSerit, sacak, pati, bacak, kedi, govde, flama, asili, bere, fes, tac, hasir, silindir, pervane, pal, kulak)
 }

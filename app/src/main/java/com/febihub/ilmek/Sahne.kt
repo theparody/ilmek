@@ -32,7 +32,7 @@ class Sahne(val o: Oyun) {
         var bz = 0.0; var takla = 0.0; var ez = p.sq; val nd = p.neden; val otur = if (ol > 0 && nd != 3) yum(.35, .6, ol) else 0.0
         if (ol > 0) {
             y = kar(p.y, 0.0, yum(0.0, .5, ol))
-            if (nd == 3) { y += 1.25 * yum(.3, .65, ol) + sin(t * 9) * .05; bz = -1.0 * yum(.2, .6, ol); takla = sin(ol * 13) * .16 }
+            if (nd == 3) { y += 2.05 * yum(.3, .65, ol) + sin(t * 9) * .05; bz = -1.0 * yum(.2, .6, ol); takla = sin(ol * 13) * .16 }
             else if (nd == 0) { y += max(0.0, sin(min(ol / .4, 1.0) * PI)) * .35; ez = .5 * yum(.35, .5, ol) * (1 - .3 * sin(ol * 4)); takla = .3 * yum(.35, .7, ol) + sin(ol * 5) * .05 }
             else { val a = min(ol / .56, 1.0); val b = kis((ol - .56) / .28); bz = -(if (nd == 2) 5.2 else 2.7) * yum(0.0, .62, ol) - .4 * b; y += sin(a * PI) * (if (nd == 2) 3.2 else 1.7) + sin(b * PI) * .42; takla = -TAU * yum(0.0, .56, ol)
                 ez = .9 * exp(-abs(ol - .58) * 14) + .5 * exp(-abs(ol - .86) * 14); if (ol > .85) takla = sin(ol * 7) * .1 * exp(-(ol - .85) * 1.5) }
@@ -97,10 +97,13 @@ class Sahne(val o: Oyun) {
         if (e.dogum >= 0 && e.m == Tur.HALKA) sy = 1 - exp(-(sr - e.dogum) * 9) * cos((sr - e.dogum) * 16)
         e.ez?.let { x += it.x; y = it.y + 1; z = e.z + it.z; rx = it.r; rz = it.r * .6; s = 2; k = 2 }
         if (e.m == Tur.BALYA) {
-            val n = e.d.roundToInt(); for (i in 0 until n) { val z = e.z - e.d + 1 + i * 2; if (z - o.pz < -11 || e.rampa && z - 1 < e.z - e.d + RAMPA - .6) continue; koy(M.balya, T(e.x, 0.0, z), BALYAR[(e.f * 10).toInt() % 4], e.s, z, e.h, 0.0, 0) }
+            val n = e.d.roundToInt(); for (i in 0 until n) { val z = e.yeri(o.pz) - e.d + 1 + i * 2; if (z - o.pz < -11 || e.rampa && z - 1 < e.z - e.d + RAMPA - .6) continue; koy(M.balya, T(e.x, 0.0, z), BALYAR[(e.f * 10).toInt() % 4], e.s, z, e.h, 0.0, 0) }
+            if (e.k > .5) { val z = e.yeri(o.pz) - e.d; for (d in doubleArrayOf(-1.0, 1.0)) { koy(M.cam, T(e.x + d * .42, 1.2, z - .02, 0.0, 0.0, 0.0, .3, .3, .14), Rk.BE, e.s, z, e.h, .5, 0); koy(M.cam, T(e.x + d * .38, 1.16, z - .13, 0.0, 0.0, 0.0, .13, .15, .06), Rk.SI, e.s, z, e.h, 0.0, 0) }
+                koy(M.dikis, mul(T(e.x, .5, z - .04), T(-.42, 0.0, 0.0, 0.0, 0.0, -PI / 2, .07, .84, .07)), Rk.SI, e.s, z, e.h, 0.0, 0) }
             if (e.rampa) { koy(M.cetvel, T(e.x, 0.0, e.z - e.d), Rk.BE, e.s, e.z - e.d + RAMPA, e.h, 0.0, 0) }; return
         }
         if (e.m == Tur.PATI || e.m == Tur.DEVPATI) { pati(e, u); return }
+        if (e.m == Tur.BUHAR || e.m == Tur.DEVBUHAR) { buhar(e, u); return }
         val W = T(x, y, z, rx, 0.0, rz, 1.0, sy, 1.0); val b = if (e.ez != null) mul(W, T(0.0, -1.0, 0.0)) else W
         fun A(m: Model, a: Mat? = null, c: Renk = e.c, g: Double = 0.0) = koy(m, if (a == null) b else mul(b, a), c, s, z, e.h, g, k)
         when (e.m) {
@@ -133,14 +136,67 @@ class Sahne(val o: Oyun) {
         koy(M.kedi, w, SARI, 2, z); val kapa = if (sin(t * .8) > .97) .08 else 1.0; val bk = kis((o.p.x - k.x) * .02, -.045, .045)
         for (i in doubleArrayOf(-1.0, 1.0)) { koy(M.cam, mul(w, T(i * .37, .2, -.86, 0.0, i * .3, 0.0, .2, .22 * kapa, .1)), hx(0xb8d84a), 2, z, 0.0, .25); koy(M.cam, mul(w, T(i * .37 - i * .03 + bk, .2, -.955, 0.0, i * .3, 0.0, .055, .165 * kapa, .03)), Rk.SI, 2, z) }
     }
-    /** sonsuz koşuda tökezleyince arkadan yetişen kedi */
-    private fun kovalayan() {
-        val p = o.p; val k = p.kovR; if (k < .02) return
-        val t = o.sr; val at = if (p.yaka && p.olu > 0) yum(0.0, .5, p.olu) else 0.0; kx += (p.x - kx) * .09; val z = o.pz - kar(kar(11.0, 2.5, k), .75, at); val y = .62 + abs(sin(t * 11)) * .3 * (1 - at) + sin(at * PI) * 1.3 + .08 * at; val w = T(kx, y, z, .1 * (1 - at), PI * (1 - yum(.45, .8, if (at > 0) p.olu else 0.0)), sin(t * 11) * .08 * (1 - at), .58 + .12 * at)
-        koy(M.kedi, w, SARI, 2, z); for (i in intArrayOf(-1, 1)) koy(M.top, if (at > .6) T(kx + i * .42, y + .75 + sin(t * 9) * .05, z - .1, sx = .19) else T(kx + i * .4, .2 + max(0.0, sin(t * 11 + i)) * .5, z + .5 + cos(t * 11 + i) * .35, sx = .19), Rk.YU, 2, z)
-        for (i in 0..6) { val a = i / 6.0; koy(M.top, T(kx + sin(t * 5 + a * 3) * .5 * a, y + a * .8 - .3, z - .4 - a * .6, sx = .12), if (i % 2 == 0) SARI else hx(0x9c4a1c), 2, z) }
+    /** sütun sütun kabaran buhar */
+    private fun buhar(e: Engel, u: Double) {
+        val dev = e.m == Tur.DEVBUHAR; val on = e.s == o.p.s; val t = o.sr; val sut = if (dev) listOf(-2.7, -1.35, 0.0, 1.35, 2.7) else listOf(-.38, .38)
+        if (on && e.dogum < 0) { if (u < 46) for (x in sut) for (i in 0..5) { val a = i / 6.0 * TAU + t * 2; koy(M.dikis, mul(T(e.x + x + cos(a) * .5, .06, e.z + sin(a) * .5, 0.0, -a), T(0.0, 0.0, 0.0, PI / 2, 0.0, 0.0, .05, .3, .05)), Rk.KI, e.s, e.z, 0.0, .8, 0) }; return }
+        val b = if (on) 1 - exp(-(t - e.dogum) * 9) else 1.0
+        for ((j, x) in sut.withIndex()) for (i in 0..8) { val q = mod(i / 9.0 + t * (if (on) 1.0 else .0) + j * .37, 1.0); val r = (.2 + .5 * q) * (if (q > .8) (1 - q) / .2 else 1.0) * b
+            koy(M.top, T(e.x + x + sin(q * 9 + j * 2 + i) * (.1 + .3 * q), .15 + q * 3.3 * b, e.z + cos(q * 7 + i * 2 + j) * .3, sx = r), if (i % 3 == 0) BUH else Rk.BE, e.s, e.z, e.h, .3, 0) }
     }
+    private val BUH = hx(0xcfe6f2)
+    private fun goz(w: Mat, x: Double, y: Double, z: Double, r: Double, zc: Double, kiz: Double) { for (d in doubleArrayOf(-1.0, 1.0)) {
+        koy(M.cam, mul(w, T(d * x, y, z, 0.0, 0.0, 0.0, r, r, r * .55)), Rk.BE, 2, zc, 0.0, .2); koy(M.cam, mul(w, T(d * x * .88, y - r * .1, z - r * .42, 0.0, 0.0, 0.0, r * .45, r * .5, r * .3)), Rk.SI, 2, zc)
+        koy(M.dikis, mul(w, mul(T(d * x, y + r * .85, z - r * .4, 0.0, 0.0, PI / 2 + d * kiz), T(0.0, -r, 0.0, 0.0, 0.0, 0.0, r * .16, r * 2, r * .16))), Rk.SI, 2, zc) } }
+    /** makas, güve kraliçesi ve ütü */
+    private fun bosCiz() {
+        val b = o.bs; if (b.a < .01) return
+        val t = o.sr; val k = 1 - yum(0.0, 1.0, b.a); val vur = exp(-b.t * 5)
+        when (b.tur) {
+            'x' -> { val z = o.pz + 35; val ac = .12 + (.42 + .1 * sin(t * 5)) * (1 - vur); val y = 8.6 + k * 14 - vur * 2.6 + sin(t * 2.2) * .3
+                val w = T(b.x * .8, y, z, .16, 0.0, sin(t * 1.7) * .08); for (q in doubleArrayOf(-1.0, 1.0)) koy(M.makas, mul(w, T(0.0, 0.0, q * .22, 0.0, 0.0, PI + q * ac, q * 5.2, 5.2, 5.2)), Rk.BE, 2, z)
+                goz(w, .72, 1.0, -.75, .62, z, .35) }
+            'g' -> { val z = o.pz + 43; val f = sin(t * 13); val y = 6.4 + k * 15 + sin(t * 2.4) * .8 + f * .2; val w = T(b.x * .7, y, z, -.25 + vur * .4, 0.0, sin(t * 1.3) * .12, 5.6)
+                koy(M.guve, w, Rk.BE, 2, z); for (q in doubleArrayOf(-1.0, 1.0)) koy(M.kanat, mul(w, mul(T(q * .12, .12, 0.0, 0.0, q * (.3 + .5 * f)), T(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, q, 1.0, 1.0))), hx(0x8e3fc4), 2, z, 0.0, .1)
+                koy(M.tac, mul(w, T(0.0, .66, 0.0, 0.0, 0.0, 0.0, .3)), Rk.BE, 2, z, 0.0, .3); goz(w, .1, .53, -.19, .085, z, .4) }
+            'u' -> { val z = o.pz + 30; val y = 5.0 + k * 15 + sin(t * 2) * .35 - vur * .9; val w = mul(T(b.x * .75, y, z, -.28, 0.0, sin(t * 1.6) * .07 + .08), T(0.0, 0.0, 0.0, 0.0, .42, 0.0, 2.3)); koy(M.utu, w, Rk.KI, 2, z)
+                goz(w, .36, .72, -.52, .27, z, .35); for (i in 0..8) { val q = mod(i / 9.0 + t * .9, 1.0); koy(M.top, T(b.x * .75 + sin(i * 2.4) * (2.4 + q * 1.4), y - .3 - q * 2.2, z - .5 + sin(i * 2.0), q * 2, i.toDouble(), 0.0, .75 * sin(q * PI) + .05), if (i % 2 == 0) Rk.BE else BUH, 2, z, 0.0, .2) } }
+        }
+    }
+    /** yumağın geçtiği yer: kedi aynı izden koşar, aynı yerde zıplar */
+    private val izi = ArrayDeque<DoubleArray>()
+    private fun izde(z: Double): DoubleArray { var a = izi.lastOrNull() ?: return doubleArrayOf(z, o.p.x, 0.0); for (i in izi.indices.reversed()) { val b = izi[i]; if (b[0] <= z) { val q = if (a[0] > b[0]) kis((z - b[0]) / (a[0] - b[0])) else 0.0; return doubleArrayOf(z, kar(b[1], a[1], q), kar(b[2], a[2], q)) }; a = b }; return a }
+    private fun kovalayan() {
+        val p = o.p; if (izi.isNotEmpty() && izi.last()[0] > o.pz + .01) izi.clear()
+        if (izi.isEmpty() || o.pz - izi.last()[0] > .12) { izi.add(doubleArrayOf(o.pz, p.x, if (p.dus || p.dal > 0) 0.0 else max(p.y, 0.0))); if (izi.size > 220) izi.removeFirst() }
+        val g = max(p.kedR, if (p.yaka && p.olu > 0) 1.0 else 0.0); if (g < .03) return
+        val t = o.sr; val at = if (p.yaka && p.olu > 0) yum(0.0, .5, p.olu) else 0.0; val otur = if (at > 0) yum(.45, .8, p.olu) else 0.0
+        val z = o.pz - kar(kar(13.0, kar(4.5 + sin(t * .9) * .35, 2.5, p.kovR), g), .55, at); val q = izde(z); kx = kar(q[1], p.x, at); val f = t * 15; val hava = q[2] > .25; val kos = 1 - otur; val y = q[2] * (1 - at) + sin(at * PI) * 1.2
+        val zip = if (hava) 1.0 else 0.0; val w = T(kx, y + (.1 + abs(sin(f * .5)) * .16) * kos, z, 0.0, PI * kos, -(p.x - kx) * .12 * kos, .86)
+        // gövde: koşarken dört nala, yakalayınca arka ayakları üstünde
+        val gv = mul(w, T(0.0, kar(.74, .72, otur), 0.0, sin(f * .5 + .6) * .13 * kos + 1.15 * otur)); koy(M.govde, gv, SARI, 2, z)
+        koy(M.kedi, mul(w, T(0.0, kar(1.2, 1.62, otur) + sin(f * .5) * .05 * kos, kar(-.86, -.2, otur), sin(f * .5) * .06 * kos, 0.0, 0.0, .56)), SARI, 2, z)
+        if (otur > .5) for (d in doubleArrayOf(-1.0, 1.0)) { koy(M.cam, mul(w, T(d * .21, 1.72, -.68, 0.0, d * .3, 0.0, .11, .12, .06)), hx(0xb8d84a), 2, z, 0.0, .25); koy(M.cam, mul(w, T(d * .2, 1.72, -.735, 0.0, 0.0, 0.0, .035, .09, .02)), Rk.SI, 2, z) }
+        for (d in intArrayOf(-1, 1)) for (on in 0..1) {
+            val a = f * .5 * 2 + on * 2.2 + d * .35; val zz = if (on == 1) -.55 else .55; val uz = zip * (if (on == 1) -.55 else .55)
+            val ax = d * .27; val ay = kar(max(0.0, sin(a)) * .34 * (1 - zip) + .1 + zip * .22, if (on == 1) 1.0 + sin(t * 9 + d) * .06 else .1, otur); val az = kar(zz + (if (zip > 0) uz else cos(a) * .5), if (on == 1) -.75 else -.35, otur)
+            koy(M.dikis, mul(w, kol(d * .24, kar(.72, if (on == 1) 1.05 else .45, otur), kar(zz * .85, if (on == 1) -.2 else .1, otur), ax, ay, az, .125)), SARI, 2, z); koy(M.top, mul(w, T(ax, ay, az - .06, sx = .17, sy = .13, sz = .21)), Rk.YU, 2, z) }
+        // kuyruk
+        for (i in 0..8) { val a = i / 8.0; koy(M.top, mul(w, T(sin(t * 5 - a * 3) * .4 * a, kar(.85, .3, otur) + a * a * .95, .8 + a * .5 * (1 - a * .5), sx = .13 - .03 * a)), if (i % 2 == 0) SARI else TARC, 2, z) }
+        if (kos > .5 && !hava && o.hz > 5) for (i in 0..2) { val a = mod(t * 3 + i / 3.0, 1.0); koy(M.top, T(kx + (i - 1) * .35, .1 + a * .4, z - .8 - a * 1.4, sx = .16 * (1 - a)), Rk.YU, 2, z) }
+    }
+    private val TARC = hx(0x9c4a1c)
     private var kx = 0.0
+    /** yolun üstünden geçen flamalı ipler ve kenarda asılı kilimler */
+    private fun susler() {
+        val t = o.sr; val pz = o.pz
+        for (i in floor((pz - 12) / 42.0).toInt()..((pz + 120) / 42.0).toInt()) { val z = i * 42.0 + 21; if (abs(mod(z + 20, BL) - 20) < 9) continue
+            if (i % 2 == 0) { if (o.bosAd.isNotEmpty()) continue; for (q in intArrayOf(-1, 1)) koy(M.dikis, T(q * 5.0, -2.5, z, sx = .1, sy = 12.9, sz = .1), Rk.AH, 2, z)
+                val n = 9; val yy = { j: Double -> 10.4 - 1.5 * (1 - (j / (n / 2.0) - 1).pow(2)) }; for (j in 0 until n) { val x0 = -5 + j * 10.0 / n; val x1 = x0 + 10.0 / n; koy(M.dikis, kol(x0, yy(j.toDouble()), z, x1, yy(j + 1.0), z, .035), Rk.YU, 2, z); koy(M.flama, T((x0 + x1) / 2, (yy(j.toDouble()) + yy(j + 1.0)) / 2, z, sin(t * 3 + j + i) * .3, 0.0, 0.0, .8), Rk.RE[(i + j + 6) % 6], 2, z) } }
+            else { val q = if (ozet(i + .1) < .5) -1 else 1; for (e in 0..1) koy(M.dikis, T(q * 5.4, -2.5, z + e * 6.6, sx = .09, sy = 6.2, sz = .09), Rk.AH, 2, z + e * 6.6); koy(M.dikis, kol(q * 5.4, 3.55, z, q * 5.4, 3.55, z + 6.6, .03), Rk.YU, 2, z)
+                for (e in 0..2) koy(M.asili, T(q * 5.4, 3.55, z + 1.1 + e * 2.2, 0.0, -PI / 2, sin(t * 1.7 + e + i) * .1), Rk.RE[(i + e * 2 + 6) % 6], 2, z + e * 2.2) }
+        }
+    }
     private val BALYAR = listOf(hx(0xd3303a), hx(0x2a8f9a), hx(0xe8a52e), hx(0x4a57b8))
     private fun hale(x: Double, y: Double, z: Double, s: Int, c: Renk) { for (i in 0..6) { val a = i / 7.0 * TAU + o.sr * 1.6; koy(M.dikis, mul(T(x, y, z, 0.0, 0.0, a), T(.62, -.16, 0.0, 0.0, 0.0, 0.0, .035, .3, .035)), c, s, z, 1.0, .8, 0) } }
     private fun esya(i: Esya) {
@@ -170,9 +226,9 @@ class Sahne(val o: Oyun) {
         val g = gok!!; val e = 1 - exp(-gt * 1.6); for (i in g.indices) g[i] += (b.gok[i] - g[i]) * e; for (i in tep.indices) tep[i] += (b.tepeR[i] - tep[i]) * e
         u.yaz("uS", g, 0); u.yaz("uQ", tep, 0); bx = .0015 * sin(pz * .0061) + .0011 * sin(pz * .0023 + 2); u.yaz("uC", bx, .0013, sr, pz)
         val dl = o.dl; val wr = dl?.r ?: 1e4; val wa = (dl?.a ?: p.s).toDouble(); val wb = (dl?.b ?: p.s).toDouble(); val wo = if (dl != null) dl.z - pz else 0.0; u.yaz("uW", wr, wa, wb, wo)
-        u.yaz("uP", p.x, 0.0, if (p.y < .1 && p.dal == 0.0 && p.halR < .2) .1 + max(0.0, p.sq) * .5 + p.bigR * .15 else 0.0, 0.0)
+        u.yaz("uP", p.x, 0.0, if (p.y < .1 && p.dal == 0.0 && p.halR < .2) .1 + max(0.0, p.sq) * .5 + p.bigR * .15 else 0.0, if (kos && p.zem < .1 && !p.dus) (1 - .75 * kis((p.y + p.yuk) / 4.5)) * (if (p.dal > 0) 0.0 else 1.0) else 0.0)
         val al = if (p.x2 > 0) .5 + .5 * sin(sr * 9) else 0.0; for ((i, c) in o.ipRenk.withIndex()) u.yaz("uY", v3(kar(c[0], 1.3, al), kar(c[1], .72, al), kar(c[2], .12, al)), i * 3)
-        val H = u.f["uH"]!!; H.fill(0f); var n = 0; for (q in o.ob) if (q.m == Tur.DELIK && n < 8) { H[n * 4] = (q.z - q.d - pz).toFloat(); H[n * 4 + 1] = (q.z + q.d - pz).toFloat(); H[n * 4 + 2] = (q.x - q.w).toFloat(); H[n * 4 + 3] = (q.x + q.w).toFloat(); n++ }
+        val H = u.f["uH"]!!; H.fill(0f); var n = 0; for (q in o.ob) if (q.m == Tur.DELIK && !q.yok && n < 8) { H[n * 4] = (q.z - q.d - pz).toFloat(); H[n * 4 + 1] = (q.z + q.d - pz).toFloat(); H[n * 4 + 2] = (q.x - q.w).toFloat(); H[n * 4 + 3] = (q.x + q.w).toFloat(); n++ }
         // ----- yol kenarı iğneleri -----
         for (i in floor((pz - 12) / 10.5).toInt()..((pz + 110) / 10.5).toInt()) for (q in intArrayOf(-1, 1)) koy(M.topuz, T(q * 3.98, -2.5, i * 10.5, .05, 0.0, -q * .13), Rk.RE[(i * 2 + (if (q > 0) 1 else 0) + 100) % 5])
         // ----- tepelerdeki dev dikiş kutusu eşyaları (iki yüzün eşyaları ayrı) -----
@@ -191,10 +247,6 @@ class Sahne(val o: Oyun) {
         }
         for (q in o.ob) if (q.m != Tur.DELIK && !q.yok) { engel(q); if (q.ok && q.s == p.s && q.ez == null && q.z - pz < 60) koy(M.ok, T(0.0, .05, q.z - 6.4 - sin(sr * 6) * .9, PI / 2, 0.0, 0.0, 2.3), Rk.SA, q.s, q.z - 6.4, 0.0, .5, 0) }
         for (i in o.it) esya(i)
-        // ilmek kapısı: her şeritte bir kasnak
-        if (o.sec.size == 3 && o.secZ - pz < 95) for (i in 0..2) { val x = (i - 1) * LW; val c = Rk.RE[o.sec[i] % 5]; val se = (p.x / LW).roundToInt() == i - 1; val y = 1.25 + p.yuk + sin(sr * 3 + i) * .08
-            for (n in 0 until 14) { val a = n / 14.0 * TAU + sr; koy(M.dikis, mul(T(x + cos(a) * .86, y + sin(a) * .86, o.secZ, 0.0, 0.0, a), T(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, .07, .2, .07)), if (se) Rk.SA else Rk.BE, 2, o.secZ, 0.0, .9) }
-            koy(M.yumak, T(x, y, o.secZ, .2, sr * 2, 0.0, if (se) .5 else .38), c, 2, o.secZ, 0.0, .4) }
         for (i in o.iz) koy(M.dikis, kol(i.x0, .05, i.z0, i.x1, .05, i.z1, .07), o.ipRenk[0], i.s, i.z0, 0.0, .25, 0)
         for (q in o.fx) koy(if (q.m == 0) M.dikis else if (q.m == 1) M.top else M.cam, if (q.m == 0) T(q.x, q.y, q.z, q.r, q.r * .7, 0.0, .045 * q.s, .42 * q.s, .045 * q.s) else T(q.x, q.y, q.z, 0.0, 0.0, 0.0, (if (q.m == 1) .13 else .09) * q.s * min(1.0, q.t * 3)), q.k, 2, q.z, 0.0, .3)
         // havada süzülen tiftik / ateşböceği
@@ -204,7 +256,7 @@ class Sahne(val o: Oyun) {
         val hn = if (kos && p.olu == 0.0) min(18.0, (o.hz - 18) * 2) else 0.0; var i = 0
         while (i < hn) { val z = pz - 9 + mod(ozet(i + .7) * 4211 - pz * 1.6, 60.0); val x = (if (i % 2 == 1) 1 else -1) * (4.6 + ozet(i + .1) * 6); val y = .6 + ozet(i + .9) * 5; koy(M.dikis, kol(x, y, z, x, y, z + 2 + o.hz * .12, .018), if (p.s == 1) GECE else Rk.BE, 2, z, 0.0, .6); i++ }
         if (o.mk.a > .01) { val y = (1 - o.mk.a) * 17; val z = pz + 30; koy(M.makine, T(o.mk.x, y, z)); koy(M.batan, T(o.mk.x, y + o.mk.y, z)); koy(M.ayak, T(o.mk.x, y + .05, z + .3)) }
-        kediCiz(); kovalayan(); adam(); kamera(gt, kos, wr, wa, wo)
+        susler(); kediCiz(); bosCiz(); kovalayan(); adam(); kamera(gt, kos, wr, wa, wo)
     }
     private val GECE = hx(0x8fd8ff)
 

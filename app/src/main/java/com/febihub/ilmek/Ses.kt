@@ -136,6 +136,9 @@ class Ses(val hz: Int) {
     fun igne(x: Double) = e(cal(DUM, 0.0, .55, .9, yan = x * .2), Hisir(0.0, 5200.0, 1800.0, .07, .5, 3.0, x * .2), os(0.0, 1500.0, 300.0, .07, .12, 3))
     fun makas(x: Double) = e(Hisir(0.0, 5200.0, 7600.0, .05, .6, 3.0, x * .25), Hisir(.07, 7000.0, 4200.0, .05, .7, 3.0, x * .25))
     fun pati(x: Double, dev: Boolean) = e(cal(DUM, 0.0, if (dev) .42 else .8, if (dev) 1.1 else .7, yan = x * .2), Hisir(0.0, 500.0, 160.0, .2, if (dev) .7 else .35, .8, x * .2))
+    fun buhar(x: Double, dev: Boolean) = e(Hisir(0.0, 2600.0, 6200.0, if (dev) .8 else .5, if (dev) .6 else .38, .7, x * .2), Hisir(0.0, 420.0, 160.0, .18, .4, 1.0, x * .2))
+    fun koza(x: Double) = e(os(0.0, 720.0, 210.0, .22, .2, 1, .004, 0.0, x * .2), cal(DUM, .2, 1.5, .45, yan = x * .2))
+    fun kanat() { for (i in 0..5) e(Hisir(i * .09, 300.0, 900.0, .08, .55, 1.2, if (i % 2 == 0) -.4 else .4)) }
     fun miyav(p: Double) = e(Miyav(p))
     fun sokul() { for (i in 0 until 26) e(telV((i / 26.0).pow(1.6) * 1.5, nota((14 - i * .55).toInt(), 1), .42 * (1 - i / 40.0))); e(os(0.0, 300.0, 55.0, 1.4, .16, 2, .02, 1.0)); sira.add { kisik = .2 } }
     fun saat() = e(cal(TEK, 0.0, 1.9, .45), os(0.0, 1180.0, 1180.0, .05, .14, 1))
