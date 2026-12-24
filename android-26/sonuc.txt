@@ -10,3 +10,10 @@ ThisTime: 5874
 TotalTime: 5874
 WaitTime: 5889
 Complete
+12-24 10:33:28.672 I/ILMEK   ( 3183): ipucu <> Sola ya da sağa kaydır
+12-24 10:33:42.620 I/ILMEK   ( 3183): ipucu ^ Yukarı kaydır, zıpla
+tekrar: 12-24 10:33:42.620 I/ILMEK   ( 3183): ipucu ^ Yukarı kaydır, zıpla
+12-24 10:33:42.620 I/ILMEK   ( 3183): ipucu ^ Yukarı kaydır, zıpla
+12-24 10:33:55.262 I/ILMEK   ( 3183): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 10:34:07.815 I/ILMEK   ( 3183): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 10:34:12.187 I/ILMEK   ( 3183): ipucu _ Şimdi aşağı kaydır, geri dal

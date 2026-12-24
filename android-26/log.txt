@@ -3,3 +3,8 @@
 12-24 10:32:52.570 I/ILMEK   ( 3183): hazir 491 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
 12-24 10:32:55.954 I/ILMEK   ( 3183): kare 228.4 ms, kalite 5
 12-24 10:33:16.123 I/ILMEK   ( 3183): ekran KOS
+12-24 10:33:28.672 I/ILMEK   ( 3183): ipucu <> Sola ya da sağa kaydır
+12-24 10:33:42.620 I/ILMEK   ( 3183): ipucu ^ Yukarı kaydır, zıpla
+12-24 10:33:55.262 I/ILMEK   ( 3183): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 10:34:07.815 I/ILMEK   ( 3183): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 10:34:12.187 I/ILMEK   ( 3183): ipucu _ Şimdi aşağı kaydır, geri dal
