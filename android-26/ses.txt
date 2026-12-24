@@ -1,0 +1,9 @@
+  source:android.os.BinderProxy@8a71d70 -- pack: com.febihub.ilmek -- client: android.media.AudioManager@c9d5c4a.D0@ea9ecad -- gain: GAIN -- flags:  -- loss: none -- notified: true -- uid: 10065 -- attr: AudioAttributes: usage=14 content=2 flags=0x0 tags= bundle=null -- sdk:36
+  ID:23 -- type:android.media.SoundPool -- u/pid:10023/1826 -- state:idle -- attr:AudioAttributes: usage=13 content=4 flags=0x0 tags= bundle=null
+  ID:39 -- type:android.media.AudioTrack -- u/pid:10065/3112 -- state:started -- attr:AudioAttributes: usage=14 content=2 flags=0x100 tags= bundle=null
+  ID:15 -- type:android.media.SoundPool -- u/pid:1000/1666 -- state:idle -- attr:AudioAttributes: usage=13 content=4 flags=0x0 tags= bundle=null
+  Total writes: 8305
+  Frames written: 9567360
+  PipeSink frames written: 9567360
+            numTracks=2 writeErrors=0 underruns=56 overruns=86
+  Normal mixer raw underrun counters: partial=1 empty=0
