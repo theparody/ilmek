@@ -1,0 +1,12 @@
+15
+    versionCode=1 minSdk=26 targetSdk=36
+    versionName=1.0.0
+      android.permission.VIBRATE
+      android.permission.VIBRATE: granted=true
+Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
+Status: ok
+LaunchState: COLD
+Activity: com.febihub.ilmek/.AnaEkran
+TotalTime: 3560
+WaitTime: 3574
+Complete
