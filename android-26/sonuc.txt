@@ -6,18 +6,7 @@
 Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
 Status: ok
 Activity: com.febihub.ilmek/.AnaEkran
-ThisTime: 9969
-TotalTime: 9969
-WaitTime: 9993
+ThisTime: 5874
+TotalTime: 5874
+WaitTime: 5889
 Complete
-12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
-tekrar: 12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
-12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
-12-24 10:10:28.740 I/ILMEK   ( 3112): ipucu ^ Yukarı kaydır, zıpla
-12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-tekrar: 12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 10:11:09.387 I/ILMEK   ( 3112): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-12-24 10:11:25.725 I/ILMEK   ( 3112): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-TAMAM
-OLMADI: süre doldu

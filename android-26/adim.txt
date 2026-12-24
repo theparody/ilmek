@@ -1,11 +1,6 @@
-10:08:33 basladi
-10:08:41 kurulum
-10:08:52 acildi
-10:08:53 hazir
-10:09:25 ikinci-acilis
-10:09:48 kosu
-10:11:28 ogretici-bitti
-10:12:18 yatay
-10:12:43 sonuc-bekleniyor
-10:13:45 sonuc
-10:13:59 bitti
+10:32:10 basladi
+10:32:17 kurulum
+10:32:25 acildi
+10:32:25 hazir
+10:32:55 ikinci-acilis
+10:33:17 kosu
