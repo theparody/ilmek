@@ -51,4 +51,5 @@ adb shell input keyevent BACK; sleep 3; cek 08-menu; dokun 284 875; sleep 5; cek
 adb shell dumpsys meminfo $PK | grep -E "TOTAL|Graphics|Native Heap|Dalvik Heap" > "$K/bellek.txt"; adb shell pidof $PK > /dev/null || { echo "OLMADI: süreç kapanmış" >> "$K/sonuc.txt"; HATA=1; }
 for f in $(adb shell ls /data/anr 2>/dev/null | tr -d "\r"); do adb shell cat "/data/anr/$f" | head -400 > "$K/anr-$f.txt"; done; adb logcat -d -v time | grep -E "ANR|Killing.*ilmek|DEBUG|Input.*timed" | tail -40 > "$K/anr.txt"
 kayit; if grep -q "FATAL EXCEPTION\|acilamadi" "$K/log.txt"; then echo "OLMADI: çökme" >> "$K/sonuc.txt"; HATA=1; fi
+if [ $HATA != 0 ]; then echo "--- kapanma nedeni"; adb shell dumpsys activity exit-info $PK | head -60; cat "$K/anr.txt"; cat "$K/log.txt"; for f in "$K"/anr-*.txt; do [ -f "$f" ] && grep -E -A32 '^Subject|^"(main|GLThread|ses|RenderThread)' "$f" | head -170; done; fi
 [ $HATA = 0 ] && echo "TAMAM" >> "$K/sonuc.txt"; adim bitti; cat "$K/sonuc.txt"; exit $HATA
