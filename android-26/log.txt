@@ -8,3 +8,11 @@
 12-24 10:33:55.262 I/ILMEK   ( 3183): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
 12-24 10:34:07.815 I/ILMEK   ( 3183): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 10:34:12.187 I/ILMEK   ( 3183): ipucu _ Şimdi aşağı kaydır, geri dal
+12-24 10:34:19.926 I/ILMEK   ( 3183): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 10:34:40.430 I/ILMEK   ( 3183): ipucu ^ Yırtık!|Üstünden zıpla
+12-24 10:34:50.284 I/ILMEK   ( 3183): ekran DUR
+12-24 10:35:19.253 I/ILMEK   ( 3183): ekran KOS
+12-24 10:35:27.089 I/ILMEK   ( 3183): ipucu ^ Yırtık!|Üstünden zıpla
+12-24 10:35:50.042 I/ILMEK   ( 3183): ekran SON
+12-24 10:36:00.818 I/ILMEK   ( 3183): ekran MENU
+12-24 10:36:04.768 I/ILMEK   ( 3183): ekran DUKKAN

@@ -1,0 +1,6 @@
+  Native Heap    15444    15320        0        0    32768    26714     6053
+  Dalvik Heap     7204     7176        0        0    13037     6893     6144
+        TOTAL    30649    24560      420        0    45805    33607    12197
+         Native Heap:    15320
+            Graphics:        0
+               TOTAL:    30649       TOTAL SWAP PSS:        0

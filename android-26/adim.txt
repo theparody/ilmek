@@ -5,3 +5,7 @@
 10:32:55 ikinci-acilis
 10:33:17 kosu
 10:34:16 ogretici-bitti
+10:35:02 yatay
+10:35:23 sonuc-bekleniyor
+10:35:59 sonuc
+10:36:11 bitti
