@@ -11,3 +11,4 @@ TotalTime: 9096
 WaitTime: 9140
 Complete
 12-24 09:30:22.526 I/ILMEK   ( 2967): ipucu <> Sola ya da sağa kaydır
+OLMADI: öğretici (1/6)
