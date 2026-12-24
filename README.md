@@ -17,7 +17,11 @@ Resim, ses, yazı tipi ya da model dosyası bulunmaz. Gördüğün her şekil, d
 | Aşağı kaydır | Kumaşın öbür yüzüne dalar |
 | Havadayken aşağı | Hızla iner ve dalar |
 
-Makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
+İki oyun türü var. **Sonsuz koşu:** ip azalmaz; tökezlersen kedi peşine düşer, bir daha tökezlersen ya da önden çarparsan koşu biter. **İp koşusu:** ip azalır, diyar kapılarında üç ilmekten birini seçersin.
+
+Alt dünyada boncuklar üç kat değerlidir, sandıklar oradadır ve kedi inemez; ay batınca yukarı çıkarsın.
+
+İp koşusunda makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
 
 ## Kaynak haritası
 
@@ -41,6 +45,6 @@ Makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yol
 ./gradlew :app:assembleRelease
 ```
 
-`main` dalına her gönderimde GitHub Actions APK'yı derler ve Android 8 ve Android 14 emülatörlerinde oynatarak dener. `v1.0.1` gibi bir etiket gönderildiğinde, denemeden geçen APK Releases bölümüne eklenir. Önce `app/build.gradle.kts` içindeki `versionCode` ve `versionName` artırılmalı, `SURUM.md` güncellenmelidir.
+`main` dalına her gönderimde GitHub Actions APK'yı derler, Android 8 ve Android 14 emülatörlerinde dokunarak oynar. Denemeler geçerse ve `versionName` daha önce yayımlanmamışsa APK kendiliğinden Releases bölümüne eklenir. Yeni sürüm için `app/build.gradle.kts` içindeki `versionCode` ve `versionName` değerlerini artır, `SURUM.md` dosyasını güncelle.
 
 `imza/` klasöründeki anahtar yalnız elden kurulum içindir. Play Store'a çıkarken ayrı ve depoya konmayan bir anahtar kullan; bu depoyu herkese açacaksan da önce anahtarı değiştir.

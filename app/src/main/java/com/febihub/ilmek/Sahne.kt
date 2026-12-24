@@ -23,13 +23,13 @@ class Sahne(val o: Oyun) {
     // ----- kahraman -----
     private fun adam() {
         val p = o.p; val z = o.pz; val k = p.bigR; val ol = p.olu; val r = kar(.47, .7, p.ip / 100) * (if (ol > 0) 1 - .62 * yum(.1, 1.7, ol) else 1.0); val R = kar(r, 1.55, k)
-        val kos = o.st == St.KOS && ol == 0.0; val uc = p.halR; val g = kos && p.y <= .05 && uc < .2; val f = p.faz; val t = o.sr; val sk = o.ipRenk
+        val kos = o.st == St.KOS && ol == 0.0; val uc = p.halR; val g = kos && p.y <= p.zem + .05 && uc < .2; val f = p.faz; val t = o.sr; val sk = o.ipRenk
         var y = p.y + p.yuk; var sp = 0.0
         if (p.dal > 0) { val q = 1 - p.dal / .36; y += (if (q < .5) -2.4 * yum(0.0, .5, q) else kar(-2.4, 0.0, yum(.5, .95, q))) + sin((q - .5) * TAU) * .55; sp = q * TAU }
         if (ol > 0) iplikYigini(min(1.0, ol / 1.7)); if (uc > .02) hali(p.yuk, uc)
         if (p.inv > 0 && p.dal == 0.0 && p.big <= 0 && uc < .05 && kos && !o.ogretide && o.bek <= 0 && sin(t * 40) > .3) return
         val q = p.sq; val h = kar(if (ol > 0) 0.0 else .5, 0.0, k) + R * (1 - q * .25) + (if (g) abs(sin(f)) * .09 else if (kos || ol > 0) 0.0 else abs(sin(t * 2.6)) * .05)
-        val kok = T(p.x, y, z, 0.0, p.yon + (if (o.st == St.DUKKAN) sin(t * .9) * .75 else 0.0), if (uc > .1) -p.eg * .6 else 0.0)
+        val kok = T(p.x, y, z, 0.0, p.yon + (if (o.st == St.DUKKAN) sin(t * .9) * 1.05 else 0.0), if (uc > .1) -p.eg * .6 else 0.0)
         fun A(m: Model, a: Mat, c: Renk = Rk.BE, gl: Double = 0.0) = koy(m, mul(kok, a), c, 2, z, 0.0, gl)
         val egi = if (kos) .24 * (1 - uc) else 0.0
         A(M.telYumak, mul(T(0.0, h, 0.0, if (k > .5) z / R else egi + sp, 0.0, -p.eg * .9 * (1 - uc) + (if (g) sin(f) * .05 else 0.0)), T(sx = R * (1 + q * .16), sy = R * (1 - q * .3), sz = R * (1 + q * .16))), Rk.BE, 9.0)
@@ -55,11 +55,15 @@ class Sahne(val o: Oyun) {
             if (!kos) for (i in -1..1) B(M.dikis, mul(T(i * .085 * e, (-.13 + abs(i) * .035) * e, 1.075 * R, 0.0, 0.0, PI / 2 + i * .45), T(0.0, -.05, 0.0, 0.0, 0.0, 0.0, .028, .1, .028)), Rk.SI)
             sapka(mul(gov, T(0.0, R * .83, 0.0, -.06, 0.0, sin(f) * (if (g) .03 else 0.0), R * .92))) { m, a, c -> A(m, a, c) }
         }
+        // en az kalan gücün çevresinde eriyen halka
+        if (kos) listOf(p.mag / o.sure(0) to Rk.KI, p.big / o.sure(1) to Rk.AL, p.x2 / o.sure(2) to Rk.SA, p.hal / o.sure(3) to Rk.TE).filter { it.first > 0 }.sortedBy { it.first }.take(2).forEachIndexed { j, (d, c) ->
+            val yr = R + .75 + j * .32; val n = 22; val sn = d * 6 < 1.6 && sin(t * 22) > .2
+            for (i in 0 until n) if (i < d * n) { val a = PI / 2 - (i + .5) / n * TAU; koy(M.dikis, mul(T(p.x + cos(a) * yr, y + .12, z + sin(a) * yr, 0.0, -a), T(0.0, 0.0, 0.0, PI / 2, 0.0, 0.0, .075, yr * .115, .075)), if (sn) Rk.BE else c, 2, z, 0.0, 1.1) } }
         for (i in 0 until p.kal) { val a = t * 2.6 + i * PI; A(M.nazar, T(cos(a) * (R + .55), h + .25, sin(a) * (R + .55), sx = .6), Rk.BE, .35) }
-        if (p.mag > 0 && (p.mag > 1.5 || sin(t * 20) > 0)) A(M.miknatis, T(0.0, h + R + .62 + (if (o.ky.h > 0) .45 else 0.0), 0.0, 0.0, sin(t * 3) * .5, PI, .9), Rk.BE, .2)
+        if (p.mag > 0 && (p.mag > 1.5 || sin(t * 20) > 0)) A(M.miknatis, T(0.0, h + R + .62 + (if (o.sapkaNo > 0) .45 else 0.0), 0.0, 0.0, sin(t * 3) * .5, PI, .9), Rk.BE, .2)
         if (kos && p.y < .3 && k < .05 && uc < .1) o.iz.lastOrNull()?.let { a -> if (a.s == p.s) koy(M.dikis, kol(a.x1, .06, a.z1 + .2, p.x, h * .45 + y, z - R * .6, .065), sk[0]) }
     }
-    private fun sapka(t: Mat, A: (Model, Mat, Renk) -> Unit) = when (o.ky.h) {
+    private fun sapka(t: Mat, A: (Model, Mat, Renk) -> Unit) = when (o.sapkaNo) {
         1 -> A(M.bere, t, o.ipRenk[2]); 2 -> A(M.hasir, mul(t, T(0.0, .1, 0.0, -.12)), Rk.BE); 3 -> A(M.fes, mul(t, T(0.0, .06, 0.0)), Rk.BE)
         4 -> { A(M.pervane, t, Rk.BE); A(M.pal, mul(t, T(0.0, .86, 0.0, 0.0, o.sr * (6 + o.hz * .8))), Rk.BE) }
         5 -> A(M.kulak, t, o.ipRenk[0]); 6 -> A(M.silindir, mul(t, T(0.0, .06, 0.0, 0.0, 0.0, .1)), Rk.BE); 7 -> A(M.tac, mul(t, T(0.0, .08, 0.0)), Rk.BE); else -> {}
@@ -84,6 +88,10 @@ class Sahne(val o: Oyun) {
         if (e.xr != 0.0) { val q = yum(15.0, 36.0, u); x += e.xr * q; rz = -e.xr * q }
         if (e.dogum >= 0 && e.m == Tur.HALKA) sy = 1 - exp(-(sr - e.dogum) * 9) * cos((sr - e.dogum) * 16)
         e.ez?.let { x += it.x; y = it.y + 1; z = e.z + it.z; rx = it.r; rz = it.r * .6; s = 2; k = 2 }
+        if (e.m == Tur.BALYA) {
+            val n = e.d.roundToInt(); for (i in 0 until n) { val z = e.z - e.d + 1 + i * 2; if (z - o.pz < -11 || e.rampa && z - 1 < e.z - e.d + RAMPA - .6) continue; koy(M.balya, T(e.x, 0.0, z), BALYAR[(e.f * 10).toInt() % 4], e.s, z, e.h, 0.0, 0) }
+            if (e.rampa) { koy(M.cetvel, T(e.x, 0.0, e.z - e.d), Rk.BE, e.s, e.z - e.d + RAMPA, e.h, 0.0, 0) }; return
+        }
         if (e.m == Tur.PATI || e.m == Tur.DEVPATI) { pati(e, u); return }
         val W = T(x, y, z, rx, 0.0, rz, 1.0, sy, 1.0); val b = if (e.ez != null) mul(W, T(0.0, -1.0, 0.0)) else W
         fun A(m: Model, a: Mat? = null, c: Renk = e.c, g: Double = 0.0) = koy(m, if (a == null) b else mul(b, a), c, s, z, e.h, g, k)
@@ -117,9 +125,22 @@ class Sahne(val o: Oyun) {
         koy(M.kedi, w, SARI, 2, z); val kapa = if (sin(t * .8) > .97) .08 else 1.0; val bk = kis((o.p.x - k.x) * .02, -.045, .045)
         for (i in doubleArrayOf(-1.0, 1.0)) { koy(M.cam, mul(w, T(i * .37, .2, -.86, 0.0, i * .3, 0.0, .2, .22 * kapa, .1)), hx(0xb8d84a), 2, z, 0.0, .25); koy(M.cam, mul(w, T(i * .37 - i * .03 + bk, .2, -.955, 0.0, i * .3, 0.0, .055, .165 * kapa, .03)), Rk.SI, 2, z) }
     }
+    /** sonsuz koşuda tökezleyince arkadan yetişen kedi */
+    private fun kovalayan() {
+        val p = o.p; val k = p.kovR; if (k < .02) return
+        val t = o.sr; val at = if (p.yaka && p.olu > 0) yum(0.0, .5, p.olu) else 0.0; kx += (p.x - kx) * .09; val z = o.pz - kar(kar(11.0, 2.5, k), .7, at); val y = .62 + abs(sin(t * 11)) * .3 + sin(at * PI) * 1.3; val w = T(kx, y, z, .1, PI, sin(t * 11) * .08, .58)
+        koy(M.kedi, w, SARI, 2, z); for (i in intArrayOf(-1, 1)) koy(M.top, T(kx + i * .4, .2 + max(0.0, sin(t * 11 + i)) * .5, z + .5 + cos(t * 11 + i) * .35, sx = .19), Rk.YU, 2, z)
+        for (i in 0..6) { val a = i / 6.0; koy(M.top, T(kx + sin(t * 5 + a * 3) * .5 * a, y + a * .8 - .3, z - .4 - a * .6, sx = .12), if (i % 2 == 0) SARI else hx(0x9c4a1c), 2, z) }
+    }
+    private var kx = 0.0
+    private val BALYAR = listOf(hx(0xd3303a), hx(0x2a8f9a), hx(0xe8a52e), hx(0x4a57b8))
     private fun hale(x: Double, y: Double, z: Double, s: Int, c: Renk) { for (i in 0..6) { val a = i / 7.0 * TAU + o.sr * 1.6; koy(M.dikis, mul(T(x, y, z, 0.0, 0.0, a), T(.62, -.16, 0.0, 0.0, 0.0, 0.0, .035, .3, .035)), c, s, z, 1.0, .8, 0) } }
     private fun esya(i: Esya) {
         val sr = o.sr; val y = i.y + sin(sr * 3 + i.f) * .08; fun q(m: Model, a: Mat, c: Renk, g: Double) = koy(m, a, c, i.s, i.z, 1.2, g, 0)
+        if (i.m == Es.BONCUK && i.s == 1) { q(M.boncuk, T(i.x, y, i.z, 0.0, sr * 3 + i.z * .4, PI / 2, 1.2), hx(0x2fa4ff), .3); return }
+        if (i.m == Es.SANDIK) { q(M.sandik, T(i.x, .05 + abs(sin(sr * 3)) * .12, i.z, 0.0, sin(sr * 2) * .2, 0.0, 1.05), Rk.BE, .35)
+            // üst dünyadan görünen altın dikişli işaret
+            if (o.p.s == 0) for (n in 0 until 12) { val a = n / 12.0 * TAU + sr * .8; koy(M.dikis, mul(T(i.x + cos(a) * .95, .07, i.z + sin(a) * 1.25, 0.0, -a), T(0.0, 0.0, 0.0, PI / 2, 0.0, 0.0, .07, .22, .07)), Rk.SA, 2, i.z, 0.0, 1.2) } else hale(i.x, 1.0, i.z, 1, Rk.SA); return }
         if (i.m == Es.BONCUK) { q(M.boncuk, T(i.x, y, i.z, 0.0, sr * 3 + i.z * .4, PI / 2, 1.05), Rk.SA, .45); return }
         val ip = o.ipRenk[0]; hale(i.x, y + .1, i.z, i.s, if (i.m == Es.IPLIK) ip else Rk.SA); val d = sr * 2
         when (i.m) {
@@ -132,7 +153,7 @@ class Sahne(val o: Oyun) {
 
     fun kur(gt: Double) {
         Havuz.sifirla(); for (m in M.hepsi) m.n = 0
-        val p = o.p; val pz = o.pz; val sr = o.sr; val b = Dunya.D[o.bio(pz + 10)]; val zb = (floor(max(pz - 14, 0.0) / BL) + 1) * BL; val kos = o.st == St.KOS || o.st == St.DUR || o.st == St.SON
+        val p = o.p; val pz = o.pz; val sr = o.sr; val b = Dunya.D[o.bio(pz + 10)]; val zb = (floor(max(pz - 14, 0.0) / BL) + 1) * BL; val kos = o.st == St.KOS || o.st == St.DUR || o.st == St.SEC || o.st == St.SON
         // ----- renkler ve dalga -----
         val a = Dunya.D[o.bio(zb - 1)]; val n2 = Dunya.D[o.bio(zb + 1)]
         if (palZ != zb) { palZ = zb; for (i in 0..4) { u.yaz("uA", a.yol[0][i], i * 3); u.yaz("uA", a.yol[1][i], 15 + i * 3); u.yaz("uA", n2.yol[0][i], 30 + i * 3); u.yaz("uA", n2.yol[1][i], 45 + i * 3) } }
@@ -171,7 +192,7 @@ class Sahne(val o: Oyun) {
         val hn = if (kos && p.olu == 0.0) min(18.0, (o.hz - 18) * 2) else 0.0; var i = 0
         while (i < hn) { val z = pz - 9 + mod(ozet(i + .7) * 4211 - pz * 1.6, 60.0); val x = (if (i % 2 == 1) 1 else -1) * (4.6 + ozet(i + .1) * 6); val y = .6 + ozet(i + .9) * 5; koy(M.dikis, kol(x, y, z, x, y, z + 2 + o.hz * .12, .018), if (p.s == 1) GECE else Rk.BE, 2, z, 0.0, .6); i++ }
         if (o.mk.a > .01) { val y = (1 - o.mk.a) * 17; val z = pz + 30; koy(M.makine, T(o.mk.x, y, z)); koy(M.batan, T(o.mk.x, y + o.mk.y, z)); koy(M.ayak, T(o.mk.x, y + .05, z + .3)) }
-        kediCiz(); adam(); kamera(gt, kos, wr, wa, wo)
+        kediCiz(); kovalayan(); adam(); kamera(gt, kos, wr, wa, wo)
     }
     private val GECE = hx(0x8fd8ff)
 
@@ -184,15 +205,15 @@ class Sahne(val o: Oyun) {
             if (ed) { h.yaw = atan(.55 * fov * as_); h.pit = .16 } else h.pit = atan(1.15 / d) + atan(.52 * fov)
         } else if (mn) {
             h.y = yer + (if (ed) 1.7 else 2.0); val d = if (ed) max(5.6, 9.8 / as_) else max(6.1, 3.5 / fov); h.z = -d
-            if (ed) { h.pit = .02; if (as_ < 1.8) h.yaw = atan(.08 * fov * as_) } else { val hu = if (as_ < .5556) 400 / as_ else 720.0; h.pit = atan(1.25 / d) + atan((1 - 2 * ((hu - 148) / 2 / hu + (if (as_ < .5556) .025 else .04))) * fov) }
+            if (ed) { h.pit = .02; if (as_ < 1.8) h.yaw = atan(.08 * fov * as_) } else { val hu = if (as_ < .5556) 400 / as_ else 720.0; h.pit = atan(1.25 / d) + atan((1 - 2 * ((hu - 200) / 2 / hu + (if (as_ < .5556) .025 else .04))) * fov) }
         }
         else if (p.olu > 0) { h.x = p.x * .8; h.y = yer + 3.6; h.z = -6.4; h.pit = .42 }
-        else { h.x = p.x * .74 + bx * 90; h.y = yer + 5.7 + p.bigR * .8 + p.yuk * .8; h.z = -10 - p.bigR * 1.6 - p.halR * 1.2; h.pit = .27 + p.halR * .05; h.yaw = bx * 22; h.rol = -p.eg * .09 }
+        else { h.x = p.x * .74 + bx * 90; h.y = yer + 5.7 + p.zem * .6 + p.bigR * .8 + p.yuk * .8; h.z = -10 - p.bigR * 1.6 - p.halR * 1.2; h.pit = .27 + p.halR * .05; h.yaw = bx * 22; h.rol = -p.eg * .09 }
         kam.x += (h.x - kam.x) * K; kam.y += (h.y - kam.y) * (1 - exp(-gt * 7)); kam.z += (h.z - kam.z) * K; kam.yaw += (h.yaw - kam.yaw) * K; kam.pit += (h.pit - kam.pit) * K; kam.rol += (h.rol - kam.rol) * K
         val d = sin(o.dalKam * PI); kam.don += bx * o.hz * gt * .9; val sl = if (sakin) 0.0 else o.ss * o.ss * .22
         cik.x = kam.x + rast(-1.0, 1.0) * sl; cik.y = kam.y - d * 1.5 * (1 - p.halR) + rast(-1.0, 1.0) * sl; cik.z = kam.z; cik.yaw = kam.yaw; cik.pit = kam.pit; cik.rol = kam.rol; cik.don = kam.don
         cik.k = if (p.s == 1) kar(wa, 1.0, yum(0.0, 1.0, (wr - abs(70 - wo)) / 9)) else 0.0
         cik.fov = fov * (1 + .0032 * o.hz * (if (kos) 1 else 0) + p.bigR * .05 + d * .12); cik.egri = if (sakin) 0.0 else d * 1.3 + max(0.0, o.hz - 19) * .012
-        if (o.st == St.KOS && p.ip < 26 && p.olu == 0.0) u.yaz("uF", .6, .06, .08, max(o.vig[3], .34 + .2 * sin(o.sr * 8))) else u.yaz("uF", o.vig, 0)
+        if (o.st == St.KOS && !o.sonsuz && p.ip < 26 && p.olu == 0.0) u.yaz("uF", .6, .06, .08, max(o.vig[3], .34 + .2 * sin(o.sr * 8))) else u.yaz("uF", o.vig, 0)
     }
 }

@@ -276,6 +276,21 @@ object M {
         for ((x, z, k) in listOf(Triple(-.34, -.1, KI), Triple(.32, -.16, SA), Triple(.02, .34, Rk.TE))) { yer(x, 1.38, z, x, 0.0, z); top(.36, k, 6, 12, 18) }
         sifir(); boru({ t -> v3(.84 * cos(t * PI), 1.2 + .78 * sin(t * PI), 0.0) }, 24, r(.07), 9, hx(0x8a5527), 1)
     }
+    /** katlanmış kumaş yığınının iki birimlik dilimi */
+    val balya = Model {
+        for (i in 0..5) { val w = 1.86 - (i * 7 % 5) * .035; kutu(0.0, .01 + i * .315, 0.0, w, .285, 2.0, if (i % 3 == 1) hx(0xf1e4c8) else if (i % 3 == 2) hx(0xd8d8d8) else BE, 11) }
+        for (x in doubleArrayOf(-.86, .86)) kutu(x, 1.885, 0.0, .07, .03, 1.7, SA, 9)
+    }
+    /** tahta cetvelden rampa: z 0'dan RAMPA'ya yükselir */
+    val cetvel = Model {
+        yer(0.0, 0.0, 0.0, 0.0, -PI / 2); levha(ns(0.0, 0.0, RAMPA, 0.0, RAMPA, 1.9), .93, hx(0xe2b566), 1)
+        val e = -atan(1.9 / RAMPA); val b = hypot(RAMPA, 1.9); for (i in 1..14) { val t = i / 15.0; yer(-.55, t * 1.9 + .005, t * RAMPA, e); kutu(0.0, 0.0, 0.0, if (i % 5 == 0) .7 else .42, .03, .06, SI, 0) }
+        for (i in 0..2) { yer(.25, (.25 + i * .25) * 1.9 + .01, (.25 + i * .25) * RAMPA, e); kutu(-.13, 0.0, -.1, .13, .03, .5, KI, 0); kutu(.13, 0.0, -.1, .13, .03, .5, KI, 0) }
+    }
+    val sandik = Model {
+        kutu(0.0, .02, 0.0, 1.15, .52, .78, hx(0x9a5a2c), 1); yer(-.575, .54, 0.0, 0.0, 0.0, -PI / 2); torna(listOf(nk(0.0, 0.0, hx(0xb06a34), 1), nk(.39, 0.0), nk(.39, 1.15), nk(0.0, 1.15)), 20); sifir()
+        for (x in doubleArrayOf(-.42, .42)) kutu(x, .0, 0.0, .13, .58, .84, AL, 2); kutu(0.0, .4, -.42, .24, .26, .08, AL, 2); top(.07, SI, 0, 6, 8, .5)
+    }
     /** saray püskülü */
     val puskul = Model {
         torna(listOf(nk(.5, 0.0, BE, 11), nk(.6, .05), nk(.56, .5), nk(.42, 1.1), nk(.3, 1.35), nk(.34, 1.36, AL, 2), nk(.36, 1.42), nk(.34, 1.5), nk(.26, 1.52, BE, 11), nk(.4, 1.66), nk(.42, 1.82), nk(.3, 2.0), nk(.1, 2.08, AL, 2), nk(0.0, 2.1)), 26)
@@ -322,6 +337,6 @@ object M {
     val pal = Model { for (s in doubleArrayOf(-1.0, 1.0)) { yer(rx = s * .5); levha(ns(0.0, -.07, s * .62, -.12, s * .7, 0.0, s * .62, .12, 0.0, .07), .03, if (s > 0) Rk.TE else SA, 3) }; sifir(); top(.07, KI, 3, 6, 10) }
     val kulak = Model { for (s in doubleArrayOf(-1.0, 1.0)) { yer(s * .5, -.16, 0.0, 0.0, 0.0, -s * .4); torna(listOf(nk(.27, 0.0, BE, 19), nk(.15, .32), nk(0.0, .56)), 16); yer(s * .5, -.14, .08, .1, 0.0, -s * .4); torna(listOf(nk(.17, .02, hx(0xf29aa6), 0), nk(.09, .26), nk(0.0, .42)), 12) } }
 
-    val hepsi: List<Model> = listOf(makara, igneler, topuz, dugme, makas, mezura, utu, kanca, yuksuk, guve, kanat, kulah, ponpon, fermuar, kasnak, boncuk, top, cam, yumak, telYumak, dikis, sis,
+    val hepsi: List<Model> = listOf(balya, cetvel, sandik, makara, igneler, topuz, dugme, makas, mezura, utu, kanca, yuksuk, guve, kanat, kulah, ponpon, fermuar, kasnak, boncuk, top, cam, yumak, telYumak, dikis, sis,
         miknatis, nazar, ok, halka, makine, batan, ayak, sepet, puskul, koza, haliSerit, sacak, pati, bacak, kedi, bere, fes, tac, hasir, silindir, pervane, pal, kulak)
 }

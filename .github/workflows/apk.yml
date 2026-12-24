@@ -2,7 +2,6 @@ name: APK
 on:
   push:
     branches: [main]
-    tags: ["v*"]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 permissions:
@@ -35,9 +34,9 @@ jobs:
           ! grep -rnE "WebView|java\.net|okhttp|Base64" app/src/main/java
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: "Ilmek-*.apk" }
-      - name: Kayıtları test-kaydi dalına yaz
-        if: always() && github.ref == 'refs/heads/main'
-        run: bash dene/kaydet.sh derleme rapor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: derleme-raporu, path: rapor, retention-days: 7 }
 
   dene:
     needs: derle
@@ -71,19 +70,22 @@ jobs:
           ram-size: 3072M
           disable-animations: false
           emulator-options: -gpu host -no-boot-anim -no-snapshot -noaudio -camera-back none
-          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit "android-${{ matrix.api }}"
-      - name: Kayıtları test-kaydi dalına yaz
-        if: always() && github.ref == 'refs/heads/main'
-        run: bash dene/kaydet.sh "android-${{ matrix.api }}" kayit
+          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "android-${{ matrix.api }}-goruntuler", path: kayit, retention-days: 7 }
 
   yayin:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main'
     needs: [derle, dene]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
-      - name: Sürümü yayımla
+      - name: Yeni sürümse Releases bölümüne koy
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" Ilmek-*.apk --title "İlmek ${GITHUB_REF_NAME#v}" --notes-file SURUM.md
+        run: |
+          S=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view "v$S" > /dev/null 2>&1; then echo "v$S zaten yayımda; yeni sürüm için versionName artırılmalı."; exit 0; fi
+          gh release create "v$S" "Ilmek-$S.apk" --target "$GITHUB_SHA" --title "İlmek $S" --notes-file SURUM.md

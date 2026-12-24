@@ -43,7 +43,7 @@ class AnaEkran : Activity() {
         if (Build.VERSION.SDK_INT >= 30) { window.setDecorFitsSystemWindows(false); window.insetsController?.let { it.hide(WindowInsets.Type.systemBars()); it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE } }
         else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
-    private fun geri() { val s = synchronized(oyun) { oyun.st }; when (s) { St.KOS -> synchronized(oyun) { oyun.mola() }; St.DUR -> eylem("devam"); St.MENU -> moveTaskToBack(true); St.SON -> eylem("menu"); else -> eylem("geri") } }
+    private fun geri() { val s = synchronized(oyun) { oyun.st }; when (s) { St.KOS -> synchronized(oyun) { oyun.mola() }; St.DUR -> eylem("devam"); St.MENU -> moveTaskToBack(true); St.SEC -> {}; St.SON -> eylem("menu"); else -> eylem("geri") } }
     private fun eylem(k: String) = synchronized(oyun) { oyun.eylem(k) }
     @Deprecated("Android 13 öncesi geri tuşu") override fun onBackPressed() = geri()
 

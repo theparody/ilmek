@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # Yayınlanacak APK'yı gerçek bir Android'de (emülatör) kurar, dokunarak oynar, ekran görüntüsü ve kayıt toplar.
 set -u
-APK="$1"; K="$2"; AD="$3"; mkdir -p "$K"; PK=com.febihub.ilmek; HATA=0; ADB=$(command -v adb)
+APK="$1"; K="$2"; mkdir -p "$K"; PK=com.febihub.ilmek; HATA=0; ADB=$(command -v adb)
 adb() { timeout 60 "$ADB" "$@"; }                       # takılan komut denemeyi kilitlemesin
 adim() { echo "$(date +%T) $*" | tee -a "$K/adim.txt"; }
-# uzun denemede ara kayıtları dışarı yaz
-( while sleep 75; do [ "${GITHUB_REF:-}" = refs/heads/main ] && bash dene/kaydet.sh "$AD" "$K" > /dev/null 2>&1; done ) > /dev/null 2>&1 & ARA=$!
 ( sleep 1260; echo "OLMADI: süre doldu" >> "$K/sonuc.txt"; kill -TERM $$ ) > /dev/null 2>&1 & SURE=$!
-trap 'pkill -P $ARA; pkill -P $SURE; kill $ARA $SURE 2>/dev/null; exit ${HATA:-1}' EXIT TERM
+trap 'C=$(pgrep -P $SURE); kill $SURE $C 2>/dev/null; exit ${HATA:-1}' EXIT TERM
 adim basladi
 # konumlar ekranın binde biri olarak
 dokun() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }
@@ -51,5 +49,7 @@ adb shell input keyevent BACK; sleep 3; cek 06-devam
 adim sonuc-bekleniyor; for _ in $(seq 30); do kayit; grep -q "ekran SON" "$K/log.txt" && break; sleep 5; done; sleep 5; cek 07-sonuc; adim sonuc; grep -q "ekran SON" "$K/log.txt" || echo "NOT: koşu bitmedi" >> "$K/sonuc.txt"
 adb shell input keyevent BACK; sleep 3; cek 08-menu; dokun 284 875; sleep 5; cek 09-atolye
 adb shell dumpsys meminfo $PK | grep -E "TOTAL|Graphics|Native Heap|Dalvik Heap" > "$K/bellek.txt"; adb shell pidof $PK > /dev/null || { echo "OLMADI: süreç kapanmış" >> "$K/sonuc.txt"; HATA=1; }
+for f in $(adb shell ls /data/anr 2>/dev/null | tr -d "\r"); do adb shell cat "/data/anr/$f" | head -400 > "$K/anr-$f.txt"; done; adb logcat -d -v time | grep -E "ANR|Killing.*ilmek|DEBUG|Input.*timed" | tail -40 > "$K/anr.txt"
 kayit; if grep -q "FATAL EXCEPTION\|acilamadi" "$K/log.txt"; then echo "OLMADI: çökme" >> "$K/sonuc.txt"; HATA=1; fi
+if [ $HATA != 0 ]; then echo "--- kapanma nedeni"; adb shell dumpsys activity exit-info $PK | head -60; cat "$K/anr.txt"; cat "$K/log.txt"; for f in "$K"/anr-*.txt; do [ -f "$f" ] && grep -E -A32 '^Subject|^"(main|GLThread|ses|RenderThread)' "$f" | head -170; done; fi
 [ $HATA = 0 ] && echo "TAMAM" >> "$K/sonuc.txt"; adim bitti; cat "$K/sonuc.txt"; exit $HATA

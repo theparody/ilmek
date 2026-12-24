@@ -13,10 +13,10 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     /** ekran yoğunluğu */ var yogun = 1f; var sakin = false
 
     // oyundan alınan kopya (çizim ipliğiyle yarışmasın diye kilit altında alınır)
-    private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private var ekNo = -1
+    private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private val kalan = DoubleArray(4); private var ay = 1.0; private var kov = 0.0; private var alt = false; private var sonsuz = false; private var ekNo = -1
     private var bil = ""; private var bilNo = 0; private var bilT = 9f; private var ipu = ""; private var ipOk = ""; private var ipT = 0f; private var renk = o.ipRenk; private var menT = 0f; private var t = 0f; private var olu = false; private var ogret = false
     fun kopya() {
-        st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
+        st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); kalan[0] = o.p.mag; kalan[1] = o.p.big; kalan[2] = o.p.x2; kalan[3] = o.p.hal; ay = o.p.ay; kov = o.p.kov / KOVMA; alt = o.p.s == 1; sonsuz = o.sonsuz; renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
         if (o.bildirimNo != bilNo) { bilNo = o.bildirimNo; bil = o.bildirim; bilT = 0f }; if (o.ipuc != ipu) { ipu = o.ipuc; ipOk = o.ipucOk; ipT = 0f }
         if (o.ekranNo != ekNo) { if (ekNo < 0 || st == St.MENU && o.ekranNo != ekNo) menT = 0f; ekNo = o.ekranNo; kay = 0f; kayH = 0f; olculdu = false; basili = null; acT = 0f; if (st == St.DUKKAN) sekme = 0 }
     }
@@ -163,19 +163,23 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
 
     // ----- ekranlar -----
     fun ciz(t0: Canvas, w: Int, h: Int, gt: Float) {
+        if (w < 2 || h < 2) return
         c = t0; val eskiU = u; if (W != w.toFloat() || H != h.toFloat()) { olculdu = false; kay = 0f }; W = w.toFloat(); H = h.toFloat(); u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
         t += gt; bilT += gt; ipT += gt; acT += gt; if (st == St.MENU) menT += gt; dug = ArrayList(); ox = 0f; oy = 0f
         val a = pSol + (if (yatay) 10 else 12) * u; val b = W - pSag - (if (yatay) 10 else 12) * u; val y0 = pUst + 10 * u; val y1 = H - pAlt - 14 * u; val or = (a + b) / 2; val g = min(b - a, 400 * u) / 2; val ge = if (yatay) min(b - a, 740 * u) / 2 else g
         when (st) {
             St.MENU -> menu(a, b, y0, y1); St.KOS -> hud(a, b)
             St.DUR -> { hud(a, b); c.drawRect(0f, 0f, W, H, dol(0x0a1024, 110)); pano(or - ge, or + ge, y0, y1, true, ::molaPano) }
+            St.SEC -> { hud(a, b); c.drawRect(0f, 0f, W, H, dol(0x0a1024, 120)); pano(or - ge, or + ge, y0, y1, true, ::secPano) }
             St.SON -> pano(or - ge, or + ge, y0, y1, true, ::sonPano)
-            else -> { val k = if (st == St.DUKKAN) ::dukkanPano else if (st == St.ARSIV) ::arsivPano else ::ayarPano; if (yatay) pano(max(or, b - 2 * g), b, y0, y1, true, k) else pano(or - g, or + g, H * .38f, y1, false, k) }
+            else -> { val y1 = if (st == St.DUKKAN && sekme > 0) y1 - 64 * u else y1; val k = if (st == St.DUKKAN) ::dukkanPano else if (st == St.ARSIV) ::arsivPano else ::ayarPano; if (yatay) pano(max(or, b - 2 * g), b, y0, y1, true, k) else pano(or - g, or + g, H * .38f, y1, false, k) }
         }
-        if (st != St.DUR) bildirimler()
+        if (st != St.DUR && st != St.SEC) bildirimler()
+        if (st == St.DUKKAN && sekme > 0) dene(if (yatay) (max(or, b - 2 * g) + b) / 2 else or, y1 - 50 * u)
     }
     /** ilk açılışta dünya hesaplanırken; hata doluysa açılamama nedeni */
     fun yukleniyor(t0: Canvas, w: Int, h: Int, gt: Float, hata: String) {
+        if (w < 2 || h < 2) return
         c = t0; W = w.toFloat(); H = h.toFloat(); val e = u; u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != e || kece == null) { yz.u = u; dokular() }; t += gt
         p.style = Paint.Style.FILL; p.color = -1; p.shader = kece; c.drawRect(0f, 0f, W, H, p); p.shader = null; val m = W / 2; val y = H * .44f
         if (hata.isNotEmpty()) { var q = y; for (s in yz.bol("Oyun bu telefonda açılamadı.|OpenGL ES 3 gerekiyor.", 13 * u, W - 60 * u)) { yz.orta(c, s, m, q, 13 * u, KREM); q += 28 * u }; return }
@@ -188,23 +192,52 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
             val y = y0 + max(H * .035f, 14 * u); yz.orta(c, "İlmek", m, y + 26 * u, 82 * u, KREM, true, isle = acik); yz.orta(c, "Kumaşın iki yüzü var", m, y + 140 * u, 14 * u, KREM, true)
             var q = y1 - 46 * u; etiket(m - 87 * u, q, "Arşiv", "arsiv", LACI, 13f, 160f); etiket(m + 87 * u, q, "Ayarlar", "ayar", LACI, 13f, 160f); q -= 60 * u
             etiket(m - 87 * u, q, "Atölye", "atolye", KIRMIZI, 13f, 160f); etiket(m + 87 * u, q, "Günün kilimi", "gun", KIRMIZI, 12f, 160f); q -= 32 * u
-            if (ky.e > 0) { val s = "En iyi " + sayi(ky.e.toDouble()); val g = yz.en(s, 11 * u); val z = sayi(ky.p.toDouble()); val g2 = 11 * .62f * 2 * u + 7 * u + yz.en(z, 11 * u); val x = m - (g + g2 + 24 * u) / 2; yz.yaz(c, s, x, q, 11 * u, KREM, true); boncukYazi(x + g + 24 * u, q, z, 11f, KREM, true); q -= 30 * u } else q -= 6 * u
-            yz.orta(c, "Koş", m, q, 18 * u, KREM, true); yuvarlak(m, q - 74 * u, 124 * dh, 0xffc42a30.toInt(), 0, "kos")
+            val en = if (ky.son) ky.se else ky.e; if (en > 0 || ky.p > 0) { val s = "En iyi " + sayi(en.toDouble()); val g = yz.en(s, 11 * u); val z = sayi(ky.p.toDouble()); val g2 = 11 * .62f * 2 * u + 7 * u + yz.en(z, 11 * u); val x = m - (g + g2 + 24 * u) / 2; yz.yaz(c, s, x, q, 11 * u, KREM, true); boncukYazi(x + g + 24 * u, q, z, 11f, KREM, true); q -= 30 * u } else q -= 6 * u
+            q -= 26 * u; modSec(m, q, 87 * u, 160f, 12.5f); q -= 14 * u; yuvarlak(m, q - 66 * u, 116 * dh, 0xffc42a30.toInt(), 0, "kos")
         } else {
             val s = a + (b - a) * .23f; val r = a + (b - a) * .79f; yz.orta(c, "İlmek", s, H * .3f, 58 * u, KREM, true, isle = acik); yz.orta(c, "Kumaşın iki yüzü var", s, H * .3f + 86 * u, 11 * u, KREM, true)
-            if (ky.e > 0) { yz.orta(c, "En iyi " + sayi(ky.e.toDouble()), s, H * .3f + 118 * u, 11 * u, KREM, true); val z = sayi(ky.p.toDouble()); boncukYazi(s - (13.6f * u + 7 * u + yz.en(z, 11 * u)) / 2, H * .3f + 143 * u, z, 11f, KREM, true) }
-            yuvarlak(r, H * .3f, 118 * dh, 0xffc42a30.toInt(), 0, "kos"); yz.orta(c, "Koş", r, H * .3f + 72 * u, 15 * u, KREM, true); val y = H * .3f + 108 * u
+            val en = if (ky.son) ky.se else ky.e; if (en > 0 || ky.p > 0) { yz.orta(c, "En iyi " + sayi(en.toDouble()), s, H * .3f + 118 * u, 11 * u, KREM, true); val z = sayi(ky.p.toDouble()); boncukYazi(s - (13.6f * u + 7 * u + yz.en(z, 11 * u)) / 2, H * .3f + 143 * u, z, 11f, KREM, true) }
+            yuvarlak(r, H * .24f, 112 * dh, 0xffc42a30.toInt(), 0, "kos"); val y = H * .3f + 122 * u; modSec(r, y - 72 * u, 78 * u, 146f, 12f)
             etiket(r - 78 * u, y, "Atölye", "atolye", KIRMIZI, 12f, 146f, 42f); etiket(r + 78 * u, y, "Günün kilimi", "gun", KIRMIZI, 11.5f, 146f, 42f); etiket(r - 78 * u, y + 56 * u, "Arşiv", "arsiv", LACI, 12f, 146f, 42f); etiket(r + 78 * u, y + 56 * u, "Ayarlar", "ayar", LACI, 12f, 146f, 42f)
         }
     }
+    /** iki oyun türü: seçili olan sarı dikişli */
+    private fun modSec(m: Float, y: Float, d: Float, en: Float, h: Float) {
+        for (i in 0..1) { val x = m + (if (i == 0) -d else d); val se = o.ky.son == (i == 0); val g = en * u / 2; kutu(x - g, y - 4 * u, x + g, y + 30 * u, 9 * u, dol(if (se) 0xff22315f.toInt() else 0x22315f, if (se) 255 else 150)); if (se) c.drawRoundRect(x - g + 3 * u, y - u, x + g - 3 * u, y + 27 * u, 7 * u, 7 * u, cizgi(SARI, 2 * u, 6 * u, 5 * u))
+            yz.orta(c, if (i == 0) "Sonsuz koşu" else "İp koşusu", x, y + 7 * u, h * u, if (se) SARI else KREM, saydam = if (se) 255 else 200); ekle("mod$i", x - g, y - 8 * u, x + g, y + 34 * u) }
+        yz.orta(c, if (o.ky.son) "Kediye yakalanmadan koş" else "İpin bitmeden koş, ilmek seç", m, y + 39 * u, 10 * u, KREM, true)
+    }
     private val GUCAD = listOf("Mıknatıs", "Dev yumak", "Sırma", "Uçan halı")
-    private fun hud(a: Float, b: Float) {
-        val y = pUst + 14 * u; val m = W / 2; makara(a, y + 2 * u, 106 * u, 24 * u, (ip / 100).toFloat()); boncukYazi(a + 2 * u, y + 40 * u, sayi(bon.toDouble()), 13f, KREM, true); var q = y + 66 * u
-        repeat(kal) { val x = a + 11 * u + it * 25 * u; val z = q + 9 * u; c.drawCircle(x, z + 1.6f * u, 10.5f * u, dol(0, 90)); c.drawCircle(x, z, 10.5f * u, dol(0xff1838a8.toInt())); c.drawCircle(x, z, 6.6f * u, dol(-1)); c.drawCircle(x, z, 4.6f * u, dol(0xff58b8ee.toInt())); c.drawCircle(x, z, 2.2f * u, dol(0xff10131f.toInt())); c.drawCircle(x - 4 * u, z - 5 * u, 1.8f * u, dol(-1, 170)) }; if (kal > 0) q += 28 * u
-        for (i in 0..3) if (guc[i] > 0) {
-            val g = max(92 * u, yz.en(GUCAD[i], 8.5f * u) + 24 * u); kutu(a + u, q + 3 * u, a + g + u, q + 27 * u, 2 * u, dol(0, 70)); p.color = -1; p.style = Paint.Style.FILL; p.shader = dokuma; kutu(a, q, a + g, q + 25 * u, 2 * u, p); p.shader = null; yz.yaz(c, GUCAD[i], a + 12 * u, q + 6.5f * u, 8.5f * u, LACI)
-            c.drawRect(a, q + 22 * u, a + g * min(1.0, guc[i]).toFloat(), q + 25 * u, dol(0xffc42a30.toInt())); q += 33 * u
+    /** güç simgesi, 48 birimlik kutuda */
+    private fun gucSimge(i: Int) {
+        when (i) {
+            0 -> { yol.rewind(); yol.moveTo(-9f, 11f); yol.lineTo(-9f, -1f); yol.cubicTo(-9f, -13f, 9f, -13f, 9f, -1f); yol.lineTo(9f, 11f); c.drawPath(yol, cizgi(0xffc42a30.toInt(), 7f)); for (x in floatArrayOf(-9f, 9f)) hat(x, 8f, x, 12f, cizgi(0xffe8ecf2.toInt(), 7.4f)) }
+            1 -> { val e = u; u = 1f; yumak(0f, 0f, 32f, o.ky.r); u = e }
+            2 -> { val e = "x2"; yz.orta(c, e, 0f, -7f, 14f, 0xffb9740c.toInt()) }
+            else -> { for (n in 0..4) c.drawRect(-14f + n * 5.6f, -8f, -14f + n * 5.6f + 5.7f, 8f, dol(if (n % 2 == 0) 0xffc42a30.toInt() else 0xff2f55c4.toInt())); for (n in 0..4) { hat(-15f, -7f + n * 3.5f, -18f, -7f + n * 3.5f, cizgi(KIRMIZI, 1.4f)); hat(15f, -7f + n * 3.5f, 18f, -7f + n * 3.5f, cizgi(KIRMIZI, 1.4f)) } }
         }
+    }
+    /** eriyen halkalı güç göstergesi; son üç saniyede büyüyüp kızarır */
+    private fun gucHalka(x: Float, y: Float, i: Int): Float {
+        val d = kis(guc[i], 0.0, 1.0).toFloat(); val az = kalan[i] < 3; val nab = if (az && !sakin) 1 + .13f * abs(sin(kalan[i] * PI)).toFloat() else 1f; val r = 25f
+        c.save(); c.translate(x + 27 * u, y + 27 * u); c.scale(u * nab, u * nab); c.drawCircle(0f, 2.5f, r + 2, dol(0, 90)); c.drawCircle(0f, 0f, r + 1.5f, dol(if (az) 0xffffd9d2.toInt() else 0xfffbf7ec.toInt())); gucSimge(i)
+        c.drawCircle(0f, 0f, r, cizgi(0x40000000, 5.5f)); val n = max(2, (d * 48).toInt()); yol.rewind(); for (q in 0..n) { val a = -PI / 2 - q / n.toDouble() * d * TAU; val px = (cos(a) * r).toFloat(); val py = (sin(a) * r).toFloat(); if (q == 0) yol.moveTo(px, py) else yol.lineTo(px, py) }
+        c.drawPath(yol, cizgi(if (az) 0xffe02b2b.toInt() else 0xff2a9d95.toInt(), 5.5f)); c.restore()
+        yz.yaz(c, ceil(kalan[i]).toInt().toString(), x + 60 * u, y + (if (az) 15 else 18) * u, (if (az) 23 else 18) * u, if (az) 0xffff7a66.toInt() else KREM, true); return 62 * u
+    }
+    /** ay göstergesi: alt dünyada ne kadar kalabilirsin */
+    private fun ayGoster(x: Float, y: Float) {
+        val az = alt && ay < .3; val w = 104 * u; val k = ay.toFloat(); kutu(x + 14 * u, y + 5 * u, x + w, y + 17 * u, 6 * u, dol(0xff10163a.toInt(), 220)); if (k > .02f) kutu(x + 14 * u, y + 5 * u, x + 14 * u + (w - 14 * u) * k, y + 17 * u, 6 * u, dol(if (az && sin(t * 18) > 0) 0xffff7a66.toInt() else 0xff8fd8ff.toInt()))
+        c.drawCircle(x + 11 * u, y + 11 * u, 11.5f * u, dol(0xff10163a.toInt())); c.drawCircle(x + 11 * u, y + 11 * u, 9 * u, dol(0xfff6f1d8.toInt())); c.drawCircle(x + 15 * u, y + 8 * u, 7.4f * u, dol(0xff10163a.toInt()))
+    }
+    private fun hud(a: Float, b: Float) {
+        val y = pUst + 14 * u; val m = W / 2; var q = y + 2 * u
+        if (!sonsuz) { makara(a, q, 106 * u, 24 * u, (ip / 100).toFloat()); q += 34 * u }
+        if (sonsuz || alt || ay < .99) { ayGoster(a, q); q += 28 * u }
+        boncukYazi(a + 2 * u, q + 3 * u, sayi(bon.toDouble()), 13f, if (alt) 0xff8fd8ff.toInt() else KREM, true); if (alt) yz.yaz(c, "x3", a + 30 * u + yz.en(sayi(bon.toDouble()), 13 * u), q + 5 * u, 10 * u, 0xff8fd8ff.toInt(), true); q += 29 * u
+        repeat(kal) { val x = a + 11 * u + it * 25 * u; val z = q + 9 * u; c.drawCircle(x, z + 1.6f * u, 10.5f * u, dol(0, 90)); c.drawCircle(x, z, 10.5f * u, dol(0xff1838a8.toInt())); c.drawCircle(x, z, 6.6f * u, dol(-1)); c.drawCircle(x, z, 4.6f * u, dol(0xff58b8ee.toInt())); c.drawCircle(x, z, 2.2f * u, dol(0xff10131f.toInt())); c.drawCircle(x - 4 * u, z - 5 * u, 1.8f * u, dol(-1, 170)) }; if (kal > 0) q += 28 * u
+        for (i in 0..3) if (guc[i] > 0) q += gucHalka(a, q, i)
+        if (kov > 0) { val z = H - pAlt - 74 * u; val g = 130 * u; yz.orta(c, "Kedi peşinde! Aşağı dal", m, z, 13 * u, 0xffffb27a.toInt(), true); kutu(m - g, z + 26 * u, m + g, z + 35 * u, 4.5f * u, dol(0xff10163a.toInt(), 200)); kutu(m - g, z + 26 * u, m - g + 2 * g * kov.toFloat(), z + 35 * u, 4.5f * u, dol(0xffe0703c.toInt())) }
         yz.orta(c, sayi(puan), m, y + 2 * u, 25 * u, KREM, true); if (kat > 1) yz.orta(c, "x$kat", m, y + 39 * u, 14 * u, SARI, true)
         if (st == St.KOS && !olu) yuvarlak(b - 25 * u, y + 20 * u, 50f, 0xfff0a51e.toInt(), 1, "mola")
     }
@@ -246,28 +279,44 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         etiket(l + g * .25f, y, "Baştan", "kos", KIRMIZI, 12.5f, 146f); etiket(l + g * .75f, y, "Menü", "menu", LACI, 12.5f, 146f); y + 50 * u
     })
     private fun sonPano(x: Float, y0: Float, w: Float) = ikili(x, y0, w, { l, y1, g ->
-        val m = l + g / 2; val S = o.S; val q = o.p; var y = y1 + 2 * u; val bas = if (q.yr) "Yeni rekor!" else if (o.gunluk) "Günün kilimi" else "Yumak söküldü"; if (!kuru) yz.orta(c, bas, m, y, 20 * u, if (q.yr) SARI else KREM, true); y += 42 * u
+        val m = l + g / 2; val S = o.S; val q = o.p; var y = y1 + 2 * u; val bas = if (q.yr) "Yeni rekor!" else if (o.gunluk) "Günün kilimi" else if (o.sonsuz) (if (q.yaka) "Kedi yakaladı" else "Yumak takıldı") else "Yumak söküldü"; if (!kuru) yz.orta(c, bas, m, y, 20 * u, if (q.yr) SARI else KREM, true); y += 42 * u
         if (!kuru) yz.orta(c, sayi(S.pu * kis(acT / .8)), m, y, 38 * u, KREM, true); y += 62 * u
-        if (!q.yr) { if (!kuru) yz.orta(c, "En iyi " + sayi((if (o.gunluk) o.ky.gunE else o.ky.e).toDouble()), m, y, 10.5f * u, KREM, saydam = 200); y += 26 * u }
+        if (!q.yr) { if (!kuru) yz.orta(c, "En iyi " + sayi((if (o.gunluk) o.ky.gunE else if (o.sonsuz) o.ky.se else o.ky.e).toDouble()), m, y, 10.5f * u, KREM, saydam = 200); y += 26 * u }
         if (!kuru) { val h = 11f; val s1 = sayi(S.d) + " metre"; val s2 = sayi(S.b.toDouble()); val s3 = S.f.toString() + " dalış"; val g2 = 13.7f * u + 7 * u + yz.en(s2, h * u); val top = yz.en(s1, h * u) + g2 + yz.en(s3, h * u) + 44 * u; var z = m - top / 2; yz.yaz(c, s1, z, y, h * u, KREM); z += yz.en(s1, h * u) + 22 * u; boncukYazi(z, y, s2, h, KREM); z += g2 + 22 * u; yz.yaz(c, s3, z, y, h * u, KREM) }; y += 30 * u
         kumas("son" + o.ekranNo + S.pu, if (kuru) listOf() else o.seyrelt(), l + 5 * u, y, g - 10 * u, 62 * u); y += 76 * u; if (!kuru) yz.orta(c, "Bu koşuda dokuduğun kumaş", m, y, 9 * u, KREM, saydam = 190); y + (if (yatay) 14 else 30) * u
     }, { l, y1, g ->
         val m = l + g / 2; var y = gorevler(l, y1 + (if (yatay) 6 * u else 0f), g, o.gorevSon); if (o.p.dr < 2 && o.ky.p >= o.bag) { etiket(m, y, "İpi bağla, sürdür: " + o.bag, "bagla", LACI, 11.5f, 290f, 44f); y += 62 * u } else y += (if (yatay) 34 else 4) * u
         etiket(l + 54 * u, y + 20 * u, "Menü", "menu", LACI, 12f, 108f); yuvarlak(m, y + 44 * u, 90f, 0xffc42a30.toInt(), 0, "kos"); etiket(l + g - 54 * u, y + 20 * u, "Atölye", "atolye", KIRMIZI, 12f, 108f); y + 92 * u
     })
+    private fun secPano(x: Float, y0: Float, w: Float): Float {
+        var y = y0; if (!kuru) { yz.orta(c, "Bir ilmek seç", x + w / 2, y + 2 * u, 21 * u, KREM, true); yz.orta(c, "Bu koşu boyunca seninle", x + w / 2, y + 34 * u, 10 * u, KREM, saydam = 190) }; y += 62 * u
+        for (i in o.sec) { val l = Dunya.ILM[i]; val b = 74 * u; val id = "p$i"; val z = y + (if (basili == id) 3 * u else 0f)
+            if (!kuru) { kutu(x, y + 4 * u, x + w, y + b + 4 * u, 4 * u, dol(0xffc9ba98.toInt())); p.color = -1; p.style = Paint.Style.FILL; p.shader = dokuma; kutu(x, z, x + w, z + b, 4 * u, p); p.shader = null; c.drawRoundRect(x + 6 * u, z + 6 * u, x + w - 6 * u, z + b - 6 * u, 3 * u, 3 * u, cizgi(0x80a51f29.toInt(), 1.8f * u, 5 * u, 4 * u))
+                yz.yaz(c, l.ad, x + 20 * u, z + 17 * u, 15 * u, KIRMIZI); var h = 10.5f * u; val e = yz.en(l.a, h); if (e > w - 40 * u) h *= (w - 40 * u) / e; yz.yaz(c, l.a, x + 20 * u, z + 45 * u, h, LACI); if (o.p.pk[i] > 0 && l.n < 9) { val s = "${o.p.pk[i] + 1}. kat"; yz.yaz(c, s, x + w - 18 * u - yz.en(s, 10 * u), z + 20 * u, 10 * u, LACI) }; ekle(id, x, y, x + w, y + b) }
+            y += b + 14 * u }
+        return y - 8 * u
+    }
+    /** denenen iplik ya da şapka için satın alma çubuğu */
+    private fun dene(m: Float, y: Float) {
+        val i = o.denIp; val h = o.denS
+        if (i < 0 && h < 0) { yz.orta(c, "Dokun, üzerinde gör", m, y + 16 * u, 13 * u, KREM, true); return }
+        val ad = if (i >= 0) Dunya.IPL[i].ad else Dunya.SAPKA[h].ad; val f = if (i >= 0) Dunya.IPL[i].f else Dunya.SAPKA[h].f; val al = o.ky.p >= f
+        etiket(m, y, if (al) "$ad: satın al, " + sayi(f.toDouble()) else "$ad için " + sayi((f - o.ky.p).toDouble()) + " boncuk daha", "al", KIRMIZI, 13f, 300f, 44f, al)
+    }
     private fun baslik(x: Float, y: Float, w: Float, s: String): Float { yuvarlak(x + 20 * u, y + 15 * u, 42f, 0xfff0a51e.toInt(), 2, "geri"); if (!kuru) yz.yaz(c, s, x + 52 * u, y + 5 * u, 19 * u, KREM, true); return y + 46 * u }
     private fun dukkanPano(x: Float, y0: Float, w: Float): Float {
         var y = baslik(x, y0, w, "Atölye"); if (!kuru) { val s = sayi(o.ky.p.toDouble()); boncukYazi(x + w - (14 * .62f * 2 + 7) * u - yz.en(s, 14 * u), y0 + 8 * u, s, 14f, KREM) }
         listOf("Güçler", "İplikler", "Şapkalar").forEachIndexed { i, s -> val a = x + w * (i + .5f) / 3; if (!kuru) { yz.orta(c, s, a, y + 9 * u, 12 * u, if (i == sekme) SARI else KREM, saydam = if (i == sekme) 255 else 170); if (i == sekme) hat(a - 42 * u, y + 32 * u, a + 42 * u, y + 32 * u, cizgi(SARI, 2.6f * u, 7 * u, 6 * u)); ekle("sekme$i", a - w / 6, y - 4 * u, a + w / 6, y + 38 * u) } }; y += 52 * u
         when (sekme) {
             0 -> Dunya.GUC.forEachIndexed { i, g ->
-                val n = o.ky.g[i]; val b = Dunya.BED.getOrNull(n); if (!kuru) { yz.yaz(c, g.ad, x, y, 12.5f * u, KREM); val gen = w - 96 * u; var h = 9f * u; val e = yz.en(g.a, h); if (e > gen) h *= gen / e; yz.yaz(c, g.a, x, y + 21 * u, h, KREM, saydam = 185); for (j in 0..4) kutu(x + j * 21 * u, y + 40 * u, x + j * 21 * u + 16 * u, y + 45 * u, 2.5f * u, dol(if (j < n) SARI else 0x40ffffff))
+                val n = o.ky.g[i]; val b = Dunya.BED.getOrNull(n); fun sn(k: Int) = String.format(java.util.Locale.ROOT, "%.1f", o.sureB(i - 1, k)).replace('.', ',').removeSuffix(",0")
+                val ac = if (i in 1..4) g.a + (if (b != null) ": " + sn(n) + " > " + sn(n + 1) + " sn" else ": " + sn(n) + " sn") else g.a; if (!kuru) { yz.yaz(c, g.ad, x, y, 12.5f * u, KREM); val gen = w - 96 * u; var h = 9f * u; val e = yz.en(ac, h); if (e > gen) h *= gen / e; yz.yaz(c, ac, x, y + 21 * u, h, KREM, saydam = 185); for (j in 0..4) kutu(x + j * 21 * u, y + 40 * u, x + j * 21 * u + 16 * u, y + 45 * u, 2.5f * u, dol(if (j < n) SARI else 0x40ffffff))
                     if (b != null) etiket(x + w - 42 * u, y + 2 * u, sayi(b.toDouble()), "g$i", KIRMIZI, 11f, 84f, 38f, o.ky.p >= b) else yz.yaz(c, "Tamam", x + w - yz.en("Tamam", 11 * u) - 8 * u, y + 14 * u, 11 * u, SARI) }; y += 64 * u }
             else -> {
                 val n = if (sekme == 1) Dunya.IPL.size else Dunya.SAPKA.size; val kol = if (w > 330 * u || !yatay) 3 else 3; val gw = w / kol; val gh = 104 * u
                 for (i in 0 until n) { val a = x + gw * (i % kol + .5f); val b = y + gh * (i / kol); val ip = sekme == 1; val f = if (ip) Dunya.IPL[i].f else Dunya.SAPKA[i].f; val var_ = (if (ip) o.ky.k else o.ky.hk) shr i and 1 == 1; val tak = (if (ip) o.ky.r else o.ky.h) == i; val id = (if (ip) "y" else "s") + i
-                    if (!kuru) { if (tak) c.drawRoundRect(a - gw / 2 + 4 * u, b - 7 * u, a + gw / 2 - 4 * u, b + gh - 14 * u, 11 * u, 11 * u, cizgi(SARI, 2.2f * u, 7 * u, 6 * u)); if (ip) yumak(a, b + 23 * u, 46f, i) else sapka(a, b + 24 * u, 44f, i); val ad = if (ip) Dunya.IPL[i].ad else Dunya.SAPKA[i].ad; var h = 9.5f * u; val e = yz.en(ad, h); if (e > gw - 14 * u) h *= (gw - 14 * u) / e; yz.orta(c, ad, a, b + 54 * u, h, KREM)
-                        if (tak) yz.orta(c, "Takılı", a, b + 72 * u, 9.5f * u, SARI) else if (var_) yz.orta(c, "Tak", a, b + 72 * u, 9.5f * u, SARI) else { val s = sayi(f.toDouble()); val g = 9.5f * .62f * 2 * u + 7 * u + yz.en(s, 9.5f * u); val al = o.ky.p >= f; boncukYazi(a - g / 2, b + 72 * u, s, 9.5f, if (al) SARI else 0xff8d93ab.toInt()) }
+                    if (!kuru) { val dn = (if (ip) o.denIp else o.denS); if (dn == i || tak && dn < 0) c.drawRoundRect(a - gw / 2 + 4 * u, b - 7 * u, a + gw / 2 - 4 * u, b + gh - 14 * u, 11 * u, 11 * u, cizgi(SARI, 2.2f * u, 7 * u, 6 * u)); if (ip) yumak(a, b + 23 * u, 46f, i) else sapka(a, b + 24 * u, 44f, i); val ad = if (ip) Dunya.IPL[i].ad else Dunya.SAPKA[i].ad; var h = 9.5f * u; val e = yz.en(ad, h); if (e > gw - 14 * u) h *= (gw - 14 * u) / e; yz.orta(c, ad, a, b + 54 * u, h, KREM)
+                        if (tak && (if (ip) o.denIp else o.denS) < 0) yz.orta(c, "Takılı", a, b + 72 * u, 9.5f * u, SARI) else if (var_) yz.orta(c, "Tak", a, b + 72 * u, 9.5f * u, SARI) else { val s = sayi(f.toDouble()); val g = 9.5f * .62f * 2 * u + 7 * u + yz.en(s, 9.5f * u); val al = o.ky.p >= f; boncukYazi(a - g / 2, b + 72 * u, s, 9.5f, if (al) SARI else 0xff8d93ab.toInt()) }
                         ekle(id, a - gw / 2 + 3 * u, b - 6 * u, a + gw / 2 - 3 * u, b + gh - 12 * u) } }
                 y += gh * ((n + kol - 1) / kol)
             }
