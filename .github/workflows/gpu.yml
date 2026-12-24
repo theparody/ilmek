@@ -1,0 +1,36 @@
+name: GPU denemesi
+on: { push: { branches: [deneme-gpu] } }
+permissions: { contents: write, actions: read }
+jobs:
+  gpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: swangle, sec: "-gpu swangle_indirect -no-window" }
+          - { ad: host, sec: "-gpu host -no-window" }
+          - { ad: hostpencere, sec: "-gpu host" }
+          - { ad: lavapipe, sec: "-gpu swangle -no-window" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, run-id: 51551302208, github-token: "${{ github.token }}" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; nproc
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 libgles2 mesa-utils libpulse0 libxcb-cursor0 > /dev/null; Xvfb :9 -screen 0 1000x1700x24 +extension GLX > /dev/null 2>&1 &
+          sleep 5; echo "DISPLAY=:9" >> "$GITHUB_ENV"; DISPLAY=:9 glxinfo -B | grep -E "renderer|version" || true
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          cores: 2
+          ram-size: 3072M
+          disable-animations: false
+          emulator-options: ${{ matrix.sec }} -no-boot-anim -no-snapshot -noaudio -camera-back none
+          script: bash dene/kisa.sh kayit
+      - if: always()
+        run: bash dene/kaydet.sh "gpu-${{ matrix.ad }}" kayit
