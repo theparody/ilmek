@@ -9,3 +9,5 @@
 12-24 10:11:09.387 I/ILMEK   ( 3112): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 10:11:25.725 I/ILMEK   ( 3112): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
 12-24 10:12:07.224 I/ILMEK   ( 3112): ekran DUR
+12-24 10:12:39.556 I/ILMEK   ( 3112): ekran KOS
+12-24 10:13:36.071 I/ILMEK   ( 3112): ekran SON
