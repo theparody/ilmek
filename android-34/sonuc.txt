@@ -7,8 +7,6 @@ Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
 Status: ok
 LaunchState: COLD
 Activity: com.febihub.ilmek/.AnaEkran
-TotalTime: 2208
-WaitTime: 2240
+TotalTime: 2202
+WaitTime: 2216
 Complete
-12-24 09:30:12.281 I/ILMEK   ( 2100): ipucu <> Sola ya da sağa kaydır
-OLMADI: öğretici (1/6)
