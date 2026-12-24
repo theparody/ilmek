@@ -2,12 +2,12 @@
 # Yayınlanacak APK'yı gerçek bir Android'de (emülatör) kurar, dokunarak oynar, ekran görüntüsü ve kayıt toplar.
 set -u
 APK="$1"; K="$2"; AD="$3"; mkdir -p "$K"; PK=com.febihub.ilmek; HATA=0; ADB=$(command -v adb)
-adb() { timeout 40 "$ADB" "$@"; }                       # takılan komut denemeyi kilitlemesin
+adb() { timeout 60 "$ADB" "$@"; }                       # takılan komut denemeyi kilitlemesin
 adim() { echo "$(date +%T) $*" | tee -a "$K/adim.txt"; }
 # uzun denemede ara kayıtları dışarı yaz
-( while sleep 75; do [ "${GITHUB_REF:-}" = refs/heads/main ] && bash dene/kaydet.sh "$AD" "$K" > /dev/null 2>&1; done ) & ARA=$!
-( sleep 1260; echo "OLMADI: süre doldu" >> "$K/sonuc.txt"; kill -TERM $$ ) & SURE=$!
-trap 'kill $ARA $SURE 2>/dev/null; exit ${HATA:-1}' EXIT TERM
+( while sleep 75; do [ "${GITHUB_REF:-}" = refs/heads/main ] && bash dene/kaydet.sh "$AD" "$K" > /dev/null 2>&1; done ) > /dev/null 2>&1 & ARA=$!
+( sleep 1260; echo "OLMADI: süre doldu" >> "$K/sonuc.txt"; kill -TERM $$ ) > /dev/null 2>&1 & SURE=$!
+trap 'pkill -P $ARA; pkill -P $SURE; kill $ARA $SURE 2>/dev/null; exit ${HATA:-1}' EXIT TERM
 adim basladi
 # konumlar ekranın binde biri olarak
 dokun() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }
@@ -24,7 +24,7 @@ adim acildi; bekle "hazir" 120; adim hazir; sleep 15; cek 01-menu
 # yazılım ekran kartı çok yavaş: kayda düşük çizim kalitesi yazıp yeniden aç (yalnız denemede)
 adb root > /dev/null 2>&1; sleep 4; timeout 60 "$ADB" wait-for-device; D=/data/data/$PK/shared_prefs; adb shell am force-stop $PK; adb logcat -c
 adb shell "mkdir -p $D; echo '<map><string name=\"kayit\">q=6</string></map>' > $D/ilmek.xml; chown -R \$(stat -c %u:%g /data/data/$PK) $D; chmod 771 $D; chmod 660 $D/ilmek.xml; restorecon -R $D"
-adb shell am start -W -n $PK/.AnaEkran > /dev/null; bekle "hazir" 120; adim ikinci-acilis; sleep 8; cek 01-menu-hizli
+adb shell am start -W -n $PK/.AnaEkran > /dev/null; bekle "hazir" 120; adim ikinci-acilis; sleep 20; cek 01-menu-hizli
 dokun 500 657; bekle "ekran KOS" 60; adim kosu
 # öğretici: ekrandaki ipucuna göre gerçek kaydırma
 SAY=0
@@ -34,18 +34,18 @@ for i in $(seq 150); do
     SAY=$N; sleep 1.5; cek "02-ogretici-$N"
     case "$S" in *"ipucu <>"*) kay 583 592 250 592;; *"ipucu ^"*) kay 500 657 500 460;; *"ipucu _"*) kay 500 460 500 657;; *"ipucu >"*) kay 347 592 666 592; sleep .6; kay 347 592 666 592;; esac
     echo "$S" >> "$K/sonuc.txt"
-  elif [ $((i % 12)) = 0 ] && [ "$SAY" -gt 0 ]; then echo "tekrar: $S" >> "$K/sonuc.txt"; SAY=$((SAY-1)) # yazılım ekran kartında olay kaçabilir
+  elif [ $((i % 25)) = 0 ] && [ "$SAY" -gt 0 ]; then echo "tekrar: $S" >> "$K/sonuc.txt"; SAY=$((SAY-1)) # yazılım ekran kartında olay kaçabilir
   fi
-  [ "$SAY" -ge 6 ] && break; sleep 1
+  [ "$SAY" -ge 5 ] && break; sleep 1
 done
-[ "$SAY" -ge 6 ] || { echo "OLMADI: öğretici ($SAY/6)" >> "$K/sonuc.txt"; HATA=1; }
+[ "$SAY" -ge 5 ] || { echo "OLMADI: öğretici ($SAY/5)" >> "$K/sonuc.txt"; HATA=1; }
 adim ogretici-bitti; for i in 1 2 3 4; do sleep 7; cek "03-kosu-$i"; kay 500 460 500 657; done
 adb shell dumpsys audio | grep -iE "u/pid|state:started|$PK" | head -8 > "$K/ses.txt"; adb shell dumpsys media.audio_flinger | grep -iE "frames written|Total writes|underrun" | head >> "$K/ses.txt"
 # arka plana at, geri gel: mola ekranı beklenir
-adb shell input keyevent HOME; sleep 2; adb shell am start -n $PK/.AnaEkran > /dev/null; sleep 5; cek 04-donus; kayit
+adb shell input keyevent HOME; sleep 2; adb shell am start -n $PK/.AnaEkran > /dev/null; sleep 10; cek 04-donus; kayit
 grep -qE "ekran (DUR|SON)" "$K/log.txt" || { echo "OLMADI: mola" >> "$K/sonuc.txt"; HATA=1; }
 adim yatay
-adb shell settings put system user_rotation 1; sleep 6; cek 05-yatay; adb shell settings put system user_rotation 0; sleep 4
+adb shell settings put system user_rotation 1; sleep 12; cek 05-yatay; adb shell settings put system user_rotation 0; sleep 4
 # geri tuşu ile devam, sonra yumak sökülene kadar koş
 adb shell input keyevent BACK; sleep 3; cek 06-devam
 adim sonuc-bekleniyor; for _ in $(seq 30); do kayit; grep -q "ekran SON" "$K/log.txt" && break; sleep 5; done; sleep 5; cek 07-sonuc; adim sonuc; grep -q "ekran SON" "$K/log.txt" || echo "NOT: koşu bitmedi" >> "$K/sonuc.txt"

@@ -163,7 +163,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
 
     // ----- ekranlar -----
     fun ciz(t0: Canvas, w: Int, h: Int, gt: Float) {
-        c = t0; val eskiU = u; W = w.toFloat(); H = h.toFloat(); u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
+        c = t0; val eskiU = u; if (W != w.toFloat() || H != h.toFloat()) { olculdu = false; kay = 0f }; W = w.toFloat(); H = h.toFloat(); u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
         t += gt; bilT += gt; ipT += gt; acT += gt; if (st == St.MENU) menT += gt; dug = ArrayList(); ox = 0f; oy = 0f
         val a = pSol + (if (yatay) 10 else 12) * u; val b = W - pSag - (if (yatay) 10 else 12) * u; val y0 = pUst + 10 * u; val y1 = H - pAlt - 14 * u; val or = (a + b) / 2; val g = min(b - a, 400 * u) / 2; val ge = if (yatay) min(b - a, 740 * u) / 2 else g
         when (st) {
