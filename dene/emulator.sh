@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # Yayınlanacak APK'yı gerçek bir Android'de (emülatör) kurar, dokunarak oynar, ekran görüntüsü ve kayıt toplar.
 set -u
-APK="$1"; K="$2"; AD="$3"; mkdir -p "$K"; PK=com.febihub.ilmek; HATA=0; ADB=$(command -v adb)
+APK="$1"; K="$2"; mkdir -p "$K"; PK=com.febihub.ilmek; HATA=0; ADB=$(command -v adb)
 adb() { timeout 60 "$ADB" "$@"; }                       # takılan komut denemeyi kilitlemesin
 adim() { echo "$(date +%T) $*" | tee -a "$K/adim.txt"; }
-# uzun denemede ara kayıtları dışarı yaz
-( while sleep 75; do [ "${GITHUB_REF:-}" = refs/heads/main ] && bash dene/kaydet.sh "$AD" "$K" > /dev/null 2>&1; done ) > /dev/null 2>&1 & ARA=$!
 ( sleep 1260; echo "OLMADI: süre doldu" >> "$K/sonuc.txt"; kill -TERM $$ ) > /dev/null 2>&1 & SURE=$!
-trap 'C="$(pgrep -P $ARA) $(pgrep -P $SURE)"; kill $ARA $SURE $C 2>/dev/null; exit ${HATA:-1}' EXIT TERM
+trap 'C=$(pgrep -P $SURE); kill $SURE $C 2>/dev/null; exit ${HATA:-1}' EXIT TERM
 adim basladi
 # konumlar ekranın binde biri olarak
 dokun() { adb shell input tap $((W*$1/1000)) $((H*$2/1000)); }

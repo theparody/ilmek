@@ -34,9 +34,9 @@ jobs:
           ! grep -rnE "WebView|java\.net|okhttp|Base64" app/src/main/java
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: "Ilmek-*.apk" }
-      - name: Kayıtları test-kaydi dalına yaz
-        if: always() && github.ref == 'refs/heads/main'
-        run: bash dene/kaydet.sh derleme rapor
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: derleme-raporu, path: rapor, retention-days: 7 }
 
   dene:
     needs: derle
@@ -70,10 +70,10 @@ jobs:
           ram-size: 3072M
           disable-animations: false
           emulator-options: -gpu host -no-boot-anim -no-snapshot -noaudio -camera-back none
-          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit "android-${{ matrix.api }}"
-      - name: Kayıtları test-kaydi dalına yaz
-        if: always() && github.ref == 'refs/heads/main'
-        run: bash dene/kaydet.sh "android-${{ matrix.api }}" kayit
+          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "android-${{ matrix.api }}-goruntuler", path: kayit, retention-days: 7 }
 
   yayin:
     if: github.ref == 'refs/heads/main'
