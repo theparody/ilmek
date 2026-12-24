@@ -1,4 +1,5 @@
-09:07:17 basladi
-09:07:20 kurulum
-09:07:25 acildi
-09:07:29 hazir
+09:28:55 basladi
+09:28:56 kurulum
+09:29:02 acildi
+09:29:06 hazir
+09:29:29 kosu
