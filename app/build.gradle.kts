@@ -14,7 +14,7 @@ android {
         versionName = "1.2.0"
     }
     signingConfigs {
-        // Yalnız elden kurulum içindir; Play Store'a çıkarken ayrı ve gizli bir anahtar kullanılmalı.
+        // Herkese açık anahtar: yalnız elden kurulum içindir. Play Store'a çıkarken ayrı ve gizli bir anahtar kullanılmalı.
         create("elden") {
             storeFile = rootProject.file("imza/ilmek-elden.jks")
             storePassword = "ilmek-elden"
