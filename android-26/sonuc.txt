@@ -10,3 +10,10 @@ ThisTime: 9969
 TotalTime: 9969
 WaitTime: 9993
 Complete
+12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
+tekrar: 12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
+12-24 10:10:06.992 I/ILMEK   ( 3112): ipucu <> Sola ya da sağa kaydır
+12-24 10:10:28.740 I/ILMEK   ( 3112): ipucu ^ Yukarı kaydır, zıpla
+12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+tekrar: 12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 10:10:48.470 I/ILMEK   ( 3112): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
