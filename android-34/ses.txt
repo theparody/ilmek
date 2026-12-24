@@ -1,0 +1,15 @@
+  source:android.os.BinderProxy@aae4c91 -- pack: com.febihub.ilmek -- client: android.media.AudioManager@30321eaa.D0@1a6ecdb -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10141 -- attr: AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null -- sdk:36
+12-24 10:07:38:085 requestAudioFocus() from uid/pid 10141/1994 AA=USAGE_GAME/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@aefd5d5a.D0@30321ea callingPack=com.febihub.ilmek req=1 flags=0x0 sdk=36
+12-24 10:08:07:787 focus requester:android.media.AudioManager@aefd5d5a.D0@30321ea in uid:10141 pack:com.febihub.ilmek died
+12-24 10:08:09:326 requestAudioFocus() from uid/pid 10141/2439 AA=USAGE_GAME/CONTENT_TYPE_MUSIC clientId=android.media.AudioManager@30321eaa.D0@1a6ecdb callingPack=com.febihub.ilmek req=1 flags=0x0 sdk=36
+(not logged)  AudioPlaybackConfiguration piid:95 deviceId:0 type:android.media.SoundPool u/pid:1000/514 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:103 deviceId:0 type:android.media.SoundPool u/pid:10117/815 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.AudioTrack u/pid:10141/2439 state:started attr:AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_MUSIC flags=0x900 tags= bundle=null sessionId:105 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+12-24 10:07:21:878 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/514
+  Total writes: 15889
+  Frames written: 17287232
+  Normal mixer raw underrun counters: partial=0 empty=0
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+  Total writes: 0
+  Frames written: 0
+  Normal mixer raw underrun counters: partial=0 empty=0
