@@ -20,3 +20,4 @@ tekrar: 12-24 10:34:50.250 I/ILMEK   ( 2448): ipucu _ Yol kapalı!|Aşağı kayd
 tekrar: 12-24 10:35:22.759 I/ILMEK   ( 2448): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 10:35:22.759 I/ILMEK   ( 2448): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 10:35:49.380 I/ILMEK   ( 2448): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+TAMAM

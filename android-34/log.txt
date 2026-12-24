@@ -9,3 +9,6 @@
 12-24 10:35:49.380 I/ILMEK   ( 2448): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
 12-24 10:36:47.325 I/ILMEK   ( 2448): ekran DUR
 12-24 10:37:22.872 I/ILMEK   ( 2448): ekran KOS
+12-24 10:38:47.994 I/ILMEK   ( 2448): ekran SON
+12-24 10:38:57.549 I/ILMEK   ( 2448): ekran MENU
+12-24 10:39:04.751 I/ILMEK   ( 2448): ekran DUKKAN
