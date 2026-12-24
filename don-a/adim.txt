@@ -1,0 +1,32 @@
+10:21:04 acildi pid=2311
+10:21:20 kosu pid=2311
+10:21:32 1 donus pid=2311
+10:21:42 1 yatay pid=2311
+10:22:00 1 geri pid=2311
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-24 10:20 .
+drwxrwx--x 50 system system 4096 2026-12-24 10:20 ..
+10:22:14 2 donus pid=2311
+10:22:25 2 yatay pid=2311
+10:22:41 2 geri pid=2311
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-24 10:20 .
+drwxrwx--x 50 system system 4096 2026-12-24 10:20 ..
+10:22:56 3 donus pid=2311
+10:23:07 3 yatay pid=2311
+10:23:24 3 geri pid=2311
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-24 10:20 .
+drwxrwx--x 50 system system 4096 2026-12-24 10:20 ..
+10:23:39 4 donus pid=2311
+10:23:50 4 yatay pid=2311
+10:24:07 4 geri pid=2311
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-24 10:20 .
+drwxrwx--x 50 system system 4096 2026-12-24 10:20 ..
+10:24:22 5 donus pid=2311
+10:24:33 5 yatay pid=2311
+10:24:50 5 geri pid=2311
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-24 10:20 .
+drwxrwx--x 50 system system 4096 2026-12-24 10:20 ..

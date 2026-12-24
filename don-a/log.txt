@@ -1,0 +1,58 @@
+12-24 10:20:41.745 D/ActivityManager(  504): freezing 1438 com.android.music
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.Linux.open(Native Method)
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-24 10:20:42.351 E/BackupHelper(  797): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-24 10:20:42.685 D/ActivityManager(  504): freezing 1436 com.android.sdksetup
+12-24 10:20:42.719 W/ActivityManager(  504): Slow operation: 63ms so far, now at startProcess: returned from zygote!
+12-24 10:20:42.723 W/ActivityManager(  504): Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-24 10:20:42.723 W/ActivityManager(  504): Slow operation: 67ms so far, now at startProcess: building log message
+12-24 10:20:42.723 I/ActivityManager(  504): Start proc 2311:com.febihub.ilmek/u0a141 for next-top-activity {com.febihub.ilmek/com.febihub.ilmek.AnaEkran}
+12-24 10:20:42.723 W/ActivityManager(  504): Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-24 10:20:42.725 W/ActivityManager(  504): Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-24 10:20:42.828 I/ActivityManager(  504): Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2311
+12-24 10:20:43.175 W/JavaBinder(  504): BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-24 10:20:45.298 I/ILMEK   ( 2311): hazir 1841 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+12-24 10:20:46.035 D/ActivityManager(  504): freezing 1338 com.android.carrierconfig
+12-24 10:20:46.177 D/ActivityManager(  504): freezing 1231 com.android.cellbroadcastreceiver
+12-24 10:20:46.767 D/ActivityManager(  504): freezing 1665 com.android.printspooler
+12-24 10:20:48.553 D/ActivityManager(  504): freezing 1931 com.android.carrierdefaultapp
+12-24 10:20:51.430 D/ActivityManager(  504): freezing 1811 com.android.quicksearchbox
+12-24 10:20:53.245 D/ActivityManager(  504): freezing 1589 com.android.externalstorage
+12-24 10:20:53.629 I/ILMEK   ( 2311): kare 300.0 ms, kalite 5
+12-24 10:21:01.771 D/ActivityManager(  504): freezing 1528 com.android.documentsui
+12-24 10:21:04.959 I/ILMEK   ( 2311): ekran KOS
+12-24 10:21:05.335 D/ActivityManager(  504): freezing 1877 com.android.traceur
+12-24 10:21:05.664 D/ActivityManager(  504): freezing 1205 com.android.cellbroadcastreceiver.module
+12-24 10:21:05.696 D/ActivityManager(  504): freezing 1565 com.android.imsserviceentitlement
+12-24 10:21:05.750 D/ActivityManager(  504): freezing 1599 com.android.messaging
+12-24 10:21:06.047 D/ActivityManager(  504): freezing 1773 com.android.providers.calendar
+12-24 10:21:06.207 D/ActivityManager(  504): freezing 1982 com.android.camera2
+12-24 10:21:06.228 D/ActivityManager(  504): freezing 1956 com.android.calendar
+12-24 10:21:06.634 D/ActivityManager(  504): freezing 2012 com.android.contacts
+12-24 10:21:06.741 D/ActivityManager(  504): freezing 2086 com.android.dynsystem:dynsystem
+12-24 10:21:06.741 D/ActivityManager(  504): freezing 2034 com.android.dynsystem
+12-24 10:21:06.742 D/ActivityManager(  504): freezing 1884 com.android.localtransport
+12-24 10:21:06.742 D/ActivityManager(  504): freezing 1686 com.android.keychain
+12-24 10:21:07.349 D/ActivityManager(  504): freezing 2123 com.android.rkpdapp
+12-24 10:21:07.738 D/ActivityManager(  504): freezing 2167 com.android.statementservice
+12-24 10:21:09.007 D/ActivityManager(  504): freezing 1004 com.android.settings
+12-24 10:21:10.985 D/ActivityManager(  504): freezing 797 com.android.permissioncontroller
+12-24 10:21:23.964 I/ILMEK   ( 2311): ekran DUR
+12-24 10:21:25.759 D/ActivityManager(  504): sync unfroze 797 com.android.permissioncontroller for 6
+12-24 10:21:31.095 D/ActivityManager(  504): freezing 1409 android.process.acore
+12-24 10:21:31.096 D/ActivityManager(  504): freezing 1638 android.process.media
+12-24 10:21:33.856 W/Looper  (  504): Slow delivery took 1156ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@700549d m=0
+12-24 10:21:46.608 D/ActivityManager(  504): freezing 797 com.android.permissioncontroller
+12-24 10:21:52.803 I/ILMEK   ( 2311): ekran KOS
+12-24 10:22:06.722 I/ILMEK   ( 2311): ekran DUR
+12-24 10:22:34.212 I/ILMEK   ( 2311): ekran KOS
+12-24 10:22:48.779 I/ILMEK   ( 2311): ekran DUR
+12-24 10:23:16.381 I/ILMEK   ( 2311): ekran KOS
+12-24 10:23:30.666 I/ActivityManager(  504): PendingStartActivityUids startActivity to updateOomAdj delay:1470ms, uid:10112
+12-24 10:23:31.695 I/ILMEK   ( 2311): ekran DUR
+12-24 10:23:59.769 I/ILMEK   ( 2311): ekran KOS
+12-24 10:24:14.181 I/ILMEK   ( 2311): ekran DUR
+12-24 10:24:42.445 I/ILMEK   ( 2311): ekran KOS
