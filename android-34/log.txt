@@ -5,3 +5,5 @@
 12-24 09:42:24.147 I/ILMEK   ( 2477): ipucu <> Sola ya da sağa kaydır
 12-24 09:42:57.678 I/ILMEK   ( 2477): ipucu ^ Yukarı kaydır, zıpla
 12-24 09:43:32.291 I/ILMEK   ( 2477): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 09:44:05.061 I/ILMEK   ( 2477): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 09:44:31.742 I/ILMEK   ( 2477): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
