@@ -1,12 +1,5 @@
---------- beginning of system
 --------- beginning of main
-12-24 09:41:53.920 I/ILMEK   ( 3122): hazir 684 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
-12-24 09:41:58.142 I/ILMEK   ( 3122): kare 300.0 ms, kalite 5
-12-24 09:42:06.693 I/ILMEK   ( 3122): ekran KOS
-12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
-12-24 09:42:44.953 I/ILMEK   ( 3122): ipucu ^ Yukarı kaydır, zıpla
-12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:44:43.034 I/ILMEK   ( 3122): ekran SON
-12-24 09:46:34.372 I/ILMEK   ( 3122): ekran MENU
+--------- beginning of system
+12-24 10:09:21.115 I/ILMEK   ( 3112): hazir 833 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+12-24 10:09:25.693 I/ILMEK   ( 3112): kare 300.0 ms, kalite 5
+12-24 10:09:47.520 I/ILMEK   ( 3112): ekran KOS

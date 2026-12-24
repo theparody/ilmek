@@ -6,35 +6,7 @@
 Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
 Status: ok
 Activity: com.febihub.ilmek/.AnaEkran
-ThisTime: 10434
-TotalTime: 10434
-WaitTime: 10449
+ThisTime: 9969
+TotalTime: 9969
+WaitTime: 9993
 Complete
-12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
-tekrar: 12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
-12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
-12-24 09:42:44.953 I/ILMEK   ( 3122): ipucu ^ Yukarı kaydır, zıpla
-tekrar: 12-24 09:42:44.953 I/ILMEK   ( 3122): ipucu ^ Yukarı kaydır, zıpla
-12-24 09:42:44.953 I/ILMEK   ( 3122): ipucu ^ Yukarı kaydır, zıpla
-12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-tekrar: 12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-tekrar: 12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-OLMADI: öğretici (5/6)
