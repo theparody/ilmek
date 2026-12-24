@@ -43,7 +43,7 @@ class AnaEkran : Activity() {
         if (Build.VERSION.SDK_INT >= 30) { window.setDecorFitsSystemWindows(false); window.insetsController?.let { it.hide(WindowInsets.Type.systemBars()); it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE } }
         else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
-    private fun geri() { val s = synchronized(oyun) { oyun.st }; when (s) { St.KOS -> synchronized(oyun) { oyun.mola() }; St.DUR -> eylem("devam"); St.MENU -> moveTaskToBack(true); St.SEC -> {}; St.SON -> eylem("menu"); else -> eylem("geri") } }
+    private fun geri() { val s = synchronized(oyun) { oyun.st }; when (s) { St.KOS -> synchronized(oyun) { oyun.mola() }; St.DUR -> eylem("devam"); St.MENU -> moveTaskToBack(true); St.SON -> eylem("menu"); else -> eylem("geri") } }
     private fun eylem(k: String) = synchronized(oyun) { oyun.eylem(k) }
     @Deprecated("Android 13 öncesi geri tuşu") override fun onBackPressed() = geri()
 
@@ -77,10 +77,10 @@ class AnaEkran : Activity() {
         override fun onDrawFrame(g: GL10?) {
             val s = sahne; val m = motor; if (hata.isNotEmpty() || s == null || m == null) return
             val t = System.nanoTime(); val ham = (t - son) / 1e9; val gt = kis(ham, .001, .05); son = t; s.sakin = arayuz.sakin; val st: St; val pz: Double
-            synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR && st != St.SEC || sonSt != st) s.kur(gt); pz = oyun.pz }
-            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz); if (st == St.DUR || st == St.SEC) SystemClock.sleep(90) // duran sahneyi tam hız çizip pili ve işlemciyi yorma
+            synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR || sonSt != st) s.kur(gt); pz = oyun.pz }
+            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz); if (st == St.DUR) SystemClock.sleep(90) // duran sahneyi tam hız çizip pili ve işlemciyi yorma
             val takilma = ham > .1 && oncekiKare < .1; oncekiKare = ham // tek seferlik takılma ölçüye girmesin
-            if (st != St.DUR && st != St.SEC && t - bas > 1_500_000_000L && !takilma && !kilit) {
+            if (st != St.DUR && t - bas > 1_500_000_000L && !takilma && !kilit) {
                 kareT += min(ham, .3)
                 if (++kareN > 45 || kareT > 2.0 && kareN > 8) {
                     val a = kareT / kareN; kareN = 0; kareT = 0.0

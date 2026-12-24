@@ -123,15 +123,15 @@ class Oyuncu(var dt: Double, val kz: Double) {
     /** alt dünyada kalma süresi (1 dolunay) */ var ay = 1.0; var ayAc = false
     /** kedi peşinde: kalan saniye */ var kov = 0.0; var kovR = 0.0; var yaka = false
     /** koşu nasıl bitti: 0 ip bitti, 1 çarptı, 2 yırtığa düştü, 3 kedi yakaladı */ var neden = 0
-    val pk = IntArray(10); var kapi = BL
+    val pk = IntArray(10)
     val yerde get() = p0 && vy == 0.0; private val p0 get() = y <= zem + .02
     var hal = 0.0; var halR = 0.0; val yuk get() = 4.3 * halR * halR * (3 - 2 * halR)
 }
 class Sayac { var d = 0.0; var b = 0; var f = 0; var p = 0; var k = 0; var t = 0.0; var tt = 0.0; var m = 0; var c = 0; var h = 0; var pu = 0.0
     fun al(q: Char): Double = when (q) { 'd' -> d; 'b' -> b.toDouble(); 'f' -> f.toDouble(); 'p' -> p.toDouble(); 'k' -> k.toDouble(); 't' -> t; 'm' -> m.toDouble(); 'h' -> h.toDouble(); else -> c.toDouble() } }
-class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0 }
+class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0; var kp = 270.0; var dv = false }
 class Adim(val z: Double, val sn: Double, val kosul: () -> Boolean, val ok: String, val t: String, val yavas: Boolean = true)
-enum class St { MENU, KOS, DUR, SEC, SON, DUKKAN, ARSIV, AYAR }
+enum class St { MENU, KOS, DUR, SON, DUKKAN, ARSIV, AYAR }
 
 class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) -> Unit) {
     val ky = Kayit()
@@ -140,7 +140,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     var ob = ArrayList<Engel>(); var it = ArrayList<Esya>(); var fx = ArrayList<Parca>(); val iz = ArrayDeque<Iz>(); var ol = ArrayList<IntArray>(); private var olZ = 0.0
     var dl: Dalga? = null; var mk = Olay(); var kd = Olay(); private val ds = ArrayDeque<DoubleArray>(); private var og: List<Adim>? = null; private var ogi = 0
     val vig = DoubleArray(4); var biT = 0; var dalKam = 0.0; var gunluk = false; /** bu koşu sonsuz koşu mu */ var sonsuz = false
-    /** kapıda önerilen ilmekler */ var sec = listOf<Int>(); /** atölyede denenen iplik ve şapka */ var denIp = -1; var denS = -1; private var yol = Random(1)
+    /** kapıda önerilen ilmekler */ var sec = listOf<Int>(); var secZ = 0.0; /** atölyede denenen iplik ve şapka */ var denIp = -1; var denS = -1; private var yol = Random(1)
     private var sonSn = 0; private var dalIp = false
     val ogretide get() = og != null
     // arayüze mesajlar
@@ -161,7 +161,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
 
     fun yeni() {
         pz = 0.0; hz = 0.0; zm = 1.0; ss = 0.0; ds.clear(); ob = ArrayList(); it = ArrayList(); fx = ArrayList(); iz.clear(); ol = ArrayList(); olZ = 0.0; dl = null
-        p = Oyuncu(sr, if (sonsuz) ky.sz else ky.z); S = Sayac(); ur = Uretec(); mk = Olay(); kd = Olay(); og = null; yol = Random(if (gunluk) gun() * 7919L else System.nanoTime())
+        p = Oyuncu(sr, if (sonsuz) ky.sz else ky.z); S = Sayac(); ur = Uretec(); sec = listOf(); mk = Olay(); kd = Olay(); og = null; yol = Random(if (gunluk) gun() * 7919L else System.nanoTime())
         if (!ky.o) ogretici(); while (ur.z < 160) sira()
     }
     /** bugünün numarası: günün kilimi herkes için aynı yoldur */
@@ -184,12 +184,17 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         val uzunGece = s == 1 && ur.z - ur.gz > v * 5.2
         if (--ur.n < 0) {
             val r = r()
+            // ip koşusu: üç şeritte üç ilmek, önü ve ardı boş yol
+            if (!sonsuz && ur.z > ur.kp && ur.a == 0) {
+                ur.kp = ur.z + (if (ur.kp < 400) 560 else 620); val q = Random(yol.nextLong()); sec = Dunya.ILM.indices.filter { p.pk[it] < Dunya.ILM[it].n }.shuffled(q).take(3)
+                secZ = ur.z + v * 2.1; ur.z = secZ; ur.m = 'k'; ur.n = 1; ur.dv = false; izle?.invoke(secZ, ur.l, ur.s, 0, 'i'); return
+            }
             if (ur.z > ur.mk) { if (ur.kac++ % 2 == 0) { ur.m = 'm'; ur.n = 13 } else { ur.m = 'c'; ur.n = 11 }; ur.mk = ur.z + 850 }
             else if (s == 0 && ur.a == 0 && ur.z > 130 && r < .27) { balyalar(v, d); return }
             else { ur.m = if (ur.z < 200 || r < .55 || s == 1 && r >= .74) 'k' else if (r < .74) 'd' else if (r < .86) 's' else 'h'; ur.n = if (ur.m == 'k') 5 + yol.nextInt(4) else 3 + yol.nextInt(3) }
             ur.z0 = ur.z
         }
-        val m = ur.m; val z = ur.z + v * (when (m) { 'm' -> .86; 'c' -> .98; else -> kar(1.2, .7, d) }); val B = Dunya.D[bio(z)]; val r = r()
+        val m = ur.m; val z = ur.z + v * (when (m) { 'm' -> .86; 'c' -> if (ur.dv) 1.25 else .98; else -> max(kar(1.2, .7, d), if (ur.dv) 1.3 else 0.0) }); val B = Dunya.D[bio(z)]; val r = r()
         when (m) {
             'k' -> { if (uzunGece || r < .26) { s = s xor 1; dv = r() < .8 } else if (r < .54) a = 1 else if (r < .64) a = 2; if (r() < .62) l = kis(l + yan(), -1, 1) }
             'd' -> { s = s xor 1; dv = true; if (r() < .3) l = kis(l + yan(), -1, 1); if (d > .35 && r() < .2) a = 1 }
@@ -198,6 +203,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             'm' -> if (r() < .85) l = if (l != 0) 0 else yan()
             'c' -> { if (uzunGece || r < .46) { s = s xor 1; dv = true; if (r() < .25) l = kis(l + yan(), -1, 1) } else l = if (l != 0) 0 else yan() }
         }
+        if (dv) a = 0; ur.dv = dv
         if (ur.s == 0 && s == 1) ur.gz = z
         if (m == 'd' && ur.n == 0) ds.add(doubleArrayOf(ur.z0, z))
         if (m == 'm') {
@@ -210,8 +216,9 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             if (ur.n == 0) kd.son = z
         } else {
             val c = Array(2) { y -> IntArray(3) { n -> if (y == s && n - 1 == l) (if (a == 1) 1 else 0) else { val e = r(); if (e < (if (y == s) .32 + .33 * d else .28 + .3 * d) * q) 2 else if (e < (.55 + .35 * d) * q) 1 else 0 } } }
-            if (dv) c[s xor 1].fill(2); if (m == 's') for (i in 0..2) c[s][i] = if (i - 1 == l) 0 else 2
-            if (l != ur.l && r() < .8) c[s][ur.l + 1] = 2; if (a == 1 && r() < .45) c[s].fill(1)
+            // dalınan yüz o sırada bomboş: hangi şeritten dalınsa güvenli
+            if (dv) { c[s xor 1].fill(2); c[s].fill(0) }; if (m == 's') for (i in 0..2) c[s][i] = if (i - 1 == l) 0 else 2
+            if (!dv && l != ur.l && r() < .8) c[s][ur.l + 1] = 2; if (a == 1 && r() < .45) c[s].fill(1)
             if (a == 2) {
                 val u = kis(v * .27, 3.6, 7.4) / 2; val w = if (r() < .5) 3 else 2; val x = if (w == 3) 0.0 else if (l != 0) l * .5 else yan() * .5
                 for (y in c) for (i in 0..2) if (abs(i - 1 - x) < w / 2.0) y[i] = 0
@@ -286,7 +293,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     private fun zipla() { val t = kar(.64, .55, dif(pz)); p.g = 8 * 2.3 / t / t; p.vy = 4 * 2.3 / t; p.y = max(p.y, p.zem + .03); p.sq = -.35; ses.zipla(); sac(3, p.x, .1, pz, 2.0, 1) { Rk.YU } }
     fun dal(sessiz: Boolean = false) {
         if (sr - p.dt < .42 || p.halR > .1) return
-        val k = p.big <= 0 && onunde(.4); p.dt = sr; p.s = p.s xor 1; p.dal = .36; p.y = 0.0; p.vy = 0.0; p.zem = 0.0; p.inv = max(p.inv, .26); S.f++
+        val k = p.big <= 0 && onunde(.4); val koru = if (sr - p.dt > 1.1) .6 else .26; p.dt = sr; p.s = p.s xor 1; p.dal = .36; p.y = 0.0; p.vy = 0.0; p.zem = 0.0; p.inv = max(p.inv, koru); S.f++
         dl = Dalga(pz, p.s xor 1, p.s); if (!sessiz) { ses.dal(p.s); tit(12) }; sac(10, p.x, .2, pz, 5.0, 0) { sec(Rk.RE) }; dalKam = 1.0
         if (k) tamam("İğne deliği!", 50); ol.add(intArrayOf(p.l, p.s, 2, bio(pz)))
     }
@@ -361,7 +368,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (kos && ds.isNotEmpty() && pz > ds.first()[1] + 1) { val d = ds.removeFirst(); if (S.tt > d[1] - d[0] + 4) tamam("Dikiş tamam", 100) }
         if (kos && (sr * 3).toInt() != p.gs) { p.gs = (sr * 3).toInt(); ky.m.forEachIndexed { j, i -> val g = Gorev(i); if (p.gt shr j and 1 == 0 && S.al(g.k) >= g.n) { p.gt = p.gt or (1 shl j); bildir("Görev tamam +" + g.o); ses.rekor() } } }
         if (kos && og == null && !ky.d) { val o = ob.find { it.m == Tur.DELIK && it.z + it.d > pz }; if (o != null && o.z - o.d - pz < hz * 1.2) { p.di = true; ipucu("Yırtık!|Üstünden zıpla", "^") } else if (p.di) { ky.d = true; kaydet(); ipucu() } }
-        if (kos && !sonsuz && og == null && p.olu == 0.0 && pz > p.kapi && p.yerde && !p.dus && p.dal == 0.0 && p.halR <= 0 && p.big <= 0 && mk.a < .2 && kd.a < .2) kapiAc()
+        if (kos && p.olu == 0.0 && sec.size == 3 && pz >= secZ) ilmekAl()
         if (kos && og == null && ky.dl < 3 && p.olu == 0.0) {
             val o = ob.find { it.ok && it.s == p.s && it.ez == null && it.z > pz && it.z - pz < hz * 1.5 }
             if (o != null) { if (!dalIp) { dalIp = true; ipucu("Buradan atlanmaz.|Aşağı kaydır, " + (if (p.s == 0) "alt dünyaya dal" else "üst dünyaya çık"), "_") } } else if (dalIp) { dalIp = false; ky.dl++; kaydet(); ipucu() }
@@ -418,11 +425,10 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         p.zem = zem
         if (p.vy == 0.0 && !p.dus && (p.y < zem || zem > 0 && once > 0 && p.y - zem < .3)) p.y = zem
     }
-    /** ip koşusunda diyar kapısı: üç ilmekten birini seç */
-    private fun kapiAc() {
-        p.kapi = if (p.kapi < BL * 1.5) BL * 3 else p.kapi + BL * 2
-        val q = Random(if (gunluk) gun() * 31L + pz.toLong() / 100 else System.nanoTime()); val l = Dunya.ILM.indices.filter { p.pk[it] < Dunya.ILM[it].n && !(it == 8 && p.kal >= 2) && !(it == 9 && p.ip > 60) }.shuffled(q)
-        sec = l.take(3); ses.guc(p.s); ekran(St.SEC)
+    /** kapıdan geçilen şeritteki ilmek takılır; oyun durmaz */
+    private fun ilmekAl() {
+        val i = sec[kis((p.x / LW).roundToInt(), -1, 1) + 1]; sec = listOf(); p.pk[i]++; if (i == 8) p.kal = 2; if (i == 9) p.ip = 100.0
+        ses.iplik(p.s); ses.rekor(); tit(20); sac(22, p.x, 1.4 + p.yuk, pz, 7.0, 0) { sec(ipRenk) }; bildir(Dunya.ILM[i].ad + "!")
     }
     private fun olaylar(dt: Double, kos: Boolean, v: Double) {
         // dikiş makinesi: iğne şeritlere ilmek atar
@@ -503,7 +509,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         ekran(St.KOS); if (og == null) bildir(if (gunluk) "Günün kilimi" else Dunya.D[0].ad)
     }
     /** uygulama arka plana geçerken kazancı güvene al */
-    fun yedekle() { if (st == St.KOS && p.olu == 0.0 || st == St.DUR || st == St.SEC) { banka(); p.gt = 0 } }
+    fun yedekle() { if (st == St.KOS && p.olu == 0.0 || st == St.DUR) { banka(); p.gt = 0 } }
     fun mola() { if (st == St.KOS && p.olu == 0.0) ekran(St.DUR) }
     val bag get() = 100L shl p.dr
     /** arayüz düğmeleri */
@@ -516,14 +522,13 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
                 if (i >= 0 && ky.p >= Dunya.IPL[i].f) { ky.p -= Dunya.IPL[i].f; ky.k = ky.k or (1 shl i); ky.r = i; denIp = -1; ses.guc(0) }
                 if (h >= 0 && ky.p >= Dunya.SAPKA[h].f) { ky.p -= Dunya.SAPKA[h].f; ky.hk = ky.hk or (1 shl h); ky.h = h; denS = -1; ses.guc(0) }; kaydet() }
             "menu" -> { denIp = -1; denS = -1; if (st == St.DUR) banka(); gunluk = false; yeni(); biT = 0; ekran(St.MENU) }
-            "atolye" -> ekran(St.DUKKAN); "arsiv" -> ekran(St.ARSIV); "ayar" -> ekran(St.AYAR); "geri" -> { denIp = -1; denS = -1; if (st != St.SEC) ekran(St.MENU) }; "mola" -> mola()
+            "atolye" -> ekran(St.DUKKAN); "arsiv" -> ekran(St.ARSIV); "ayar" -> ekran(St.AYAR); "geri" -> { denIp = -1; denS = -1; ekran(St.MENU) }; "mola" -> mola()
             "devam" -> { ekran(St.KOS); bek = 1.5 }
             "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.yaka = false; p.neden = 0; p.kov = 0.0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; p.gt = 0; S.tt = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
             "muzik" -> { ky.muzik = !ky.muzik; ses.muzikAcik = ky.muzik; kaydet() }; "efekt" -> { ky.efekt = !ky.efekt; ses.efektAcik = ky.efekt; kaydet() }; "titre" -> { ky.titre = !ky.titre; kaydet(); tit(30) }
             else -> {
                 val i = k.drop(1).toIntOrNull() ?: return
                 when (k[0]) {
-                    'p' -> { if (st == St.SEC && i in sec) { p.pk[i]++; if (i == 8) p.kal = 2; if (i == 9) p.ip = 100.0; ses.iplik(p.s); ekran(St.KOS); bek = 1.0; p.inv = max(p.inv, .8) }; return }
                     'g' -> { val f = Dunya.BED.getOrNull(ky.g[i]) ?: return; if (ky.p >= f) { ky.p -= f; ky.g[i]++; ses.guc(0) } }
                     // sahipsizse yalnız denenir; satın alma ayrı düğmededir
                     'y' -> if (ky.k shr i and 1 == 1) { ky.r = i; denIp = -1 } else { denIp = i; denS = -1 }
@@ -535,7 +540,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     }
     /** bir kare ilerlet */
     fun kare(gt: Double) {
-        if (st != St.DUR && st != St.SEC) {
+        if (st != St.DUR) {
             if (bek > 0) { val o = ceil(bek * 2).toInt(); val ilk = bek >= 1.5; bek -= gt; if (bek > 0 && (ceil(bek * 2).toInt() != o || ilk)) bildir(ceil(bek * 2).toInt().toString()) }
             else { val n = ceil(gt / .018).toInt(); repeat(n) { guncelle(gt / n) } }
         }

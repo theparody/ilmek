@@ -27,7 +27,7 @@ class Sahne(val o: Oyun) {
         var y = p.y + p.yuk; var sp = 0.0
         if (p.dal > 0) { val q = 1 - p.dal / .36; y += (if (q < .5) -2.4 * yum(0.0, .5, q) else kar(-2.4, 0.0, yum(.5, .95, q))) + sin((q - .5) * TAU) * .55; sp = q * TAU }
         if (uc > .02) hali(p.yuk, uc)
-        if (p.inv > 0 && p.dal == 0.0 && p.big <= 0 && uc < .05 && kos && !o.ogretide && o.bek <= 0 && sin(t * 40) > .3) return
+        if (p.inv > 0 && p.dal == 0.0 && t - p.dt > .62 && p.big <= 0 && uc < .05 && kos && !o.ogretide && o.bek <= 0 && sin(t * 40) > .3) return
         // bitiş: geri takla atıp sersem oturur; kedi yakaladıysa havaya kaldırılır
         var bz = 0.0; var takla = 0.0; var ez = p.sq; val nd = p.neden; val otur = if (ol > 0 && nd != 3) yum(.35, .6, ol) else 0.0
         if (ol > 0) {
@@ -161,7 +161,7 @@ class Sahne(val o: Oyun) {
 
     fun kur(gt: Double) {
         Havuz.sifirla(); for (m in M.hepsi) m.n = 0
-        val p = o.p; val pz = o.pz; val sr = o.sr; val b = Dunya.D[o.bio(pz + 10)]; val zb = (floor(max(pz - 14, 0.0) / BL) + 1) * BL; val kos = o.st == St.KOS || o.st == St.DUR || o.st == St.SEC || o.st == St.SON
+        val p = o.p; val pz = o.pz; val sr = o.sr; val b = Dunya.D[o.bio(pz + 10)]; val zb = (floor(max(pz - 14, 0.0) / BL) + 1) * BL; val kos = o.st == St.KOS || o.st == St.DUR || o.st == St.SON
         // ----- renkler ve dalga -----
         val a = Dunya.D[o.bio(zb - 1)]; val n2 = Dunya.D[o.bio(zb + 1)]
         if (palZ != zb) { palZ = zb; for (i in 0..4) { u.yaz("uA", a.yol[0][i], i * 3); u.yaz("uA", a.yol[1][i], 15 + i * 3); u.yaz("uA", n2.yol[0][i], 30 + i * 3); u.yaz("uA", n2.yol[1][i], 45 + i * 3) } }
@@ -191,6 +191,10 @@ class Sahne(val o: Oyun) {
         }
         for (q in o.ob) if (q.m != Tur.DELIK && !q.yok) { engel(q); if (q.ok && q.s == p.s && q.ez == null && q.z - pz < 60) koy(M.ok, T(0.0, .05, q.z - 6.4 - sin(sr * 6) * .9, PI / 2, 0.0, 0.0, 2.3), Rk.SA, q.s, q.z - 6.4, 0.0, .5, 0) }
         for (i in o.it) esya(i)
+        // ilmek kapısı: her şeritte bir kasnak
+        if (o.sec.size == 3 && o.secZ - pz < 95) for (i in 0..2) { val x = (i - 1) * LW; val c = Rk.RE[o.sec[i] % 5]; val se = (p.x / LW).roundToInt() == i - 1; val y = 1.25 + p.yuk + sin(sr * 3 + i) * .08
+            for (n in 0 until 14) { val a = n / 14.0 * TAU + sr; koy(M.dikis, mul(T(x + cos(a) * .86, y + sin(a) * .86, o.secZ, 0.0, 0.0, a), T(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, .07, .2, .07)), if (se) Rk.SA else Rk.BE, 2, o.secZ, 0.0, .9) }
+            koy(M.yumak, T(x, y, o.secZ, .2, sr * 2, 0.0, if (se) .5 else .38), c, 2, o.secZ, 0.0, .4) }
         for (i in o.iz) koy(M.dikis, kol(i.x0, .05, i.z0, i.x1, .05, i.z1, .07), o.ipRenk[0], i.s, i.z0, 0.0, .25, 0)
         for (q in o.fx) koy(if (q.m == 0) M.dikis else if (q.m == 1) M.top else M.cam, if (q.m == 0) T(q.x, q.y, q.z, q.r, q.r * .7, 0.0, .045 * q.s, .42 * q.s, .045 * q.s) else T(q.x, q.y, q.z, 0.0, 0.0, 0.0, (if (q.m == 1) .13 else .09) * q.s * min(1.0, q.t * 3)), q.k, 2, q.z, 0.0, .3)
         // havada süzülen tiftik / ateşböceği

@@ -13,15 +13,15 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     /** ekran yoğunluğu */ var yogun = 1f; var sakin = false
 
     // oyundan alınan kopya (çizim ipliğiyle yarışmasın diye kilit altında alınır)
-    private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private val kalan = DoubleArray(4); private var ay = 1.0; private var kov = 0.0; private var alt = false; private var sonsuz = false; private var ekNo = -1
+    private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private val kalan = DoubleArray(4); private var ay = 1.0; private var kov = 0.0; private var alt = false; private var sonsuz = false; private var secL = listOf<Int>(); private var secS = 1; private var ekNo = -1
     private var bil = ""; private var bilNo = 0; private var bilT = 9f; private var ipu = ""; private var ipOk = ""; private var ipT = 0f; private var renk = o.ipRenk; private var menT = 0f; private var t = 0f; private var olu = false; private var ogret = false
     fun kopya() {
-        st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); kalan[0] = o.p.mag; kalan[1] = o.p.big; kalan[2] = o.p.x2; kalan[3] = o.p.hal; ay = o.p.ay; kov = o.p.kov / KOVMA; alt = o.p.s == 1; sonsuz = o.sonsuz; renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
+        st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); kalan[0] = o.p.mag; kalan[1] = o.p.big; kalan[2] = o.p.x2; kalan[3] = o.p.hal; ay = o.p.ay; kov = o.p.kov / KOVMA; alt = o.p.s == 1; sonsuz = o.sonsuz; secL = if (o.sec.size == 3 && o.secZ - o.pz < o.hz * 3.2 && o.p.olu == 0.0) o.sec else listOf(); secS = o.p.l + 1; renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
         if (o.bildirimNo != bilNo) { bilNo = o.bildirimNo; bil = o.bildirim; bilT = 0f }; if (o.ipuc != ipu) { ipu = o.ipuc; ipOk = o.ipucOk; ipT = 0f }
         if (o.ekranNo != ekNo) { if (ekNo < 0 || st == St.MENU && o.ekranNo != ekNo) menT = 0f; ekNo = o.ekranNo; kay = 0f; kayH = 0f; olculdu = false; basili = null; acT = 0f; if (st == St.DUKKAN) sekme = 0 }
     }
 
-    /** mola ve seçim ekranı yerleşti: seyrek çizmek yeter */ val dingin get() = (st == St.DUR || st == St.SEC) && acT > .5f && !kaydi && abs(hizK) < .5f
+    /** mola ve seçim ekranı yerleşti: seyrek çizmek yeter */ val dingin get() = st == St.DUR && acT > .5f && !kaydi && abs(hizK) < .5f
 
     // ----- dokunma -----
     private class Dugme(val id: String, val l: Float, val u: Float, val r: Float, val b: Float)
@@ -172,11 +172,10 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         when (st) {
             St.MENU -> menu(a, b, y0, y1); St.KOS -> hud(a, b)
             St.DUR -> { hud(a, b); c.drawRect(0f, 0f, W, H, dol(0x0a1024, 110)); pano(or - ge, or + ge, y0, y1, true, ::molaPano) }
-            St.SEC -> { hud(a, b); c.drawRect(0f, 0f, W, H, dol(0x0a1024, 120)); pano(or - ge, or + ge, y0, y1, true, ::secPano) }
             St.SON -> pano(or - ge, or + ge, y0, y1, true, ::sonPano)
             else -> { val y1 = if (st == St.DUKKAN && sekme > 0) y1 - 64 * u else y1; val k = if (st == St.DUKKAN) ::dukkanPano else if (st == St.ARSIV) ::arsivPano else ::ayarPano; if (yatay) pano(max(or, b - 2 * g), b, y0, y1, true, k) else pano(or - g, or + g, H * .38f, y1, false, k) }
         }
-        if (st != St.DUR && st != St.SEC) bildirimler()
+        if (st != St.DUR) bildirimler()
         if (st == St.DUKKAN && sekme > 0) dene(if (yatay) (max(or, b - 2 * g) + b) / 2 else or, y1 - 50 * u)
     }
     /** ilk açılışta dünya hesaplanırken; hata doluysa açılamama nedeni */
@@ -244,7 +243,8 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         if (st == St.KOS && !olu) yuvarlak(b - 25 * u, y + 20 * u, 50f, 0xfff0a51e.toInt(), 1, "mola")
     }
     private fun bildirimler() {
-        if (bilT < 1.5f && bil.isNotEmpty() && (st == St.KOS || st == St.MENU)) {
+        if (st == St.KOS) ilmekKart()
+        if (secL.isEmpty() && bilT < 1.5f && bil.isNotEmpty() && (st == St.KOS || st == St.MENU)) {
             val k = bilT / 1.5f; val s = if (sakin) 1f else if (k < .14f) .4f + .72f * k / .14f else if (k < .22f) 1.12f - .12f * (k - .14f) / .08f else 1f; val a = if (k < .1f) k * 10 else if (k > .78f) (1 - k) / .22f else 1f; var h = 18 * u; val e = yz.en(bil, h); val g = W - pSol - pSag - 40 * u; if (e > g) h *= g / e
             val y = H * (if (yatay) .25f else .205f) - (if (k > .78f) (k - .78f) * 90 * u else 0f); c.save(); c.scale(s, s, W / 2, y + h / 2); yz.orta(c, bil, W / 2, y, h, KREM, true, (a * 255).toInt().coerceIn(0, 255)); c.restore()
         }
@@ -290,13 +290,14 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         val m = l + g / 2; var y = gorevler(l, y1 + (if (yatay) 6 * u else 0f), g, o.gorevSon); if (o.p.dr < 2 && o.ky.p >= o.bag) { etiket(m, y, "İpi bağla, sürdür: " + o.bag, "bagla", LACI, 11.5f, 290f, 44f); y += 62 * u } else y += (if (yatay) 34 else 4) * u
         etiket(l + 54 * u, y + 20 * u, "Menü", "menu", LACI, 12f, 108f); yuvarlak(m, y + 44 * u, 90f, 0xffc42a30.toInt(), 0, "kos"); etiket(l + g - 54 * u, y + 20 * u, "Atölye", "atolye", KIRMIZI, 12f, 108f); y + 92 * u
     })
-    private fun secPano(x: Float, y0: Float, w: Float): Float {
-        var y = y0; if (!kuru) { yz.orta(c, "Bir ilmek seç", x + w / 2, y + 2 * u, 21 * u, KREM, true); yz.orta(c, "Bu koşu boyunca seninle", x + w / 2, y + 34 * u, 10 * u, KREM, saydam = 190) }; y += 62 * u
-        for (i in o.sec) { val l = Dunya.ILM[i]; val b = 74 * u; val id = "p$i"; val z = y + (if (basili == id) 3 * u else 0f)
-            if (!kuru) { kutu(x, y + 4 * u, x + w, y + b + 4 * u, 4 * u, dol(0xffc9ba98.toInt())); p.color = -1; p.style = Paint.Style.FILL; p.shader = dokuma; kutu(x, z, x + w, z + b, 4 * u, p); p.shader = null; c.drawRoundRect(x + 6 * u, z + 6 * u, x + w - 6 * u, z + b - 6 * u, 3 * u, 3 * u, cizgi(0x80a51f29.toInt(), 1.8f * u, 5 * u, 4 * u))
-                yz.yaz(c, l.ad, x + 20 * u, z + 17 * u, 15 * u, KIRMIZI); var h = 10.5f * u; val e = yz.en(l.a, h); if (e > w - 40 * u) h *= (w - 40 * u) / e; yz.yaz(c, l.a, x + 20 * u, z + 45 * u, h, LACI); if (o.p.pk[i] > 0 && l.n < 9) { val s = "${o.p.pk[i] + 1}. kat"; yz.yaz(c, s, x + w - 18 * u - yz.en(s, 10 * u), z + 20 * u, 10 * u, LACI) }; ekle(id, x, y, x + w, y + b) }
-            y += b + 14 * u }
-        return y - 8 * u
+    /** koşarken seçim: üç kart üç şerit; bulunduğun şeridin kartı öne çıkar */
+    private fun ilmekKart() {
+        if (secL.size != 3) return
+        val g = min(124 * u, (W - pSol - pSag - 16 * u) / 3); val y0 = H * (if (yatay) .2f else .185f); yz.orta(c, "Şeridinle seç", W / 2, y0 - 25 * u, 13 * u, SARI, true); val on = 9.5f * u
+        for (i in 0..2) { val l = Dunya.ILM[secL[i]]; val se = secS == i; val x = W / 2 + (i - 1) * g; val w = g / 2 - 4 * u; val a = yz.bol(l.ad, 12 * u, g - 22 * u); val d = yz.bol(l.a, on, g - 22 * u); val b = (a.size * 20 + d.size * 17 + 24) * u; val y = y0 + (if (se) 5 * u else 0f)
+            kutu(x - w, y + 4 * u, x + w, y + b + 4 * u, 4 * u, dol(0, 80)); p.color = -1; p.style = Paint.Style.FILL; if (se) p.shader = dokuma else p.color = 0xffcfc7b4.toInt(); kutu(x - w, y, x + w, y + b, 4 * u, p); p.shader = null
+            c.drawRoundRect(x - w + 4 * u, y + 4 * u, x + w - 4 * u, y + b - 4 * u, 3 * u, 3 * u, cizgi(if (se) KIRMIZI else 0x5022315f, (if (se) 2.4f else 1.4f) * u, 5 * u, 4 * u))
+            var q = y + 13 * u; for (t in a) { yz.orta(c, t, x, q, 12 * u, KIRMIZI); q += 20 * u }; q += 2 * u; for (t in d) { yz.orta(c, t, x, q, on, LACI); q += 17 * u } }
     }
     /** denenen iplik ya da şapka için satın alma çubuğu */
     private fun dene(m: Float, y: Float) {
