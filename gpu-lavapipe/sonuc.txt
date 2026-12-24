@@ -1,0 +1,19 @@
+Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
+Status: ok
+LaunchState: COLD
+Activity: com.febihub.ilmek/.AnaEkran
+TotalTime: 1437
+WaitTime: 1452
+Complete
+09:20:14
+-rw-r--r-- 1 runner runner 197230 Dec 24 09:20 kayit/1.png
+09:20:39
+-rw-r--r-- 1 runner runner 155778 Dec 24 09:20 kayit/2.png
+09:21:10
+-rw-r--r-- 1 runner runner 952005 Dec 24 09:21 kayit/3.png
+09:21:56
+-rw-r--r-- 1 runner runner 727825 Dec 24 09:22 kayit/4.png
+09:22:20
+-rw-r--r-- 1 runner runner 731854 Dec 24 09:22 kayit/5.png
+09:22:41
+-rw-r--r-- 1 runner runner 733389 Dec 24 09:23 kayit/6.png

@@ -1,0 +1,2 @@
+--------- beginning of main
+12-24 09:20:09.817 I/ILMEK   ( 2050): hazir 8556 ms, Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
