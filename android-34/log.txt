@@ -1,16 +1,4 @@
 --------- beginning of main
-12-24 09:41:37.998 I/ILMEK   ( 2477): hazir 1869 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
-12-24 09:41:45.478 I/ILMEK   ( 2477): kare 300.0 ms, kalite 5
-12-24 09:41:54.136 I/ILMEK   ( 2477): ekran KOS
-12-24 09:42:24.147 I/ILMEK   ( 2477): ipucu <> Sola ya da sağa kaydır
-12-24 09:42:57.678 I/ILMEK   ( 2477): ipucu ^ Yukarı kaydır, zıpla
-12-24 09:43:32.291 I/ILMEK   ( 2477): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
-12-24 09:44:05.061 I/ILMEK   ( 2477): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
-12-24 09:44:31.742 I/ILMEK   ( 2477): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
-12-24 09:45:13.469 I/ILMEK   ( 2477): ipucu ^ Yırtık!|Üstünden zıpla
-12-24 09:46:24.427 I/ILMEK   ( 2477): ekran DUR
-12-24 09:46:51.900 I/ILMEK   ( 2477): ekran KOS
-12-24 09:47:16.735 I/ILMEK   ( 2477): ipucu ^ Yırtık!|Üstünden zıpla
-12-24 09:48:34.200 I/ILMEK   ( 2477): ekran SON
-12-24 09:48:46.618 I/ILMEK   ( 2477): ekran MENU
-12-24 09:48:58.894 I/ILMEK   ( 2477): ekran DUKKAN
+12-24 10:08:12.698 I/ILMEK   ( 2439): hazir 2786 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+12-24 10:08:24.252 I/ILMEK   ( 2439): kare 300.0 ms, kalite 5
+12-24 10:08:43.446 I/ILMEK   ( 2439): ekran KOS
