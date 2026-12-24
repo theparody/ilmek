@@ -1,0 +1,6 @@
+{
+  "name": "İlmek APK",
+  "image": "mcr.microsoft.com/devcontainers/java:17",
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  "postAttachCommand": "echo 'APK için: ./apk.sh    Releases bölümüne koymak için: ./apk.sh yayinla'"
+}

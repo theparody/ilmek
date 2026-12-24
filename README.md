@@ -41,6 +41,8 @@ Alt dünyada boncuklar üç kat değerlidir, sandıklar oradadır ve kedi inemez
 
 ## Derleme
 
+Actions kullanmadan: depoda Code > Codespaces > Create codespace on main, sonra terminalde `./apk.sh yayinla`. Yalnız APK dosyası için `./apk.sh`.
+
 ```
 ./gradlew :app:assembleRelease
 ```
