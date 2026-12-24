@@ -42,13 +42,14 @@ adb shell dumpsys audio | grep -iE "u/pid|state:started|$PK" | head -8 > "$K/ses
 # arka plana at, geri gel: mola ekranı beklenir
 adb shell input keyevent HOME; sleep 2; adb shell am start -n $PK/.AnaEkran > /dev/null; sleep 10; cek 04-donus; kayit
 grep -qE "ekran (DUR|SON)" "$K/log.txt" || { echo "OLMADI: mola" >> "$K/sonuc.txt"; HATA=1; }
-adim yatay
+adim yatay; for q in 1 2; do ( while :; do :; done ) & done
 adb shell settings put system user_rotation 1; sleep 12; cek 05-yatay; adb shell settings put system user_rotation 0; sleep 4
 # geri tuşu ile devam, sonra yumak sökülene kadar koş
-adb shell input keyevent BACK; sleep 3; cek 06-devam
+adb shell input keyevent BACK; sleep 3; cek 06-devam; kill $(jobs -p | tail -2)
 adim sonuc-bekleniyor; for _ in $(seq 30); do kayit; grep -q "ekran SON" "$K/log.txt" && break; sleep 5; done; sleep 5; cek 07-sonuc; adim sonuc; grep -q "ekran SON" "$K/log.txt" || echo "NOT: koşu bitmedi" >> "$K/sonuc.txt"
 adb shell input keyevent BACK; sleep 3; cek 08-menu; dokun 284 875; sleep 5; cek 09-atolye
 adb shell dumpsys meminfo $PK | grep -E "TOTAL|Graphics|Native Heap|Dalvik Heap" > "$K/bellek.txt"; adb shell pidof $PK > /dev/null || { echo "OLMADI: süreç kapanmış" >> "$K/sonuc.txt"; HATA=1; }
+[ "$(adb shell dumpsys activity exit-info $PK | grep -c "reason=")" -gt 1 ] && HATA=1
 for f in $(adb shell ls /data/anr 2>/dev/null | tr -d "\r"); do adb shell cat "/data/anr/$f" | head -400 > "$K/anr-$f.txt"; done; adb logcat -d -v time | grep -E "ANR|Killing.*ilmek|DEBUG|Input.*timed" | tail -40 > "$K/anr.txt"
 kayit; if grep -q "FATAL EXCEPTION\|acilamadi" "$K/log.txt"; then echo "OLMADI: çökme" >> "$K/sonuc.txt"; HATA=1; fi
 if [ $HATA != 0 ]; then echo "--- kapanma nedeni"; adb shell dumpsys activity exit-info $PK | head -60; cat "$K/anr.txt"; cat "$K/log.txt"; for f in "$K"/anr-*.txt; do [ -f "$f" ] && grep -E -A32 '^Subject|^"(main|GLThread|ses|RenderThread)' "$f" | head -170; done; fi
