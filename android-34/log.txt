@@ -8,3 +8,4 @@
 12-24 10:35:22.759 I/ILMEK   ( 2448): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 10:35:49.380 I/ILMEK   ( 2448): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
 12-24 10:36:47.325 I/ILMEK   ( 2448): ekran DUR
+12-24 10:37:22.872 I/ILMEK   ( 2448): ekran KOS
