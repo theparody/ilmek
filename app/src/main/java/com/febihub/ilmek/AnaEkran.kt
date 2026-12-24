@@ -105,7 +105,6 @@ class AnaEkran : Activity() {
             if (hazir) { val st = synchronized(oyun) { arayuz.kopya(); oyun.st }; arayuz.ciz(c, width, height, gt); if (keepScreenOn != (st == St.KOS)) keepScreenOn = st == St.KOS } else arayuz.yukleniyor(c, width, height, gt, hata)
             if (acik && hata.isEmpty()) { if (hazir && arayuz.dingin) postInvalidateDelayed(45) else postInvalidateOnAnimation() }
         }
-        private var sonDokun = 0L; private var dx0 = 0f
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!hazir) return true
             when (e.actionMasked) {
@@ -115,9 +114,7 @@ class AnaEkran : Activity() {
                 }
                 MotionEvent.ACTION_MOVE -> { val i = e.findPointerIndex(pid); if (i < 0) return true; if (!oyunda) { arayuz.surukle(e.getY(i)); return true }
                     for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i)) }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val i = e.actionIndex; if (e.getPointerId(i) == pid) { if (!oyunda) arayuz.birak(e.getX(i), e.getY(i)) else { for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i))
-                        // çift dokunuş: kaykay
-                        if (yon == ' ') { if (e.eventTime - sonDokun < 320 && abs(e.getX(i) - dx0) < width * .25f) { synchronized(oyun) { oyun.hamle('k') }; sonDokun = 0 } else { sonDokun = e.eventTime; dx0 = e.getX(i) } } else sonDokun = 0 } // hızlı fiskenin sonu kalkış olayında gelir
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val i = e.actionIndex; if (e.getPointerId(i) == pid) { if (!oyunda) arayuz.birak(e.getX(i), e.getY(i)) else { for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i)) } // hızlı fiskenin sonu kalkış olayında gelir
                     oyunda = false; pid = -1 } }
                 MotionEvent.ACTION_CANCEL -> { arayuz.iptal(); oyunda = false; pid = -1 }
             }

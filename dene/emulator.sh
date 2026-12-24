@@ -23,7 +23,7 @@ adim acildi; bekle "hazir" 120; adim hazir; sleep 15; cek 01-menu
 adb root > /dev/null 2>&1; sleep 4; timeout 60 "$ADB" wait-for-device; D=/data/data/$PK/shared_prefs; adb shell am force-stop $PK; adb logcat -c
 adb shell "mkdir -p $D; echo '<map><string name=\"kayit\">q=6</string></map>' > $D/ilmek.xml; chown -R \$(stat -c %u:%g /data/data/$PK) $D; chmod 771 $D; chmod 660 $D/ilmek.xml; restorecon -R $D"
 adb shell am start -W -n $PK/.AnaEkran > /dev/null; bekle "hazir" 120; adim ikinci-acilis; sleep 20; cek 01-menu-hizli
-dokun 500 657; bekle "ekran KOS" 60; adim kosu
+dokun 500 700; bekle "ekran KOS" 60; adim kosu
 # öğretici: ekrandaki ipucuna göre gerçek kaydırma
 SAY=0
 for i in $(seq 150); do
