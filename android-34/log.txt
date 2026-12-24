@@ -1,2 +1,0 @@
---------- beginning of main
-12-24 09:07:28.066 I/ILMEK   ( 2487): hazir 5503 ms, Android Emulator OpenGL ES Translator (Google SwiftShader)
