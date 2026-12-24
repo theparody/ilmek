@@ -4,3 +4,7 @@
 12-24 09:41:58.142 I/ILMEK   ( 3122): kare 300.0 ms, kalite 5
 12-24 09:42:06.693 I/ILMEK   ( 3122): ekran KOS
 12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
+12-24 09:42:44.953 I/ILMEK   ( 3122): ipucu ^ Yukarı kaydır, zıpla
+12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
+12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
