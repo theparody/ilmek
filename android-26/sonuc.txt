@@ -23,3 +23,13 @@ tekrar: 12-24 09:43:03.171 I/ILMEK   ( 3122): ipucu _ Yol kapalı!|Aşağı kayd
 tekrar: 12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 09:43:22.275 I/ILMEK   ( 3122): ipucu > Çizimler öbür yüzdeki engeller.|Sağdaki boş şeride geç
 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+tekrar: 12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
+12-24 09:43:38.571 I/ILMEK   ( 3122): ipucu  Makaradaki ip senin canın.|Küçük yumakları topla
