@@ -1,5 +1,5 @@
--rw-r--r-- 1 runner runner 150440 Dec 24 09:26 Ilmek-1.0.0.apk
-16ad9924d4d9de0f5d9eca0eadbb433789acbe16401297d415161a12805bffb0  Ilmek-1.0.0.apk
+-rw-r--r-- 1 runner runner 150480 Dec 24 09:38 Ilmek-1.0.0.apk
+daa11eba351ef5360f9c3a994ef24e2718cfc5a6a05714cbad37677e1b73ff41  Ilmek-1.0.0.apk
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
@@ -41,7 +41,7 @@ Archive:  Ilmek-1.0.0.apk
 ---------  ---------- -----   ----
        57  1981-01-01 01:01   META-INF/com/android/build/gradle/app-metadata.properties
       120  1981-01-01 01:01   META-INF/version-control-info.textproto
-   267412  1981-01-01 01:01   classes.dex
+   267268  1981-01-01 01:01   classes.dex
      2912  1981-01-01 01:01   AndroidManifest.xml
       548  1981-01-01 01:01   res/E4.xml
     13700  1981-01-01 01:01   res/HJ.xml
@@ -49,4 +49,4 @@ Archive:  Ilmek-1.0.0.apk
      1616  1981-01-01 01:01   res/PA.xml
      1384  1981-01-01 01:01   resources.arsc
 ---------                     -------
-   297989                     9 files
+   297845                     9 files
