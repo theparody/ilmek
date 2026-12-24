@@ -1,10 +1,6 @@
---------- beginning of main
 --------- beginning of system
-12-24 09:29:26.235 I/ILMEK   ( 2967): hazir 1185 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
-12-24 09:29:39.028 I/ILMEK   ( 2967): kare 300.0 ms, kalite 2
-12-24 09:29:43.505 I/ILMEK   ( 2967): kare 300.0 ms, kalite 0
-12-24 09:29:57.255 I/ILMEK   ( 2967): ekran KOS
-12-24 09:30:22.526 I/ILMEK   ( 2967): ipucu <> Sola ya da sağa kaydır
-12-24 09:33:40.864 I/ILMEK   ( 2967): ekran DUR
-12-24 09:34:00.048 I/ILMEK   ( 2967): ekran KOS
-12-24 09:34:15.513 I/ILMEK   ( 2967): ipucu <> Sola ya da sağa kaydır
+--------- beginning of main
+12-24 09:41:53.920 I/ILMEK   ( 3122): hazir 684 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+12-24 09:41:58.142 I/ILMEK   ( 3122): kare 300.0 ms, kalite 5
+12-24 09:42:06.693 I/ILMEK   ( 3122): ekran KOS
+12-24 09:42:24.336 I/ILMEK   ( 3122): ipucu <> Sola ya da sağa kaydır
