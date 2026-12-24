@@ -8,7 +8,7 @@ import kotlin.math.*
 class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     private val yz = Yazi(); private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val cz = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val yol = Path(); private val fp = Paint(Paint.FILTER_BITMAP_FLAG)
-    private var W = 1f; private var H = 1f; private var u = 1f; private val yatay get() = W > H
+    private var W = 1f; private var H = 1f; private var u = 1f; private val yatay get() = W > H * 1.25f
     /** çentik ve sistem çubuğu payları (px) */ var pUst = 0f; var pAlt = 0f; var pSol = 0f; var pSag = 0f
     /** ekran yoğunluğu */ var yogun = 1f; var sakin = false
 
@@ -160,7 +160,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
 
     // ----- ekranlar -----
     fun ciz(t0: Canvas, w: Int, h: Int, gt: Float) {
-        c = t0; val eskiU = u; W = w.toFloat(); H = h.toFloat(); u = min(min(W, H) / 400, 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
+        c = t0; val eskiU = u; W = w.toFloat(); H = h.toFloat(); u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
         t += gt; bilT += gt; ipT += gt; acT += gt; if (st == St.MENU) menT += gt; dug = ArrayList(); ox = 0f; oy = 0f
         val a = pSol + (if (yatay) 10 else 12) * u; val b = W - pSag - (if (yatay) 10 else 12) * u; val y0 = pUst + 10 * u; val y1 = H - pAlt - 14 * u; val or = (a + b) / 2; val g = min(b - a, 400 * u) / 2; val ge = if (yatay) min(b - a, 740 * u) / 2 else g
         when (st) {
@@ -173,7 +173,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     }
     /** ilk açılışta dünya hesaplanırken; hata doluysa açılamama nedeni */
     fun yukleniyor(t0: Canvas, w: Int, h: Int, gt: Float, hata: String) {
-        c = t0; W = w.toFloat(); H = h.toFloat(); val e = u; u = min(min(W, H) / 400, 1.7f * yogun); if (u != e || kece == null) { yz.u = u; dokular() }; t += gt
+        c = t0; W = w.toFloat(); H = h.toFloat(); val e = u; u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != e || kece == null) { yz.u = u; dokular() }; t += gt
         p.style = Paint.Style.FILL; p.color = -1; p.shader = kece; c.drawRect(0f, 0f, W, H, p); p.shader = null; val m = W / 2; val y = H * .44f
         if (hata.isNotEmpty()) { var q = y; for (s in yz.bol("Oyun bu telefonda açılamadı.|OpenGL ES 3 gerekiyor.", 13 * u, W - 60 * u)) { yz.orta(c, s, m, q, 13 * u, KREM); q += 28 * u }; return }
         yz.orta(c, "Kumaş seriliyor", m, y, 15 * u, KREM, true); val g = 90 * u; val k = kesir(t * .55).toFloat(); c.drawLine(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(0x38ffffff, 3 * u, 9 * u, 8 * u)); c.save(); c.clipRect(m - g - 4 * u, y + 40 * u, m - g + 2 * g * k, y + 52 * u); c.drawLine(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(SARI, 3.4f * u, 9 * u, 8 * u)); c.restore()
@@ -183,8 +183,8 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         val m = (a + b) / 2; val acik = yum(.1, 1.7, menT.toDouble()).toFloat(); val ky = o.ky; val dh = 1 + (if (sakin) 0f else .035f * sin(t * 3.7f))
         if (!yatay) {
             val y = y0 + max(H * .035f, 14 * u); yz.orta(c, "İlmek", m, y + 26 * u, 82 * u, KREM, true, isle = acik); yz.orta(c, "Kumaşın iki yüzü var", m, y + 140 * u, 14 * u, KREM, true)
-            var q = y1 - 46 * u; etiket(a + (b - a) * .27f, q, "Arşiv", "arsiv", LACI, 13f, 160f); etiket(a + (b - a) * .73f, q, "Ayarlar", "ayar", LACI, 13f, 160f); q -= 60 * u
-            etiket(a + (b - a) * .27f, q, "Atölye", "atolye", KIRMIZI, 13f, 160f); etiket(a + (b - a) * .73f, q, "Günün kilimi", "gun", KIRMIZI, 12f, 160f); q -= 32 * u
+            var q = y1 - 46 * u; etiket(m - 87 * u, q, "Arşiv", "arsiv", LACI, 13f, 160f); etiket(m + 87 * u, q, "Ayarlar", "ayar", LACI, 13f, 160f); q -= 60 * u
+            etiket(m - 87 * u, q, "Atölye", "atolye", KIRMIZI, 13f, 160f); etiket(m + 87 * u, q, "Günün kilimi", "gun", KIRMIZI, 12f, 160f); q -= 32 * u
             if (ky.e > 0) { val s = "En iyi " + sayi(ky.e.toDouble()); val g = yz.en(s, 11 * u); val z = sayi(ky.p.toDouble()); val g2 = 11 * .62f * 2 * u + 7 * u + yz.en(z, 11 * u); val x = m - (g + g2 + 24 * u) / 2; yz.yaz(c, s, x, q, 11 * u, KREM, true); boncukYazi(x + g + 24 * u, q, z, 11f, KREM, true); q -= 30 * u } else q -= 6 * u
             yz.orta(c, "Koş", m, q, 18 * u, KREM, true); yuvarlak(m, q - 74 * u, 124 * dh, 0xffc42a30.toInt(), 0, "kos")
         } else {

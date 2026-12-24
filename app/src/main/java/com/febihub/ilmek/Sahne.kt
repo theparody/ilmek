@@ -176,16 +176,23 @@ class Sahne(val o: Oyun) {
     private val GECE = hx(0x8fd8ff)
 
     private fun kamera(gt: Double, kos: Boolean, wr: Double, wa: Double, wo: Double) {
-        val p = o.p; val mn = !kos; val ed = as_ > 1; val yer = o.und(o.pz); val K = 1 - exp(-gt * (if (mn) 3.4 else if (p.yon > .3) 4.0 else 9.0)); val h = Kamera()
-        if (o.st == St.DUKKAN || o.st == St.ARSIV || o.st == St.AYAR) { h.y = yer + 1.9; h.z = -5.3; if (ed) { h.yaw = .24 * as_; h.pit = .13 } else h.pit = .47 }
-        else if (mn) { h.y = yer + (if (ed) 1.7 else 2.0); h.z = if (ed) -5.6 else -6.1; h.pit = if (ed) .02 else .135 + max(0.0, as_ - .46) * .34 }
+        val p = o.p; val mn = !kos; val ed = as_ > 1.25; val yer = o.und(o.pz); val K = 1 - exp(-gt * (if (mn) 3.4 else if (p.yon > .3) 4.0 else 9.0)); val h = Kamera()
+        val fov = max((if (mn) .31 else .35) / as_, if (mn) .4 else .44)
+        // menülerde kahraman, arayüzün boş bıraktığı yerin ortasına gelsin
+        if (o.st == St.DUKKAN || o.st == St.ARSIV || o.st == St.AYAR) {
+            h.y = yer + 1.9; val d = if (ed) 5.3 else max(5.3, 3.1 / fov); h.z = -d
+            if (ed) { h.yaw = atan(.55 * fov * as_); h.pit = .16 } else h.pit = atan(1.15 / d) + atan(.52 * fov)
+        } else if (mn) {
+            h.y = yer + (if (ed) 1.7 else 2.0); val d = if (ed) max(5.6, 9.8 / as_) else max(6.1, 3.5 / fov); h.z = -d
+            if (ed) { h.pit = .02; if (as_ < 1.8) h.yaw = atan(.08 * fov * as_) } else { val hu = if (as_ < .5556) 400 / as_ else 720.0; h.pit = atan(1.25 / d) + atan((1 - 2 * ((hu - 148) / 2 / hu + (if (as_ < .5556) .025 else .04))) * fov) }
+        }
         else if (p.olu > 0) { h.x = p.x * .8; h.y = yer + 3.6; h.z = -6.4; h.pit = .42 }
         else { h.x = p.x * .74 + bx * 90; h.y = yer + 5.7 + p.bigR * .8 + p.yuk * .8; h.z = -10 - p.bigR * 1.6 - p.halR * 1.2; h.pit = .27 + p.halR * .05; h.yaw = bx * 22; h.rol = -p.eg * .09 }
         kam.x += (h.x - kam.x) * K; kam.y += (h.y - kam.y) * (1 - exp(-gt * 7)); kam.z += (h.z - kam.z) * K; kam.yaw += (h.yaw - kam.yaw) * K; kam.pit += (h.pit - kam.pit) * K; kam.rol += (h.rol - kam.rol) * K
         val d = sin(o.dalKam * PI); kam.don += bx * o.hz * gt * .9; val sl = if (sakin) 0.0 else o.ss * o.ss * .22
         cik.x = kam.x + rast(-1.0, 1.0) * sl; cik.y = kam.y - d * 1.5 * (1 - p.halR) + rast(-1.0, 1.0) * sl; cik.z = kam.z; cik.yaw = kam.yaw; cik.pit = kam.pit; cik.rol = kam.rol; cik.don = kam.don
         cik.k = if (p.s == 1) kar(wa, 1.0, yum(0.0, 1.0, (wr - abs(70 - wo)) / 9)) else 0.0
-        cik.fov = max((if (mn) .31 else .35) / as_, if (mn) .4 else .44) * (1 + .0032 * o.hz * (if (kos) 1 else 0) + p.bigR * .05 + d * .12); cik.egri = if (sakin) 0.0 else d * 1.3 + max(0.0, o.hz - 19) * .012
+        cik.fov = fov * (1 + .0032 * o.hz * (if (kos) 1 else 0) + p.bigR * .05 + d * .12); cik.egri = if (sakin) 0.0 else d * 1.3 + max(0.0, o.hz - 19) * .012
         if (o.st == St.KOS && p.ip < 26 && p.olu == 0.0) u.yaz("uF", .6, .06, .08, max(o.vig[3], .34 + .2 * sin(o.sr * 8))) else u.yaz("uF", o.vig, 0)
     }
 }

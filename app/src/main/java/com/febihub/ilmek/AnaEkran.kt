@@ -66,7 +66,7 @@ class AnaEkran : Activity() {
 
     /** OpenGL ipliği: oyunu ilerletir, sahneyi çizer, yavaş telefonda çözünürlüğü kendiliğinden düşürür */
     private inner class Cizici : GLSurfaceView.Renderer {
-        private var sahne: Sahne? = null; private var motor: Motor? = null; private var son = 0L; private var kareN = 0; private var kareT = 0.0; private var kilit = false; private var onceki = 0.0; private var taban = 0; private var bas = 0L; private var sonSt = St.MENU; private var sonIp = ""
+        private var sahne: Sahne? = null; private var motor: Motor? = null; private var son = 0L; private var kareN = 0; private var kareT = 0.0; private var kilit = false; private var oncekiKare = 0.0; private var onceki = 0.0; private var taban = 0; private var bas = 0L; private var sonSt = St.MENU; private var sonIp = ""
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
             try {
                 val t = System.nanoTime(); val s = sahne ?: Sahne(oyun).also { sahne = it }; val m = motor ?: Motor(s.u).also { motor = it; it.kalite = max(0, oyun.ky.q - 1) }
@@ -79,8 +79,9 @@ class AnaEkran : Activity() {
             val t = System.nanoTime(); val ham = (t - son) / 1e9; val gt = kis(ham, .001, .05); son = t; s.sakin = arayuz.sakin; val st: St; val pz: Double
             synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR || sonSt != St.DUR) s.kur(gt); pz = oyun.pz }
             if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz)
-            if (st != St.DUR && t - bas > 1_500_000_000L && ham < .25 && !kilit) {
-                kareT += ham
+            val takilma = ham > .1 && oncekiKare < .1; oncekiKare = ham // tek seferlik takılma ölçüye girmesin
+            if (st != St.DUR && t - bas > 1_500_000_000L && !takilma && !kilit) {
+                kareT += min(ham, .3)
                 if (++kareN > 45 || kareT > 2.0 && kareN > 8) {
                     val a = kareT / kareN; kareN = 0; kareT = 0.0
                     if (a > 1 / 43.0) {
