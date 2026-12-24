@@ -364,7 +364,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (kos && !sonsuz && og == null && p.olu == 0.0 && pz > p.kapi && p.yerde && !p.dus && p.dal == 0.0 && p.halR <= 0 && p.big <= 0 && mk.a < .2 && kd.a < .2) kapiAc()
         if (kos && og == null && ky.dl < 3 && p.olu == 0.0) {
             val o = ob.find { it.ok && it.s == p.s && it.ez == null && it.z > pz && it.z - pz < hz * 1.5 }
-            if (o != null) { if (!dalIp) { dalIp = true; ipucu("Buradan atlanmaz.|Aşağı kaydır, alt dünyaya dal", "_") } } else if (dalIp) { dalIp = false; ky.dl++; kaydet(); ipucu() }
+            if (o != null) { if (!dalIp) { dalIp = true; ipucu("Buradan atlanmaz.|Aşağı kaydır, " + (if (p.s == 0) "alt dünyaya dal" else "üst dünyaya çık"), "_") } } else if (dalIp) { dalIp = false; ky.dl++; kaydet(); ipucu() }
         }
         if (st == St.MENU && sr - p.dt > 8) dal(true)
         if (p.olu > 0) { p.olu += gt; if (p.olu > 1.75 && kos) bitir() }

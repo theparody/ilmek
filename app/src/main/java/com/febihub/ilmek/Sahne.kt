@@ -33,7 +33,7 @@ class Sahne(val o: Oyun) {
         if (ol > 0) {
             y = kar(p.y, 0.0, yum(0.0, .5, ol))
             if (nd == 3) { y += 1.25 * yum(.3, .65, ol) + sin(t * 9) * .05; bz = -1.0 * yum(.2, .6, ol); takla = sin(ol * 13) * .16 }
-            else if (nd == 0) { y += max(0.0, sin(min(ol / .4, 1.0) * PI)) * .35; ez = .5 * yum(.35, .5, ol) * (1 - .3 * sin(ol * 4)); takla = .4 * yum(.35, .7, ol) }
+            else if (nd == 0) { y += max(0.0, sin(min(ol / .4, 1.0) * PI)) * .35; ez = .5 * yum(.35, .5, ol) * (1 - .3 * sin(ol * 4)); takla = .3 * yum(.35, .7, ol) + sin(ol * 5) * .05 }
             else { val a = min(ol / .56, 1.0); val b = kis((ol - .56) / .28); bz = -(if (nd == 2) 5.2 else 2.7) * yum(0.0, .62, ol) - .4 * b; y += sin(a * PI) * (if (nd == 2) 3.2 else 1.7) + sin(b * PI) * .42; takla = -TAU * yum(0.0, .56, ol)
                 ez = .9 * exp(-abs(ol - .58) * 14) + .5 * exp(-abs(ol - .86) * 14); if (ol > .85) takla = sin(ol * 7) * .1 * exp(-(ol - .85) * 1.5) }
         }
@@ -58,11 +58,11 @@ class Sahne(val o: Oyun) {
                 else if (i > 0 && o.st == St.MENU) { lx = d * (R + .27); ly = h + .42 + sin(t * 7) * .1; lz = .12 } else { lx = d * (R + .16); ly = h - .3; lz = .1 }
                 run { A(M.dikis, kol(d * R * .9, h + .05, 0.0, lx, ly, lz, .075), sk[0]); A(M.top, T(lx, ly, lz, sx = .135), sk[1]) }
                 // göz
-                val n = birim(v3(d * .4, .2, 1.0)); val bl = if (sin(t * 1.7) > .993 || ol > 0 && nd == 0) .3 else 1.0
-                fun G(u: Double, s: Double, c: Renk, x: Double = 0.0, w: Double = 0.0) = B(M.cam, T(n[0] * u * R + x * R, n[1] * u * R + w * R, n[2] * u * R, 0.0, 0.0, 0.0, s * R, s * R * bl, s * R * .6), c)
+                val n = birim(v3(d * .4, .2, 1.0)); val bl = if (sin(t * 1.7) > .993 || ol > 0 && nd == 0) .55 else 1.0
+                val it = 1 + max(0.0, q) * .5; fun G(u: Double, s: Double, c: Renk, x: Double = 0.0, w: Double = 0.0) = B(M.cam, T(n[0] * u * R + x * R, n[1] * u * R * (1 - max(0.0, q) * .3) + w * R, n[2] * u * R * it, 0.0, 0.0, 0.0, s * R, s * R * bl, s * R * .6), c)
                 G(.92, .27, Rk.BE); val sx = if (ol > .3 && nd in 1..2) cos(t * 11 * d) * .07 else 0.0; val sw = if (ol > .3 && nd in 1..2) sin(t * 11 * d) * .07 else 0.0; G(1.06, .155, Rk.SI, -d * .03 + sx, sw); G(1.15, .05, Rk.BE, -d * .03 + .05 + sx, .07 + sw)
             }
-            if (!kos) for (i in -1..1) B(M.dikis, mul(T(i * .085 * e, (-.13 + abs(i) * .035) * e, 1.075 * R, 0.0, 0.0, PI / 2 + i * .45), T(0.0, -.05, 0.0, 0.0, 0.0, 0.0, .028, .1, .028)), Rk.SI)
+            if (!kos) for (i in -1..1) B(M.dikis, mul(T(i * .085 * e, (-.13 + abs(i) * .035) * e, 1.075 * R * (1 + max(0.0, q) * .4), 0.0, 0.0, PI / 2 + i * .45), T(0.0, -.05, 0.0, 0.0, 0.0, 0.0, .028, .1, .028)), Rk.SI)
             sapka(mul(gov, T(0.0, R * .83, 0.0, -.06, 0.0, sin(f) * (if (g) .03 else 0.0), R * .92))) { m, a, c -> A(m, a, c) }
         }
         // baş dönmesi: tepede dönen boncuklar
