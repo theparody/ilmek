@@ -4,3 +4,4 @@
       android.permission.VIBRATE
       android.permission.VIBRATE: granted=true
 Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
+OLMADI: süre doldu
