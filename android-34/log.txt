@@ -11,3 +11,4 @@
 12-24 09:46:24.427 I/ILMEK   ( 2477): ekran DUR
 12-24 09:46:51.900 I/ILMEK   ( 2477): ekran KOS
 12-24 09:47:16.735 I/ILMEK   ( 2477): ipucu ^ Yırtık!|Üstünden zıpla
+12-24 09:48:34.200 I/ILMEK   ( 2477): ekran SON
