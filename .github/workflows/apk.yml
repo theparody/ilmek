@@ -2,7 +2,6 @@ name: APK
 on:
   push:
     branches: [main]
-    tags: ["v*"]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 permissions:
@@ -77,13 +76,16 @@ jobs:
         run: bash dene/kaydet.sh "android-${{ matrix.api }}" kayit
 
   yayin:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main'
     needs: [derle, dene]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
-      - name: Sürümü yayımla
+      - name: Yeni sürümse Releases bölümüne koy
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" Ilmek-*.apk --title "İlmek ${GITHUB_REF_NAME#v}" --notes-file SURUM.md
+        run: |
+          S=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view "v$S" > /dev/null 2>&1; then echo "v$S zaten yayımda; yeni sürüm için versionName artırılmalı."; exit 0; fi
+          gh release create "v$S" "Ilmek-$S.apk" --target "$GITHUB_SHA" --title "İlmek $S" --notes-file SURUM.md
