@@ -139,6 +139,12 @@ class Ses(val hz: Int) {
     fun miyav(p: Double) = e(Miyav(p))
     fun sokul() { for (i in 0 until 26) e(telV((i / 26.0).pow(1.6) * 1.5, nota((14 - i * .55).toInt(), 1), .42 * (1 - i / 40.0))); e(os(0.0, 300.0, 55.0, 1.4, .16, 2, .02, 1.0)); sira.add { kisik = .2 } }
     fun saat() = e(cal(TEK, 0.0, 1.9, .45), os(0.0, 1180.0, 1180.0, .05, .14, 1))
+    /** koşu sonu: yaylanan düşüş; kedi yakaladıysa miyav, ip bittiyse iç çekiş */
+    fun dusus(n: Int) {
+        if (n == 0) { e(os(0.0, 420.0, 190.0, .6, .3, 1, .04), os(.62, 210.0, 150.0, .35, .22, 1, .03), cal(DUM, .3, 1.1, .5)) }
+        else { e(cal(DUM, 0.0, .7, .9), os(.02, 180.0, 760.0, .3, .3, 1), cal(DUM, .56, 1.0, .8), os(.58, 260.0, 420.0, .14, .22, 1), cal(DUM, .84, 1.4, .45)); if (n == 3) e(Miyav(1.25)) else for (i in 0..4) { val f = nota(listOf(9, 8, 9, 7, 8)[i], 0, 1); e(os(.95 + i * .13, f, f * 1.01, .2, .1, 1, .003, 1.0)) } }
+        sira.add { kisik = .35 }
+    }
     fun dugme() = e(cal(TEK, 0.0, 1.5, .35), os(0.0, 520.0, 700.0, .06, .1, 1))
     fun rekor() { for ((i, d) in listOf(0, 2, 4, 7, 4, 7, 9, 11).withIndex()) e(telV(i * .09, nota(d, 0, 1), .32)) }
 

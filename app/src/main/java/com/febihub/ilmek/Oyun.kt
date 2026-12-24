@@ -30,7 +30,7 @@ class Diyar(val ad: String, val desen: Int, yo: IntArray, ya: IntArray, qo: IntA
 
 /** Engel türleri: yarım en, boy, yarım derinlik */
 enum class Tur(val w: Double, val h: Double, val d: Double) {
-    MAKARA(.8, 2.1, .6), MAKAS(.6, 2.3, .35), DUGME(.9, 1.9, .25), KULAH(.85, 2.2, .65), UTU(1.75, 1.9, .5), MEZURA(3.1, 2.0, .2), HALKA(.7, 1.8, .35), GUVE(.85, 2.2, .3),
+    MAKARA(.8, 2.1, .6), MAKAS(.6, 2.3, .35), DUGME(.9, 1.9, .25), KULAH(.85, 2.2, .65), UTU(1.75, 1.9, .5), MEZURA(3.1, 3.1, .2), HALKA(.7, 1.8, .35), GUVE(.85, 2.2, .3),
     SISLER(.8, 2.1, .5), SEPET(.88, 2.0, .7), PUSKUL(.7, 2.1, .5), PATI(.85, 2.4, .7), DEVPATI(3.1, 2.8, 1.0),
     IGNELER(.85, .95, .3), YUKSUK(.7, 1.0, .6), KANCA(1.7, .85, .2), FERMUAR(3.1, .75, .35), SILINDIR(.95, 1.0, .45), PONPONLAR(.85, .85, .4), KOZA(.88, .95, .45),
     DELIK(0.0, 0.0, 0.0),
@@ -81,10 +81,10 @@ class Gorev(i: Int) {
 class Kayit {
     var e = 0L; var z = 0.0; var p = 0L; var g = IntArray(7); var k = 1; var r = 0; var hk = 1; var h = 0; var m = intArrayOf(0, 1, 2)
     var o = false; var d = false; var q = 0; var muzik = true; var efekt = true; var titre = true; var gunG = 0; var gunE = 0L; var kosu = 0
-    /** sonsuz koşu mu seçili, onun rekorları */ var son = true; var se = 0L; var sz = 0.0
+    /** sonsuz koşu mu seçili, onun rekorları */ var son = true; /** gösterilen dalış ipucu sayısı */ var dl = 0; var se = 0L; var sz = 0.0
     /** en iyi koşuların kumaşları: "puan;gün;ilmekler" */
     var ar = ArrayList<String>()
-    fun yaz() = listOf("e" to e, "z" to z, "p" to p, "g" to g.joinToString(","), "k" to k, "r" to r, "hk" to hk, "h" to h, "m" to m.joinToString(","), "o" to o, "d" to d, "q" to q, "mu" to muzik, "ef" to efekt, "ti" to titre, "gg" to gunG, "ge" to gunE, "ks" to kosu, "sn" to son, "se" to se, "sz" to sz, "ar" to ar.joinToString("|"))
+    fun yaz() = listOf("e" to e, "z" to z, "p" to p, "g" to g.joinToString(","), "k" to k, "r" to r, "hk" to hk, "h" to h, "m" to m.joinToString(","), "o" to o, "d" to d, "q" to q, "mu" to muzik, "ef" to efekt, "ti" to titre, "gg" to gunG, "ge" to gunE, "ks" to kosu, "sn" to son, "dl" to dl, "se" to se, "sz" to sz, "ar" to ar.joinToString("|"))
         .joinToString("\n") { "${it.first}=${it.second}" }
     fun oku(s: String) {
         for (l in s.lines()) try {
@@ -95,7 +95,7 @@ class Kayit {
                 "g" -> v.split(",").forEachIndexed { i, x -> if (i < g.size) g[i] = kis(x.toInt(), 0, 5) }
                 "m" -> v.split(",").map { it.toInt() }.let { if (it.size == 3) m = it.toIntArray() }
                 "o" -> o = v == "true"; "d" -> d = v == "true"; "q" -> q = v.toInt(); "mu" -> muzik = v == "true"; "ef" -> efekt = v == "true"; "ti" -> titre = v == "true"
-                "gg" -> gunG = v.toInt(); "ge" -> gunE = v.toLong(); "ks" -> kosu = v.toInt(); "sn" -> son = v == "true"; "se" -> se = v.toLong(); "sz" -> sz = v.toDouble(); "ar" -> ar = ArrayList(v.split("|").filter { it.count { c -> c == ';' } == 2 })
+                "gg" -> gunG = v.toInt(); "ge" -> gunE = v.toLong(); "ks" -> kosu = v.toInt(); "dl" -> dl = v.toInt(); "sn" -> son = v == "true"; "se" -> se = v.toLong(); "sz" -> sz = v.toDouble(); "ar" -> ar = ArrayList(v.split("|").filter { it.count { c -> c == ';' } == 2 })
             }
         } catch (_: Exception) {}
     }
@@ -122,6 +122,7 @@ class Oyuncu(var dt: Double, val kz: Double) {
     /** ayak bastığı yükseklik */ var zem = 0.0; var cift = false
     /** alt dünyada kalma süresi (1 dolunay) */ var ay = 1.0; var ayAc = false
     /** kedi peşinde: kalan saniye */ var kov = 0.0; var kovR = 0.0; var yaka = false
+    /** koşu nasıl bitti: 0 ip bitti, 1 çarptı, 2 yırtığa düştü, 3 kedi yakaladı */ var neden = 0
     val pk = IntArray(10); var kapi = BL
     val yerde get() = p0 && vy == 0.0; private val p0 get() = y <= zem + .02
     var hal = 0.0; var halR = 0.0; val yuk get() = 4.3 * halR * halR * (3 - 2 * halR)
@@ -140,7 +141,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     var dl: Dalga? = null; var mk = Olay(); var kd = Olay(); private val ds = ArrayDeque<DoubleArray>(); private var og: List<Adim>? = null; private var ogi = 0
     val vig = DoubleArray(4); var biT = 0; var dalKam = 0.0; var gunluk = false; /** bu koşu sonsuz koşu mu */ var sonsuz = false
     /** kapıda önerilen ilmekler */ var sec = listOf<Int>(); /** atölyede denenen iplik ve şapka */ var denIp = -1; var denS = -1; private var yol = Random(1)
-    private var sonSn = 0
+    private var sonSn = 0; private var dalIp = false
     val ogretide get() = og != null
     // arayüze mesajlar
     var bildirim = ""; var bildirimNo = 0; var ipuc = ""; var ipucOk = ""
@@ -312,7 +313,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (p.ip <= 0 && p.olu == 0.0) olum()
     }
     private fun ezil(o: Engel) { if (o.m == Tur.BALYA) return; if (o.m != Tur.PATI && o.m != Tur.DEVPATI) o.ez = Savrul(rast(-7.0, 7.0) + (o.x - p.x) * 4, rast(7.0, 12.0), hz * 1.25 + rast(4.0), rast(-9.0, 9.0)) else o.yok = true }
-    private fun olum() { if (!sonsuz) p.ip = 0.0; p.olu = .001; p.big = 0.0; p.mag = 0.0; p.x2 = 0.0; p.kal = 0; p.hal = 0.0; ses.sokul(); tit(0, 40, 60, 120); zm = .45 }
+    private fun olum() { p.neden = if (p.yaka) 3 else if (p.dus || p.y < -1) 2 else if (p.inv > 1.3) 1 else 0; if (!sonsuz) p.ip = 0.0; p.olu = .001; p.big = 0.0; p.mag = 0.0; p.x2 = 0.0; p.kal = 0; p.hal = 0.0; ses.dusus(p.neden); tit(0, 40, 60, 120); zm = .45 }
 
     private fun guncelle(gt: Double) {
         val kos = st == St.KOS; var hedef = 1.0
@@ -341,7 +342,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         }
         p.bigR += ((if (p.big > 0) 1 else 0) - p.bigR) * (1 - exp(-dt * 8))
         val px = p.x; p.x += (p.l * LW - p.x) * (1 - exp(-dt * (15 + v * .25))); p.eg += ((p.x - px) / max(dt, 1e-4) * .045 - p.eg) * (1 - exp(-gt * 14)); if (p.eg.isNaN()) p.eg = 0.0
-        p.faz += dt * (5.5 + v * .3) * PI * .62; p.sq += (0 - p.sq) * (1 - exp(-gt * 9)); p.yon += ((if (kos && p.olu < .4) 0.0 else PI) - p.yon) * (1 - exp(-gt * (if (kos) 7 else 5)))
+        p.faz += dt * (5.5 + v * .3) * PI * .62; p.sq += (0 - p.sq) * (1 - exp(-gt * 9)); p.yon += ((if (kos && p.olu < .4) 0.0 else PI) - p.yon) * (1 - exp(-gt * (if (p.olu > 0) 11 else if (kos) 7 else 5)))
         if (kos && p.olu == 0.0) kosu(dt, v)
         it.removeAll { o -> o.al || o.z <= pz - 9 }; ob.removeAll { o -> o.z + (if (o.m == Tur.BALYA) o.d else 0.0) <= pz - 9 || (o.ez?.let { it.y < -9 } ?: false) }
         for (o in ob) o.ez?.let { e -> e.b -= 30 * dt; e.x += e.a * dt; e.y += e.b * dt; e.z += e.c * dt; e.r += e.q * dt }
@@ -361,8 +362,12 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (kos && (sr * 3).toInt() != p.gs) { p.gs = (sr * 3).toInt(); ky.m.forEachIndexed { j, i -> val g = Gorev(i); if (p.gt shr j and 1 == 0 && S.al(g.k) >= g.n) { p.gt = p.gt or (1 shl j); bildir("Görev tamam +" + g.o); ses.rekor() } } }
         if (kos && og == null && !ky.d) { val o = ob.find { it.m == Tur.DELIK && it.z + it.d > pz }; if (o != null && o.z - o.d - pz < hz * 1.2) { p.di = true; ipucu("Yırtık!|Üstünden zıpla", "^") } else if (p.di) { ky.d = true; kaydet(); ipucu() } }
         if (kos && !sonsuz && og == null && p.olu == 0.0 && pz > p.kapi && p.yerde && !p.dus && p.dal == 0.0 && p.halR <= 0 && p.big <= 0 && mk.a < .2 && kd.a < .2) kapiAc()
+        if (kos && og == null && ky.dl < 3 && p.olu == 0.0) {
+            val o = ob.find { it.ok && it.s == p.s && it.ez == null && it.z > pz && it.z - pz < hz * 1.5 }
+            if (o != null) { if (!dalIp) { dalIp = true; ipucu("Buradan atlanmaz.|Aşağı kaydır, alt dünyaya dal", "_") } } else if (dalIp) { dalIp = false; ky.dl++; kaydet(); ipucu() }
+        }
         if (st == St.MENU && sr - p.dt > 8) dal(true)
-        if (p.olu > 0) { p.olu += gt; if (p.olu > 2.1 && kos) bitir() }
+        if (p.olu > 0) { p.olu += gt; if (p.olu > 1.75 && kos) bitir() }
         ss = max(0.0, ss - gt * 2.6); vig[3] = max(0.0, vig[3] - gt * 1.4); dalKam = max(0.0, dalKam - gt * 2.5)
     }
     private fun kosu(dt: Double, v: Double) {
@@ -493,7 +498,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     private fun sikistir() = seyrelt().joinToString("") { (it[0] + 1 + it[1] * 3 + it[2] * 6 + it[3] * 18).toString(16).padStart(2, '0') }
     fun coz(s: String): List<IntArray> = s.chunked(2).mapNotNull { q -> q.toIntOrNull(16)?.let { intArrayOf(it % 3 - 1, it / 3 % 2, it / 6 % 3, min(it / 18, Dunya.D.size - 1)) } }
     fun basla(g: Boolean = false) {
-        if (st == St.DUR) banka(); denIp = -1; denS = -1; val w = p.s; gunluk = g && ky.o; sonsuz = ky.son && !gunluk; yeni(); biT = 0; bek = 0.0; if (w == 1) { dl = Dalga(0.0, 1, 0); dalKam = 1.0 }
+        if (st == St.DUR) banka(); denIp = -1; denS = -1; val w = p.s; gunluk = g && ky.o; sonsuz = ky.son && !gunluk; yeni(); biT = 0; bek = 0.0; dalIp = false; if (w == 1) { dl = Dalga(0.0, 1, 0); dalKam = 1.0 }
         if (ky.o && rast(1.0) < .2 * ky.g[5]) { p.kal = 1 }
         ekran(St.KOS); if (og == null) bildir(if (gunluk) "Günün kilimi" else Dunya.D[0].ad)
     }
@@ -513,7 +518,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             "menu" -> { denIp = -1; denS = -1; if (st == St.DUR) banka(); gunluk = false; yeni(); biT = 0; ekran(St.MENU) }
             "atolye" -> ekran(St.DUKKAN); "arsiv" -> ekran(St.ARSIV); "ayar" -> ekran(St.AYAR); "geri" -> { denIp = -1; denS = -1; if (st != St.SEC) ekran(St.MENU) }; "mola" -> mola()
             "devam" -> { ekran(St.KOS); bek = 1.5 }
-            "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.yaka = false; p.kov = 0.0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; p.gt = 0; S.tt = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
+            "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.yaka = false; p.neden = 0; p.kov = 0.0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; p.gt = 0; S.tt = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
             "muzik" -> { ky.muzik = !ky.muzik; ses.muzikAcik = ky.muzik; kaydet() }; "efekt" -> { ky.efekt = !ky.efekt; ses.efektAcik = ky.efekt; kaydet() }; "titre" -> { ky.titre = !ky.titre; kaydet(); tit(30) }
             else -> {
                 val i = k.drop(1).toIntOrNull() ?: return
