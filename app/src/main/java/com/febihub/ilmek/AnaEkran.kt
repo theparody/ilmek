@@ -69,7 +69,7 @@ class AnaEkran : Activity() {
         private var sahne: Sahne? = null; private var motor: Motor? = null; private var son = 0L; private var kareN = 0; private var kareT = 0.0; private var kilit = false; private var oncekiKare = 0.0; private var onceki = 0.0; private var taban = 0; private var bas = 0L; private var sonSt = St.MENU; private var sonIp = ""
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
             try {
-                val t = System.nanoTime(); val s = sahne ?: Sahne(oyun).also { sahne = it }; val m = motor ?: Motor(s.u).also { motor = it; it.kalite = max(0, oyun.ky.q - 1) }
+                val t = System.nanoTime(); val s = sahne ?: Sahne(oyun).also { sahne = it }; val m = motor ?: Motor(s.u).also { motor = it; it.kalite = kis(oyun.ky.q - 1, 0, 5) }
                 m.kur(); son = System.nanoTime(); bas = son; hazir = true; Log.i("ILMEK", "hazir ${(son - t) / 1000000} ms, ${android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER)}")
             } catch (e: Throwable) { hata = e.message ?: e.toString(); Log.e("ILMEK", "acilamadi", e) }
         }
@@ -114,7 +114,8 @@ class AnaEkran : Activity() {
                 }
                 MotionEvent.ACTION_MOVE -> { val i = e.findPointerIndex(pid); if (i < 0) return true; if (!oyunda) { arayuz.surukle(e.getY(i)); return true }
                     for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i)) }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val i = e.actionIndex; if (e.getPointerId(i) == pid) { if (!oyunda) arayuz.birak(e.getX(i), e.getY(i)); oyunda = false; pid = -1 } }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val i = e.actionIndex; if (e.getPointerId(i) == pid) { if (!oyunda) arayuz.birak(e.getX(i), e.getY(i)) else { for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i)) } // hızlı fiskenin sonu kalkış olayında gelir
+                    oyunda = false; pid = -1 } }
                 MotionEvent.ACTION_CANCEL -> { arayuz.iptal(); oyunda = false; pid = -1 }
             }
             return true

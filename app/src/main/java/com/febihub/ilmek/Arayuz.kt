@@ -43,6 +43,9 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     // ----- parçalar -----
     private fun dol(r: Int, a: Int = 255): Paint { p.shader = null; p.style = Paint.Style.FILL; p.color = r; if (a != 255) p.alpha = a; return p }
     private fun cizgi(r: Int, en: Float, d: Float = 0f, b: Float = d, faz: Float = 0f): Paint { cz.shader = null; cz.color = r; cz.strokeWidth = en; cz.pathEffect = if (d > 0) DashPathEffect(floatArrayOf(d, b), faz) else null; return cz }
+    private val hy = Path()
+    /** Android 8'in donanım çizicisi kesikli düz çizgiyi bilmez; kesikliler yol olarak çizilir */
+    private fun hat(x0: Float, y0: Float, x1: Float, y1: Float, q: Paint) { if (q.pathEffect == null) c.drawLine(x0, y0, x1, y1, q) else { hy.rewind(); hy.moveTo(x0, y0); hy.lineTo(x1, y1); c.drawPath(hy, q) } }
     private var kece: Shader? = null; private var dokuma: Shader? = null
     /** keçe ve dokuma dokuları da noktası noktasına hesaplanır */
     private fun dokular() {
@@ -57,7 +60,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         if (!kuru) {
             kutu(cx - g + 2 * u, ust + 6 * u, cx + g - 2 * u, ust + b + 9 * u, 3 * u, dol(0x000000, 60)); if (!bs) kutu(cx - g, ust + 3 * u, cx + g, ust + b + 3 * u, 2 * u, dol(0xffc9ba98.toInt()))
             p.style = Paint.Style.FILL; p.color = -1; p.shader = dokuma; kutu(cx - g, y, cx + g, y + b, 2 * u, p); p.shader = null
-            val d = cizgi(r, 1.7f * u, 4.5f * u, 4 * u); d.alpha = if (acik) 130 else 60; for (x in floatArrayOf(cx - g + 8 * u, cx + g - 8 * u)) c.drawLine(x, y + 7 * u, x, y + b - 6 * u, d)
+            val d = cizgi(r, 1.7f * u, 4.5f * u, 4 * u); d.alpha = if (acik) 130 else 60; for (x in floatArrayOf(cx - g + 8 * u, cx + g - 8 * u)) hat(x, y + 7 * u, x, y + b - 6 * u, d)
             yz.orta(c, s, cx, y + (b - hh) / 2, hh, r, saydam = if (acik) 255 else 110); if (id.isNotEmpty() && acik) ekle(id, cx - g, ust - 3 * u, cx + g, ust + b + 6 * u)
         }
         return g * 2
@@ -91,7 +94,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         if (e > 0) {
             val r = argb(renk[0]); val q = argb(renk[1]); p.shader = LinearGradient(0f, y, 0f, y + h, intArrayOf(koyult(r, 1.18f), r, koyult(r, .6f)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP); p.color = -1; p.style = Paint.Style.FILL
             c.save(); c.clipRect(x + a, y, x + a + e, y + h); kutu(x + a - 3 * u, y + 1.5f * u, x + a + e, y + h - 1.5f * u, 4 * u, p); p.shader = null
-            var i = 0f; while (i < e + h) { c.drawLine(x + a + i, y, x + a + i - h * .22f, y + h, cizgi(if ((i / (4.2f * u)).toInt() % 6 == 5) q else koyult(r, .72f), (if ((i / (4.2f * u)).toInt() % 6 == 5) 2f else .9f) * u)); i += 4.2f * u }
+            var i = 0f; while (i < e + h) { hat(x + a + i, y, x + a + i - h * .22f, y + h, cizgi(if ((i / (4.2f * u)).toInt() % 6 == 5) q else koyult(r, .72f), (if ((i / (4.2f * u)).toInt() % 6 == 5) 2f else .9f) * u)); i += 4.2f * u }
             c.restore()
         }
         for (z in floatArrayOf(x, x + w - a)) { p.shader = LinearGradient(0f, y - 2 * u, 0f, y + h + 2 * u, intArrayOf(0xffe0a768.toInt(), 0xffc98a4b.toInt(), 0xff8a5629.toInt()), floatArrayOf(0f, .4f, 1f), Shader.TileMode.CLAMP); p.color = -1; kutu(z, y - 2 * u, z + a, y + h + 2 * u, 3 * u, p); p.shader = null }
@@ -110,18 +113,18 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     private fun sapka(cx: Float, cy: Float, cap: Float, i: Int) {
         c.save(); c.translate(cx, cy); val k = cap * u / 48; c.scale(k, k); val r = argb(Dunya.IPL[o.ky.r].r[2]); fun y(vararg f: Float) { yol.rewind(); yol.moveTo(f[0], f[1]); var n = 2; while (n + 3 < f.size) { yol.quadTo(f[n], f[n + 1], f[n + 2], f[n + 3]); n += 4 }; yol.close() }
         val kn = 0x66000000; when (i) {
-            0 -> { c.drawCircle(0f, 2f, 17f, cizgi(0x90f1e6cf.toInt(), 2.4f, 5f, 5f)); c.drawLine(-11f, 13f, 11f, -9f, cizgi(0x90f1e6cf.toInt(), 2.4f, 5f, 5f)) }
-            1 -> { y(-19f, 14f, -20f, -14f, 0f, -14f, 20f, -14f, 19f, 14f); c.drawPath(yol, dol(r)); for (x in -2..2) { yol.rewind(); yol.moveTo(x * 7f, 12f); yol.quadTo(x * 8f, -6f, x * 1.5f, -14f); c.drawPath(yol, cizgi(kn, 1.6f)) }; c.drawRoundRect(-21f, 9f, 21f, 19f, 4f, 4f, dol(koyult(r, 1.25f))); for (x in -5..5) c.drawLine(x * 3.6f, 11f, x * 3.6f, 17f, cizgi(kn, 1.4f)); c.drawCircle(0f, -16f, 6.5f, dol(0xfff4efe2.toInt())) }
-            2 -> { c.drawOval(-24f, 6f, 24f, 19f, dol(0xffd2a24a.toInt())); y(-13f, 12f, -14f, -15f, 0f, -15f, 14f, -15f, 13f, 12f); c.drawPath(yol, dol(0xffe8c06a.toInt())); c.drawRect(-13f, 5f, 13f, 10.5f, dol(0xffc42a30.toInt())); for (x in -3..3) c.drawLine(x * 3.4f, 4f, x * 2.4f, -11f, cizgi(0x40000000, 1f)) }
-            3 -> { y(-14f, 17f, 0f, 21f, 14f, 17f, 13f, 0f, 10f, -13f, 0f, -16f, -10f, -13f, -13f, 0f, -14f, 17f); c.drawPath(yol, dol(0xffc42a30.toInt())); c.drawOval(-10f, -16f, 10f, -10f, dol(0xffde4a4a.toInt())); yol.rewind(); yol.moveTo(0f, -13f); yol.quadTo(15f, -15f, 17f, 2f); c.drawPath(yol, cizgi(0xff1a1020.toInt(), 1.8f)); c.drawLine(17f, 2f, 17f, 11f, cizgi(0xff1a1020.toInt(), 4f)) }
-            4 -> { y(-17f, 16f, -18f, -9f, 0f, -9f, 18f, -9f, 17f, 16f); c.drawPath(yol, dol(0xff2f55c4.toInt())); y(-6f, 16f, -6f, -6f, 0f, -9f, 6f, -6f, 6f, 16f); c.drawPath(yol, dol(0xfff6b81c.toInt())); c.drawLine(0f, -9f, 0f, -16f, cizgi(0xff1a1020.toInt(), 2.4f)); c.drawOval(-20f, -20f, -1f, -13f, dol(0xffc42a30.toInt())); c.drawOval(1f, -20f, 20f, -13f, dol(0xffc42a30.toInt())) }
+            0 -> { c.drawCircle(0f, 2f, 17f, cizgi(0x90f1e6cf.toInt(), 2.4f, 5f, 5f)); hat(-11f, 13f, 11f, -9f, cizgi(0x90f1e6cf.toInt(), 2.4f, 5f, 5f)) }
+            1 -> { y(-19f, 14f, -20f, -14f, 0f, -14f, 20f, -14f, 19f, 14f); c.drawPath(yol, dol(r)); for (x in -2..2) { yol.rewind(); yol.moveTo(x * 7f, 12f); yol.quadTo(x * 8f, -6f, x * 1.5f, -14f); c.drawPath(yol, cizgi(kn, 1.6f)) }; c.drawRoundRect(-21f, 9f, 21f, 19f, 4f, 4f, dol(koyult(r, 1.25f))); for (x in -5..5) hat(x * 3.6f, 11f, x * 3.6f, 17f, cizgi(kn, 1.4f)); c.drawCircle(0f, -16f, 6.5f, dol(0xfff4efe2.toInt())) }
+            2 -> { c.drawOval(-24f, 6f, 24f, 19f, dol(0xffd2a24a.toInt())); y(-13f, 12f, -14f, -15f, 0f, -15f, 14f, -15f, 13f, 12f); c.drawPath(yol, dol(0xffe8c06a.toInt())); c.drawRect(-13f, 5f, 13f, 10.5f, dol(0xffc42a30.toInt())); for (x in -3..3) hat(x * 3.4f, 4f, x * 2.4f, -11f, cizgi(0x40000000, 1f)) }
+            3 -> { y(-14f, 17f, 0f, 21f, 14f, 17f, 13f, 0f, 10f, -13f, 0f, -16f, -10f, -13f, -13f, 0f, -14f, 17f); c.drawPath(yol, dol(0xffc42a30.toInt())); c.drawOval(-10f, -16f, 10f, -10f, dol(0xffde4a4a.toInt())); yol.rewind(); yol.moveTo(0f, -13f); yol.quadTo(15f, -15f, 17f, 2f); c.drawPath(yol, cizgi(0xff1a1020.toInt(), 1.8f)); hat(17f, 2f, 17f, 11f, cizgi(0xff1a1020.toInt(), 4f)) }
+            4 -> { y(-17f, 16f, -18f, -9f, 0f, -9f, 18f, -9f, 17f, 16f); c.drawPath(yol, dol(0xff2f55c4.toInt())); y(-6f, 16f, -6f, -6f, 0f, -9f, 6f, -6f, 6f, 16f); c.drawPath(yol, dol(0xfff6b81c.toInt())); hat(0f, -9f, 0f, -16f, cizgi(0xff1a1020.toInt(), 2.4f)); c.drawOval(-20f, -20f, -1f, -13f, dol(0xffc42a30.toInt())); c.drawOval(1f, -20f, 20f, -13f, dol(0xffc42a30.toInt())) }
             5 -> for (q in intArrayOf(-1, 1)) { val a = argb(Dunya.IPL[o.ky.r].r[0]); y(q * 4f, 13f, q * 8f, -10f, q * 18f, -15f, q * 24f, 0f, q * 20f, 14f); c.drawPath(yol, dol(a)); y(q * 9f, 11f, q * 12f, -4f, q * 16.5f, -8f, q * 19f, 2f, q * 17f, 11f); c.drawPath(yol, dol(0xfff5b8c8.toInt())) }
             6 -> { c.drawOval(-22f, 9f, 22f, 19f, dol(0xff2a2233.toInt())); y(-12f, 14f, 0f, 18f, 12f, 14f, 12f, 0f, 14f, -17f, 0f, -21f, -14f, -17f, -12f, 0f, -12f, 14f); c.drawPath(yol, dol(0xff3a3046.toInt())); c.drawRect(-12.2f, 6f, 12.2f, 12f, dol(0xffc42a30.toInt())) }
             else -> { yol.rewind(); yol.moveTo(-18f, 15f); for (q in listOf(-20f to -9f, -10f to 2f, 0f to -14f, 10f to 2f, 20f to -9f, 18f to 15f)) yol.lineTo(q.first, q.second); yol.close(); c.drawPath(yol, dol(0xffe9b64a.toInt())); c.drawPath(yol, cizgi(0xffb7822a.toInt(), 1.6f)); for (q in listOf(-20f to -9f, 0f to -14f, 20f to -9f)) c.drawCircle(q.first, q.second, 3.4f, dol(0xffc42a30.toInt())); c.drawRect(-18f, 10f, 18f, 15f, dol(0xfffff0bd.toInt())) }
         }
         c.restore()
     }
-    private fun cubuk(x: Float, y: Float, w: Float, k: Float) { c.drawLine(x, y, x + w, y, cizgi(0x40ffffff, 3.4f * u, 8 * u, 7 * u)); if (k > .01f) { c.save(); c.clipRect(x - 4 * u, y - 4 * u, x + w * k + 2 * u, y + 4 * u); c.drawLine(x, y, x + w, y, cizgi(SARI, 3.8f * u, 8 * u, 7 * u)); c.restore() } }
+    private fun cubuk(x: Float, y: Float, w: Float, k: Float) { hat(x, y, x + w, y, cizgi(0x40ffffff, 3.4f * u, 8 * u, 7 * u)); if (k > .01f) { c.save(); c.clipRect(x - 4 * u, y - 4 * u, x + w * k + 2 * u, y + 4 * u); hat(x, y, x + w, y, cizgi(SARI, 3.8f * u, 8 * u, 7 * u)); c.restore() } }
 
     /** koşunun kumaşı: her sütun yolun bir parçası, ip senin izin */
     private val kumaslar = HashMap<String, Bitmap>()
@@ -141,7 +144,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
             var i = 0f; while (i < w) { x.drawLine(i, 0f, i, h.toFloat(), cizgi(0x1c000000, max(1f, u * .5f))); i += max(2f, 2.2f * u) }; i = 0f; while (i < h) { x.drawLine(0f, i, w.toFloat(), i, cizgi(0x18000000, max(1f, u * .5f))); i += max(2f, 2.2f * u) }; b
         }
         // saçaklar
-        var i = 2 * u; while (i < h0) { c.drawLine(x0 - 5 * u, y0 + i + sin(i) * u, x0, y0 + i, cizgi(0xfff1e6cf.toInt(), 1.3f * u)); c.drawLine(x0 + w0, y0 + i, x0 + w0 + 5 * u, y0 + i + cos(i) * u, cizgi(0xfff1e6cf.toInt(), 1.3f * u)); i += 3.6f * u }
+        var i = 2 * u; while (i < h0) { hat(x0 - 5 * u, y0 + i + sin(i) * u, x0, y0 + i, cizgi(0xfff1e6cf.toInt(), 1.3f * u)); hat(x0 + w0, y0 + i, x0 + w0 + 5 * u, y0 + i + cos(i) * u, cizgi(0xfff1e6cf.toInt(), 1.3f * u)); i += 3.6f * u }
         c.drawRect(x0, y0 + 2 * u, x0 + w0, y0 + h0 + 4 * u, dol(0, 70)); c.drawBitmap(b, x0, y0, null)
     }
 
@@ -176,8 +179,8 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         c = t0; W = w.toFloat(); H = h.toFloat(); val e = u; u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != e || kece == null) { yz.u = u; dokular() }; t += gt
         p.style = Paint.Style.FILL; p.color = -1; p.shader = kece; c.drawRect(0f, 0f, W, H, p); p.shader = null; val m = W / 2; val y = H * .44f
         if (hata.isNotEmpty()) { var q = y; for (s in yz.bol("Oyun bu telefonda açılamadı.|OpenGL ES 3 gerekiyor.", 13 * u, W - 60 * u)) { yz.orta(c, s, m, q, 13 * u, KREM); q += 28 * u }; return }
-        yz.orta(c, "Kumaş seriliyor", m, y, 15 * u, KREM, true); val g = 90 * u; val k = kesir(t * .55).toFloat(); c.drawLine(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(0x38ffffff, 3 * u, 9 * u, 8 * u)); c.save(); c.clipRect(m - g - 4 * u, y + 40 * u, m - g + 2 * g * k, y + 52 * u); c.drawLine(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(SARI, 3.4f * u, 9 * u, 8 * u)); c.restore()
-        val x = m - g + 2 * g * k; c.drawLine(x, y + 46 * u, x + 22 * u, y + 46 * u - 3 * u, cizgi(0xffd8dde6.toInt(), 3 * u))
+        yz.orta(c, "Kumaş seriliyor", m, y, 15 * u, KREM, true); val g = 90 * u; val k = kesir(t * .55).toFloat(); hat(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(0x38ffffff, 3 * u, 9 * u, 8 * u)); c.save(); c.clipRect(m - g - 4 * u, y + 40 * u, m - g + 2 * g * k, y + 52 * u); hat(m - g, y + 46 * u, m + g, y + 46 * u, cizgi(SARI, 3.4f * u, 9 * u, 8 * u)); c.restore()
+        val x = m - g + 2 * g * k; hat(x, y + 46 * u, x + 22 * u, y + 46 * u - 3 * u, cizgi(0xffd8dde6.toInt(), 3 * u))
     }
     private fun menu(a: Float, b: Float, y0: Float, y1: Float) {
         val m = (a + b) / 2; val acik = yum(.1, 1.7, menT.toDouble()).toFloat(); val ky = o.ky; val dh = 1 + (if (sakin) 0f else .035f * sin(t * 3.7f))
@@ -213,7 +216,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         if (ipu.isNotEmpty() && st == St.KOS) {
             val h = 12.5f * u; val l = yz.bol(ipu, h, min(W - 90 * u, 310 * u)); val g = l.maxOf { yz.en(it, h) } / 2 + 30 * u; val ok = if (ipOk.isEmpty()) 0f else 44 * u; val b = ok + l.size * 25 * u + 24 * u; val a = min(1f, ipT * 7); val y = H * (if (yatay) .33f else .29f) + (1 - a) * 12 * u; val m = W / 2
             kutu(m - g + 2 * u, y + 6 * u, m + g - 2 * u, y + b + 9 * u, 3 * u, dol(0, 60)); kutu(m - g, y + 3 * u, m + g, y + b + 3 * u, 2 * u, dol(0xffc9ba98.toInt())); p.color = -1; p.style = Paint.Style.FILL; p.shader = dokuma; kutu(m - g, y, m + g, y + b, 2 * u, p); p.shader = null
-            for (x in floatArrayOf(m - g + 9 * u, m + g - 9 * u)) { val d = cizgi(KIRMIZI, 1.8f * u, 5 * u, 4.4f * u); d.alpha = 140; c.drawLine(x, y + 8 * u, x, y + b - 7 * u, d) }
+            for (x in floatArrayOf(m - g + 9 * u, m + g - 9 * u)) { val d = cizgi(KIRMIZI, 1.8f * u, 5 * u, 4.4f * u); d.alpha = 140; hat(x, y + 8 * u, x, y + b - 7 * u, d) }
             if (ok > 0) { val q = if (sakin) 0f else (.5f - .5f * cos(t * 7.8f)) * 9 * u; val hh = 22 * u; val e = yz.en(ipOk, hh); when (ipOk) { "<>" -> { yz.yaz(c, "<", m - 32 * u - q, y + 15 * u, hh, KIRMIZI, false); yz.yaz(c, ">", m + 19 * u + q, y + 15 * u, hh, KIRMIZI, false) }; ">" -> yz.yaz(c, ipOk, m - e / 2 + q * 1.4f, y + 15 * u, hh, KIRMIZI); "_" -> yz.yaz(c, ipOk, m - e / 2, y + 11 * u + q, hh, KIRMIZI); else -> yz.yaz(c, ipOk, m - e / 2, y + 19 * u - q, hh, KIRMIZI) } }
             l.forEachIndexed { i, s -> yz.orta(c, s, m, y + ok + 18 * u + i * 25 * u, h, KIRMIZI) }
         }
@@ -232,7 +235,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     /** yatayda iki sütun, dikeyde alt alta */
     private fun ikili(x: Float, y: Float, w: Float, a: (Float, Float, Float) -> Float, b: (Float, Float, Float) -> Float): Float {
         if (!yatay) return b(x, a(x, y, w), w)
-        val g = (w - 34 * u) / 2; val s = a(x, y, g); val t = b(x + g + 34 * u, y, g); if (!kuru) c.drawLine(x + w / 2, y + 6 * u, x + w / 2, max(s, t) - 6 * u, cizgi(0x50f0a51e, 2 * u, 7 * u, 7 * u)); return max(s, t)
+        val g = (w - 34 * u) / 2; val s = a(x, y, g); val t = b(x + g + 34 * u, y, g); if (!kuru) hat(x + w / 2, y + 6 * u, x + w / 2, max(s, t) - 6 * u, cizgi(0x50f0a51e, 2 * u, 7 * u, 7 * u)); return max(s, t)
     }
     private fun molaPano(x: Float, y0: Float, w: Float) = ikili(x, y0, w, { l, y1, g ->
         var y = y1; if (!kuru) yz.orta(c, "Mola", l + g / 2, y + 4 * u, 24 * u, KREM, true); y += 52 * u; y = gorevler(l, y, g, o.ky.m) + 6 * u
@@ -255,7 +258,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     private fun baslik(x: Float, y: Float, w: Float, s: String): Float { yuvarlak(x + 20 * u, y + 15 * u, 42f, 0xfff0a51e.toInt(), 2, "geri"); if (!kuru) yz.yaz(c, s, x + 52 * u, y + 5 * u, 19 * u, KREM, true); return y + 46 * u }
     private fun dukkanPano(x: Float, y0: Float, w: Float): Float {
         var y = baslik(x, y0, w, "Atölye"); if (!kuru) { val s = sayi(o.ky.p.toDouble()); boncukYazi(x + w - (14 * .62f * 2 + 7) * u - yz.en(s, 14 * u), y0 + 8 * u, s, 14f, KREM) }
-        listOf("Güçler", "İplikler", "Şapkalar").forEachIndexed { i, s -> val a = x + w * (i + .5f) / 3; if (!kuru) { yz.orta(c, s, a, y + 9 * u, 12 * u, if (i == sekme) SARI else KREM, saydam = if (i == sekme) 255 else 170); if (i == sekme) c.drawLine(a - 42 * u, y + 32 * u, a + 42 * u, y + 32 * u, cizgi(SARI, 2.6f * u, 7 * u, 6 * u)); ekle("sekme$i", a - w / 6, y - 4 * u, a + w / 6, y + 38 * u) } }; y += 52 * u
+        listOf("Güçler", "İplikler", "Şapkalar").forEachIndexed { i, s -> val a = x + w * (i + .5f) / 3; if (!kuru) { yz.orta(c, s, a, y + 9 * u, 12 * u, if (i == sekme) SARI else KREM, saydam = if (i == sekme) 255 else 170); if (i == sekme) hat(a - 42 * u, y + 32 * u, a + 42 * u, y + 32 * u, cizgi(SARI, 2.6f * u, 7 * u, 6 * u)); ekle("sekme$i", a - w / 6, y - 4 * u, a + w / 6, y + 38 * u) } }; y += 52 * u
         when (sekme) {
             0 -> Dunya.GUC.forEachIndexed { i, g ->
                 val n = o.ky.g[i]; val b = Dunya.BED.getOrNull(n); if (!kuru) { yz.yaz(c, g.ad, x, y, 12.5f * u, KREM); val gen = w - 96 * u; var h = 9f * u; val e = yz.en(g.a, h); if (e > gen) h *= gen / e; yz.yaz(c, g.a, x, y + 21 * u, h, KREM, saydam = 185); for (j in 0..4) kutu(x + j * 21 * u, y + 40 * u, x + j * 21 * u + 16 * u, y + 45 * u, 2.5f * u, dol(if (j < n) SARI else 0x40ffffff))
