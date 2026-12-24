@@ -17,7 +17,11 @@ Resim, ses, yazı tipi ya da model dosyası bulunmaz. Gördüğün her şekil, d
 | Aşağı kaydır | Kumaşın öbür yüzüne dalar |
 | Havadayken aşağı | Hızla iner ve dalar |
 
-Makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
+İki oyun türü var. **Sonsuz koşu:** ip azalmaz; tökezlersen kedi peşine düşer, bir daha tökezlersen ya da önden çarparsan koşu biter. **İp koşusu:** ip azalır, diyar kapılarında üç ilmekten birini seçersin.
+
+Alt dünyada boncuklar üç kat değerlidir, sandıklar oradadır ve kedi inemez; ay batınca yukarı çıkarsın.
+
+İp koşusunda makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
 
 ## Kaynak haritası
 

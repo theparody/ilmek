@@ -138,6 +138,7 @@ class Ses(val hz: Int) {
     fun pati(x: Double, dev: Boolean) = e(cal(DUM, 0.0, if (dev) .42 else .8, if (dev) 1.1 else .7, yan = x * .2), Hisir(0.0, 500.0, 160.0, .2, if (dev) .7 else .35, .8, x * .2))
     fun miyav(p: Double) = e(Miyav(p))
     fun sokul() { for (i in 0 until 26) e(telV((i / 26.0).pow(1.6) * 1.5, nota((14 - i * .55).toInt(), 1), .42 * (1 - i / 40.0))); e(os(0.0, 300.0, 55.0, 1.4, .16, 2, .02, 1.0)); sira.add { kisik = .2 } }
+    fun saat() = e(cal(TEK, 0.0, 1.9, .45), os(0.0, 1180.0, 1180.0, .05, .14, 1))
     fun dugme() = e(cal(TEK, 0.0, 1.5, .35), os(0.0, 520.0, 700.0, .06, .1, 1))
     fun rekor() { for ((i, d) in listOf(0, 2, 4, 7, 4, 7, 9, 11).withIndex()) e(telV(i * .09, nota(d, 0, 1), .32)) }
 

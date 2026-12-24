@@ -1,13 +1,11 @@
-İlmek'in ilk Android sürümü. Kotlin ve OpenGL ES 3 ile yazıldı; WebView, resim, ses, yazı tipi dosyası ve internet izni yok.
+İki ayrı oyun türü, amacı olan bir alt dünya ve daha zengin bir oynanış.
 
-**Web sürümüne eklenenler**
+- **Sonsuz koşu:** ip bitmez. Tökezlersen kedi peşine takılır, ikinci hatada yakalar.
+- **İp koşusu:** önceki oyun. Artık diyar kapılarında üç ilmekten birini seçip koşunu kurarsın.
+- **Alt dünya:** boncuklar üç kat değerli, sandıklar yalnız orada, kediyi orada atlatırsın. Ay batınca yukarı çıkarsın.
+- **Kumaş balyaları:** cetvel rampadan tırman, üstünde koş, birinden öbürüne atla.
+- **Atölye:** iplik ve şapkayı önce üzerinde dene, sonra ayrı düğmeyle satın al. Güçlerin süresi ve sonraki basamağı yazıyor.
+- **Güç süreleri:** simgeli halka, kalan saniye, yumağın çevresinde eriyen halka ve son üç saniyede sesli uyarı.
+- Diyarlar kısaldı, dikiş makinesi ve kedi çok daha erken geliyor.
 
-- On diyar (web'de altı): Kanaviçe Çayırı, İpek Yolu, Hasır Adası ve Saray Halısı yeni
-- Kedi: ufuktan bakar, patileriyle şeritleri kapatır
-- Uçan halı gücü
-- Gerçek ipliklerle sarılmış yumak, dokuz iplik rengi, sekiz şapka
-- Günün kilimi: her gün herkese aynı yol
-- Kumaş arşivi: en iyi on koşunun dokuması
-- Yeni ezgiler, titreşim, yatay ekran
-
-**Kurulum:** APK'yı indir, aç, "bilinmeyen uygulama" iznini ver. Android 8.0 ve üstü.
+Eski sürümün üstüne kurulur; boncukların ve rekorun silinmez. Android 8.0 ve üstü.
