@@ -3,3 +3,5 @@
 12-24 10:08:24.252 I/ILMEK   ( 2439): kare 300.0 ms, kalite 5
 12-24 10:08:43.446 I/ILMEK   ( 2439): ekran KOS
 12-24 10:09:29.646 I/ILMEK   ( 2439): ipucu <> Sola ya da sağa kaydır
+12-24 10:10:22.122 I/ILMEK   ( 2439): ipucu ^ Yukarı kaydır, zıpla
+12-24 10:11:14.947 I/ILMEK   ( 2439): ipucu _ Yol kapalı!|Aşağı kaydır, öbür yüze dal
