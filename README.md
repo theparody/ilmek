@@ -1,0 +1,46 @@
+# İlmek
+
+Kumaşın iki yüzü arasında koşan bir yumak. Kotlin ile yazılmış yerel Android oyunu: WebView yok, oyun motoru yok, harici kitaplık yok.
+
+Resim, ses, yazı tipi ya da model dosyası bulunmaz. Gördüğün her şekil, desen, harf ve duyduğun her nota telefonda kodla hesaplanır. Uygulamanın internet izni yoktur.
+
+## Kurulum
+
+[Releases](../../releases) bölümünden son `Ilmek-*.apk` dosyasını indirip aç. Android 8.0 ve üstü, OpenGL ES 3 gerekir.
+
+## Nasıl oynanır
+
+| Hareket | Ne yapar |
+| --- | --- |
+| Sola, sağa kaydır | Şerit değiştirir |
+| Yukarı kaydır | Zıplar |
+| Aşağı kaydır | Kumaşın öbür yüzüne dalar |
+| Havadayken aşağı | Hızla iner ve dalar |
+
+Makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
+
+## Kaynak haritası
+
+`app/src/main/java/com/febihub/ilmek/`
+
+| Dosya | İçerik |
+| --- | --- |
+| `Oyun.kt` | Kurallar, diyarlar, yol üretici, kayıt |
+| `Sahne.kt` | O karede çizilecek nesneler ve kamera |
+| `Model.kt` | Bütün 3B modeller |
+| `Golge.kt` | Gölgelendiriciler: dokumalar, gök, ışık |
+| `Motor.kt` | OpenGL ES 3 çizim motoru |
+| `Ses.kt` | Çalgılar, ezgiler, efektler, karıştırıcı |
+| `Yazi.kt` | Çizgiden harfler |
+| `Arayuz.kt` | Menü, gösterge, panolar |
+| `AnaEkran.kt` | Android'e dokunan tek dosya |
+
+## Derleme
+
+```
+./gradlew :app:assembleRelease
+```
+
+`main` dalına her gönderimde GitHub Actions APK'yı derler ve Android 8 ile 15 emülatörlerinde oynatarak dener. `v1.0.1` gibi bir etiket gönderildiğinde, denemeden geçen APK Releases bölümüne eklenir. Önce `app/build.gradle.kts` içindeki `versionCode` ve `versionName` artırılmalı, `SURUM.md` güncellenmelidir.
+
+`imza/` klasöründeki anahtar yalnız elden kurulum içindir. Play Store'a çıkarken ayrı ve depoya konmayan bir anahtar kullan; bu depoyu herkese açacaksan da önce anahtarı değiştir.
