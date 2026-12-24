@@ -2,3 +2,4 @@
 12-24 10:08:12.698 I/ILMEK   ( 2439): hazir 2786 ms, Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
 12-24 10:08:24.252 I/ILMEK   ( 2439): kare 300.0 ms, kalite 5
 12-24 10:08:43.446 I/ILMEK   ( 2439): ekran KOS
+12-24 10:09:29.646 I/ILMEK   ( 2439): ipucu <> Sola ya da sağa kaydır

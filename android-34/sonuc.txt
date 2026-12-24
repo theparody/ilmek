@@ -10,3 +10,4 @@ Activity: com.febihub.ilmek/.AnaEkran
 TotalTime: 3265
 WaitTime: 3269
 Complete
+12-24 10:09:29.646 I/ILMEK   ( 2439): ipucu <> Sola ya da sağa kaydır
