@@ -4,4 +4,10 @@
       android.permission.VIBRATE
       android.permission.VIBRATE: granted=true
 Starting: Intent { cmp=com.febihub.ilmek/.AnaEkran }
-OLMADI: süre doldu
+Status: ok
+Activity: com.febihub.ilmek/.AnaEkran
+ThisTime: 9096
+TotalTime: 9096
+WaitTime: 9140
+Complete
+12-24 09:30:22.526 I/ILMEK   ( 2967): ipucu <> Sola ya da sağa kaydır
