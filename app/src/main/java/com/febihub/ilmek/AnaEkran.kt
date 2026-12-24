@@ -77,10 +77,10 @@ class AnaEkran : Activity() {
         override fun onDrawFrame(g: GL10?) {
             val s = sahne; val m = motor; if (hata.isNotEmpty() || s == null || m == null) return
             val t = System.nanoTime(); val ham = (t - son) / 1e9; val gt = kis(ham, .001, .05); son = t; s.sakin = arayuz.sakin; val st: St; val pz: Double
-            synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR || sonSt != St.DUR) s.kur(gt); pz = oyun.pz }
-            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz)
+            synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR && st != St.SEC || sonSt != st) s.kur(gt); pz = oyun.pz }
+            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz); if (st == St.DUR || st == St.SEC) SystemClock.sleep(90) // duran sahneyi tam hız çizip pili ve işlemciyi yorma
             val takilma = ham > .1 && oncekiKare < .1; oncekiKare = ham // tek seferlik takılma ölçüye girmesin
-            if (st != St.DUR && t - bas > 1_500_000_000L && !takilma && !kilit) {
+            if (st != St.DUR && st != St.SEC && t - bas > 1_500_000_000L && !takilma && !kilit) {
                 kareT += min(ham, .3)
                 if (++kareN > 45 || kareT > 2.0 && kareN > 8) {
                     val a = kareT / kareN; kareN = 0; kareT = 0.0
@@ -103,7 +103,7 @@ class AnaEkran : Activity() {
         override fun onDraw(c: Canvas) {
             val t = System.nanoTime(); val gt = if (son == 0L) .016f else min(.05f, (t - son) / 1e9f); son = t
             if (hazir) { val st = synchronized(oyun) { arayuz.kopya(); oyun.st }; arayuz.ciz(c, width, height, gt); if (keepScreenOn != (st == St.KOS)) keepScreenOn = st == St.KOS } else arayuz.yukleniyor(c, width, height, gt, hata)
-            if (acik && hata.isEmpty()) postInvalidateOnAnimation()
+            if (acik && hata.isEmpty()) { if (hazir && arayuz.dingin) postInvalidateDelayed(45) else postInvalidateOnAnimation() }
         }
         override fun onTouchEvent(e: MotionEvent): Boolean {
             if (!hazir) return true

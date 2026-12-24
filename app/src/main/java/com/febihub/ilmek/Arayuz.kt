@@ -21,6 +21,8 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         if (o.ekranNo != ekNo) { if (ekNo < 0 || st == St.MENU && o.ekranNo != ekNo) menT = 0f; ekNo = o.ekranNo; kay = 0f; kayH = 0f; olculdu = false; basili = null; acT = 0f; if (st == St.DUKKAN) sekme = 0 }
     }
 
+    /** mola ve seçim ekranı yerleşti: seyrek çizmek yeter */ val dingin get() = (st == St.DUR || st == St.SEC) && acT > .5f && !kaydi && abs(hizK) < .5f
+
     // ----- dokunma -----
     private class Dugme(val id: String, val l: Float, val u: Float, val r: Float, val b: Float)
     private var dug = ArrayList<Dugme>(); private var basili: String? = null; private var kay = 0f; private var kayH = 0f; private var kayMax = 0f; private var tutY = 0f; private var tutK = 0f; private var kaydi = false; private var hizK = 0f; private var sekme = 0; private var olculdu = false; private var acT = 0f
