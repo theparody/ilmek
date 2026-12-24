@@ -42,14 +42,13 @@ jobs:
   dene:
     needs: derle
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         include:
-          - { api: 35, hedef: google_apis }
-          - { api: 26, hedef: google_apis }
+          - { api: 34, hedef: default }
+          - { api: 26, hedef: default }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -68,7 +67,7 @@ jobs:
           ram-size: 3072M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -noaudio -camera-back none
-          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit
+          script: bash dene/emulator.sh "$(ls Ilmek-*.apk)" kayit "android-${{ matrix.api }}"
       - name: Kayıtları test-kaydi dalına yaz
         if: always() && github.ref == 'refs/heads/main'
         run: bash dene/kaydet.sh "android-${{ matrix.api }}" kayit

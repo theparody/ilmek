@@ -81,11 +81,11 @@ class AnaEkran : Activity() {
             if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz)
             if (st != St.DUR && t - bas > 1_500_000_000L && ham < .25 && !kilit) {
                 kareT += ham
-                if (++kareN > 45) {
+                if (++kareN > 45 || kareT > 2.0 && kareN > 8) {
                     val a = kareT / kareN; kareN = 0; kareT = 0.0
                     if (a > 1 / 43.0) {
                         if (onceki == 0.0 || a < onceki * .9) { onceki = a; taban = m.kalite }
-                        if (m.kalite - taban > 1) { m.kalite = taban; kilit = true } else if (m.kalite < 5) m.kalite++ else kilit = true
+                        if (m.kalite - taban > 1) { m.kalite = taban; kilit = true } else if (m.kalite < 5) m.kalite = min(5, m.kalite + (if (a > 1 / 24.0) 2 else 1)) else kilit = true
                         Log.i("ILMEK", "kare %.1f ms, kalite ${m.kalite}".format(a * 1000)); oyun.ky.q = m.kalite; m.boyut(m.ekW, m.ekH)
                     }
                 }
