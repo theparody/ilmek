@@ -1,8 +1,6 @@
-- **Sonsuz koşu kaldırıldı.** Oyun artık tek mod: ipin bitmeden koş, öbür yüze dal, bossları atlat. Menüde mod seçimi yok, oynata basınca koşu başlar.
-- Sonsuz koşuyla gelen kaykay, yaylı ayakkabı, yuvarlanma, görev setleri ve günün kelimesi de gitti. Elindeki her kaykay 250 boncuğa çevrildi.
-- Görevler yeniden boncuk kazandırıyor.
-- Düzeltme: balyanın üstünde uçan halı alınca çarpma sayılmıyor.
+- **Müzik baştan yapıldı:** sakin bir kalimba, yumuşak zemin ve hafif davul. Eski tiz teller ve yoğun ritim gitti. Bosslarda ve alt dünyada müzik yine değişir.
+- **Boncuk sesi yumuşadı:** kısa ve kısık bir tık. Arka arkaya toplarken üst üste binmez, uzun dizilerde kısılır.
+- **Diğer efektler de yumuşadı:** makas, iğne, buhar, güç alma ve şerit değiştirme artık tiz değil.
+- **Gözlü balyalar kaldırıldı:** balyalar artık üstüne gelmez, yerinde durur.
 
-Boncukların, güçlerin, eşyaların, kumaş arşivin ve ip koşusu rekorun duruyor.
-
-Eski sürümün üstüne kurulur. Android 8.0 ve üstü.
+Eski sürümün üstüne kurulur; kayıtların silinmez. Android 8.0 ve üstü.

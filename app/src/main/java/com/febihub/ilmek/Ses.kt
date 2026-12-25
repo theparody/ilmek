@@ -4,10 +4,10 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.*
 import kotlin.random.Random
 
-// ===== Ses: bağlama, ud, kanun, ney, darbuka ve bütün efektler burada hesaplanır; ses dosyası yoktur =====
+// ===== Ses: kalimba, yumuşak zemin, bas, hafif davul ve bütün efektler burada hesaplanır; ses dosyası yoktur =====
 
-/** o: ölçüdeki sekizlik sayısı (8: 4/4, 9: 9/8 aksak, 7: 7/8), m: makam. Harfler sekizlik: 1-9 ses, 0 yeden, . uzat */
-class Ezgi(val o: Int, val m: Int, s: String) { val n = s.replace(" ", "") }
+/** akor yürüyüşü (gamın basamakları) ve sekiz ölçülük iki ezgi. Harfler sekizlik: 1-9 ses, . sus */
+class Ezgi(val y: IntArray, a: String, b: String) { val n = listOf(a.replace(" ", ""), b.replace(" ", "")) }
 
 class Ses(val hz: Int) {
     // oyundan gelen durum
@@ -15,51 +15,33 @@ class Ses(val hz: Int) {
     @Volatile var muzikAcik = true; @Volatile var efektAcik = true; /** telefonda başka müzik çalıyorsa oyunun müziği susar */ @Volatile var disMuzik = false
 
     companion object {
-        /** makam dizileri (sent): Hüseyni, Hicaz, Nihavend, Rast */
-        val MAK = arrayOf(doubleArrayOf(0.0, 165.0, 294.0, 498.0, 702.0, 870.0, 996.0), doubleArrayOf(0.0, 113.0, 384.0, 498.0, 702.0, 815.0, 996.0), doubleArrayOf(0.0, 204.0, 294.0, 498.0, 702.0, 792.0, 996.0), doubleArrayOf(0.0, 204.0, 384.0, 498.0, 702.0, 906.0, 1088.0))
-        val ON = listOf(
-            Ezgi(8, 0, "5.5654345.34321. 3.3432123.2101.. 8.8987678.676545 5654343232101..." ) to Ezgi(8, 0, "1.123.5.43453... 2.234.543210 1... 5.567.8.76565... 454323210.2.1..."),
-            Ezgi(8, 0, "1.131.345.543.3. 2.242.454.321.0. 1.131.345.678.7. 6.54.321.0.1....") to Ezgi(8, 0, "8...7.6.5..55.6. 7...6.5.4..44.5. 6...5.4.3..33.4. 5.4.3.2.1......."),
-            Ezgi(9, 0, "5.4.3.234 5.6.5.4.. 3.4.3.2.3 4.3.2.1.. 5.4.3.234 5.6.7.8.. 7.6.5.4.3 2.0.2.1..") to Ezgi(9, 0, "8.7.6.567 8.7.6.5.. 6.5.4.345 6.5.4.3.. 4.5.4.3.2 3.4.3.2.1 2.3.2.1.0 1........"),
-            Ezgi(8, 2, "3.5.8..76.5.6..5 4.6.5..43.2.3... 3.5.8..78.9.8..7 6.5.4.323.2.1...") to Ezgi(8, 2, "5.55.6.54.44.5.4 3.33.4.32.22.3.2 1.23.4.56.54.3.2 3.2.1.0.1......."),
-            Ezgi(7, 0, "5..5.6. 5..4.3. 4..4.5. 4..3.2. 3..3.4. 3..2.1. 2.3.2.0 1......") to Ezgi(7, 0, "8..8.7. 6..7.5. 6..6.5. 4..5.3. 4.5.4.3 2.3.2.1 0.2.1.0 1......"),
-            Ezgi(8, 1, "1.2343.23....... 3.4565.45....... 8.7656.54.5.4.3. 2.3.4.323.2.1...") to Ezgi(8, 1, "5.6.5.434.5.4.3. 3.4.3.232.3.2.1. 5.67.8.76.54.3.4 3.2.2.3.1......."),
-            Ezgi(8, 2, "1135.531135.531. 2246.6422246.42. 3357.7533357.87. 6.5.4.3.2.0.1...") to Ezgi(8, 2, "8.8.78.76.5.6... 7.7.67.65.4.5... 6.6.56.54.3.4... 5.4.3.2.1......."),
-            Ezgi(8, 3, "1...5...4.3.2.1. 2...4...3.2.1.0. 1...3...5.5.6.5. 4.3.2.3.1.......") to Ezgi(8, 3, "8.8.7.6.7...5... 6.6.5.4.5...3... 4.4.3.2.3.4.5.4. 3.2.1.0.1......."))
-        val ARKA = listOf(Ezgi(8, 1, "5...65434.....32 3...4321 2....... 1.235.434.323... 2.321.0.1......."), Ezgi(8, 1, "8.......7.6.5... 6.5.4.....5.4.3. 4.......3.2.3.4. 2.3.2.1.1......."), Ezgi(8, 1, "1...3.4.5....... 6.5.4.5.3....... 2...4.3.2.3.4.3. 2.1.0.2.1......."))
-        val ARKA9 = Ezgi(9, 1, "5.....434 5........ 4.....323 4........ 3.....212 3.4.3.2.. 2.....121 1........")
-        val ARKA7 = Ezgi(7, 1, "5...... 4.3.4.. 5...... 4...... 3...... 2.1.2.. 3.2.1.. 1......")
+        val GAM = intArrayOf(0, 2, 4, 5, 7, 9, 11); /** efektler beş sesli dizide kalır, müzikle hiç çatışmaz */ val BES = intArrayOf(0, 2, 4, 7, 9)
+        val EZGI = listOf(
+            Ezgi(intArrayOf(1, 5, 6, 4), "5...3... 5...2... 3...1.3. 4....... 5...3... 7...5... 6...5.3. 4...2...", "1...3.5. 5....... 6...5.3. 4....... 5...3.1. 2....... 3...1... 1......."),
+            Ezgi(intArrayOf(1, 6, 4, 5), "3...5... 3.2.1... 4...6... 5....... 3...5... 6.5.3... 4...6... 5.......", "8...7.5. 6....... 4...5.6. 5....... 8...7.5. 6....... 4...6... 2......."),
+            Ezgi(intArrayOf(4, 5, 3, 6), "6...4... 5...2... 3...5... 6....... 6...4... 5...2... 5.3.2.3. 1.......", "4...6... 7....... 5...3... 3...1... 4...6... 5....... 5...3... 6......."),
+            Ezgi(intArrayOf(1, 4, 1, 5), "1...3.5. 6....... 5...3... 2....... 1...3.5. 6...4... 5...3... 2.......", "5...6.5. 4....... 3...5... 2....... 5...6.5. 8...6... 5...3... 5......."))
+        /** alt dünyanın ve bossların akorları */ val ALT = intArrayOf(6, 4, 1, 5); val BOS = intArrayOf(6, 6, 4, 5)
         private val SINUS = FloatArray(4097) { sin(it / 4096.0 * TAU).toFloat() }
-        private const val MG = .23
+        private const val MG = .2
     }
     private val rs = Random(7)
     private fun g() = rs.nextDouble() * 2 - 1
     @Volatile private var kok = 0.0
-    private fun nota(d: Int, m: Int = 0, o: Int = 0): Double { val k = Math.floorDiv(d, 7); return 293.66 * 2.0.pow((MAK[m][d - k * 7] + 1200 * (k + o) + kok) / 1200) }
+    /** gamdaki basamak (0 = kök), sekizli kayması */ private fun ses(d: Int, o: Int = 0) = 261.63 * 2.0.pow((GAM[Math.floorMod(d, 7)] + 12 * (Math.floorDiv(d, 7) + o)) / 12.0 + kok / 1200)
+    /** efektler için beş sesli dizi */ private fun nota(d: Int, o: Int = 0) = 261.63 * 2.0.pow((BES[Math.floorMod(d, 5)] + 12 * (Math.floorDiv(d, 5) + o)) / 12.0 + kok / 1200)
 
     // ----- çalgı örnekleri -----
     private fun tampon(sn: Double, f: (DoubleArray) -> Unit): FloatArray { val a = DoubleArray((hz * sn).toInt()); f(a); var m = 1e-9; for (x in a) m = max(m, abs(x)); return FloatArray(a.size) { (a[it] / m).toFloat() } }
-    /** Karplus-Strong tel: parlaklık, mızrap yeri, sönüm */
-    private fun tel(sn: Double, par: Double, yer: Double, son: Double, kes: Double) = tampon(sn) { a ->
-        val n = hz / 220; val q = (n * yer).toInt(); var y = 0.0
-        for (i in 0 until n) { y = kar(g(), y, par); a[i] = y }; for (i in n - 1 downTo q) a[i] -= a[i - q] * .9
-        var o = 0.0; for (i in 0 until n) o += a[i] / n; for (i in 0 until n) a[i] -= o
-        for (i in n + 1 until a.size) a[i] += (a[i - n] + a[i - n - 1]) * son; for (i in a.indices) a[i] *= min(1.0, (a.size - i).toDouble() / hz * 6)
-        // gövdenin yumuşatması
-        val w = 1 - exp(-TAU * kes / hz); var u = 0.0; var v = 0.0; for (i in a.indices) { u += (a[i] - u) * w; v += (u - v) * w; a[i] = v + a[i] * .06 }
-    }
-    private val TF = hz / (hz / 220 + .5)
-    private val TELLER by lazy { arrayOf(tel(1.7, .5, .14, .4985, 1500.0), tel(1.5, .85, .27, .4978, 800.0), tel(2.4, .4, .09, .4993, 2300.0)) }
     private fun vur(sn: Double, f: (Double) -> Double) = tampon(sn) { a -> for (i in a.indices) a[i] = f(i.toDouble() / hz) }
     private fun S(f: Double, t: Double) = sin(TAU * f * t)
-    private val DUM by lazy { vur(.5) { t -> sin(TAU * (64 * t + 2.6 * (1 - exp(-40 * t)))) * exp(-9 * t) + g() * exp(-260 * t) * .25 } }
-    private val TEK by lazy { vur(.2) { t -> S(395.0, t) * exp(-40 * t) * .6 + S(930.0, t) * exp(-60 * t) * .5 + g() * exp(-95 * t) * .6 } }
-    private val KA by lazy { vur(.12) { t -> S(520.0, t) * exp(-60 * t) * .5 + S(1240.0, t) * exp(-80 * t) * .4 + g() * exp(-120 * t) * .6 } }
-    private val ZIL by lazy { tampon(.16) { a -> var l = 0.0; for (i in a.indices) { val t = i.toDouble() / hz; val x = g(); a[i] = (x - l) * exp(-42 * t) * min(1.0, t * 300) + (S(5230.0, t) + S(6870.0, t) + S(8150.0, t)) * .1 * exp(-26 * t); l = x } } }
-    private val SIP by lazy { vur(.18) { t -> val e = exp(-60 * t) + .7 * exp(-60 * abs(t - .012)) * (if (t > .012) 1 else 0) + .5 * exp(-35 * abs(t - .026)) * (if (t > .026) 1 else 0); g() * e } }
+    /** kalimba: yuvarlak vuruş, çabuk sönen tek bir üst ses */ private val KAL by lazy { vur(1.6) { t -> min(1.0, t / .005) * (S(261.63, t) * exp(-3.6 * t) + S(523.26, t) * .1 * exp(-6 * t) + S(1046.5, t) * .07 * exp(-16 * t)) * min(1.0, (1.6 - t) * 8) } }
+    private val DUM by lazy { vur(.5) { t -> min(1.0, t / .003) * sin(TAU * (56 * t + 1.6 * (1 - exp(-34 * t)))) * exp(-9 * t) } }
+    private val TEK by lazy { vur(.2) { t -> min(1.0, t / .002) * (S(330.0, t) * exp(-34 * t) + S(540.0, t) * .3 * exp(-50 * t)) } }
+    /** yumuşak çıngırak */ private val KUM by lazy { tampon(.12) { a -> var u = 0.0; var w = 0.0; for (i in a.indices) { val t = i.toDouble() / hz; val x = g(); u += (x - u) * .35; w += (u - w) * .08; a[i] = (u - w) * min(1.0, t / .02) * exp(-38 * t) } } }
 
     /** çalgıları ses ipliğinde önceden hesapla */
-    fun hazirla() { TELLER.size; DUM.size; TEK.size; KA.size; ZIL.size; SIP.size }
+    fun hazirla() { KAL.size; DUM.size; TEK.size; KUM.size }
 
     // ----- sesler -----
     private abstract inner class Voz(val gecikme: Double, val muz: Boolean, val yan: Double, val yank: Double) {
@@ -115,41 +97,47 @@ class Ses(val hz: Int) {
     private val lfs = Suzgec().also { it.alcak(9000.0, .9, hz) }; private var kisik = 1.0
 
     private fun cal(b: FloatArray, t: Double, r: Double, v: Double, muz: Boolean = false, yank: Double = 0.0, yan: Double = 0.0) = Ornek(b, t, r, v, muz, yan, yank)
-    private fun telV(t: Double, f: Double, v: Double, muz: Boolean = false, yank: Double = .25, c: Int = 0, yan: Double = 0.0): List<Voz> = listOf(cal(TELLER[c], t, f / TF, v, muz, yank, yan - .12), cal(TELLER[c], t + .007, f / TF * 1.004, v * .6, muz, 0.0, yan + .22))
+    private fun kal(t: Double, f: Double, v: Double, muz: Boolean = false, yank: Double = .2, yan: Double = 0.0) = cal(KAL, t, f / 261.63, v, muz, yank, yan)
     private fun e(vararg l: Voz) { if (efektAcik) for (x in l) yeni.add(x) }
     private fun e(l: List<Voz>) { if (efektAcik) yeni.addAll(l) }
     private fun os(t: Double, f: Double, F: Double, d: Double, v: Double, tip: Int = 0, a: Double = .005, yank: Double = 0.0, yan: Double = 0.0) = Osil(t, f, F, d, v, tip, a, false, yan, yank)
     private fun suz(vararg h: DoubleArray) { val z = an; sira.add { lh.clear(); for (q in h) lh.add(doubleArrayOf(z + q[0] * hz, q[1], q[2])) } }
 
     // ----- efektler -----
-    fun boncuk(n: Int, s: Int, x: Double) { val f = nota(n, s, 1); e(os(0.0, f, f, .2, .36, 1, .002, 1.0, x * .15), os(0.0, f * 2.76, f * 2.76, .08, .13, yan = x * .15)) }
-    fun serit(l: Int) = e(Hisir(0.0, 900.0, 2600.0, .12, .4, 2.0, l * .4))
-    fun zipla() = e(os(0.0, 260.0, 620.0, .18, .34, 1), Hisir(0.0, 700.0, 3000.0, .18, .3, 1.0, 0.0))
-    fun kon() = e(cal(DUM, 0.0, 1.7, .4))
-    fun dal(s: Int) { e(Hisir(0.0, if (s == 1) 3800.0 else 300.0, if (s == 1) 220.0 else 4200.0, .42, .5, 1.4, 0.0), cal(DUM, 0.0, .7, .7)); for ((i, d) in listOf(0, 2, 4).withIndex()) e(telV(.12 + i * .045, nota(if (s == 1) d else 4 - d, s), .22)); suz(doubleArrayOf(0.0, 500.0, .03), doubleArrayOf(.18, if (s == 1) 5200.0 else 9000.0, .2)) }
-    fun carp() { e(cal(DUM, 0.0, .6, .85), os(0.0, 190.0, 60.0, .3, .3, 2)); for (i in 0..6) e(Hisir(i * .022, 2600.0 - i * 230, 900.0, .05, .5, .8, 0.0)); suz(doubleArrayOf(0.0, 420.0, .02), doubleArrayOf(.5, 9000.0, .3)) }
-    fun iplik(s: Int) { for ((i, d) in listOf(0, 2, 4, 7).withIndex()) e(telV(i * .05, nota(d, s), .55)) }
-    fun guc(s: Int) { for ((i, d) in listOf(0, 2, 4, 7, 9, 11).withIndex()) { val f = nota(d, s, 1); e(os(i * .055, f, f, .3, .16, 1, .004, 1.0, (i - 2.5) * .15)) }; e(cal(DUM, 0.0, 1.0, .6)) }
-    fun nazar() { for (i in 0..8) { val f = rast(2400.0, 6200.0); e(os(i * .018, f, f * .9, .12, .09, 0, .002, 1.0, rast(-.6, .6))) }; e(cal(TEK, 0.0, .7, .7)) }
+    private var sonB = 0L; private var ardB = 0
+    /** boncuk: kısa ve kısık bir tık. Her dört boncukta bir basamak çıkar, sekizincide durur; sık gelenler birleşir, uzun dizide iyice kısılır */
+    fun boncuk(n: Int, x: Double) {
+        val g = an - sonB; if (g in 0 until (hz * .085).toLong()) return
+        ardB = if (g > hz * .6) 0 else ardB + 1; sonB = an; val f = nota(min(n / 4, 7)); val v = .17 - .08 * min(1.0, ardB / 14.0)
+        e(os(0.0, f, f, .075, v, 0, .006, 0.0, x * .1), os(0.0, f * 2, f * 2, .03, v * .16, 0, .004))
+    }
+    fun serit(l: Int) = e(Hisir(0.0, 900.0, 2600.0, .12, .16, 1.2, l * .3))
+    fun zipla() = e(os(0.0, 240.0, 460.0, .16, .22, 0, .01), Hisir(0.0, 600.0, 1600.0, .16, .12, .8, 0.0))
+    fun kon() = e(cal(DUM, 0.0, 1.5, .3))
+    fun dal(s: Int) { e(Hisir(0.0, if (s == 1) 1900.0 else 300.0, if (s == 1) 220.0 else 2000.0, .42, .26, .9, 0.0), cal(DUM, 0.0, .7, .7)); for ((i, d) in listOf(0, 2, 4).withIndex()) e(kal(.1 + i * .06, nota(if (s == 1) 4 - d else d), .3)); suz(doubleArrayOf(0.0, 500.0, .03), doubleArrayOf(.18, if (s == 1) 5200.0 else 9000.0, .2)) }
+    fun carp() { e(cal(DUM, 0.0, .6, .85), os(0.0, 170.0, 60.0, .3, .35, 1)); for (i in 0..6) e(Hisir(i * .022, 1700.0 - i * 150, 600.0, .05, .34, .7, 0.0)); suz(doubleArrayOf(0.0, 420.0, .02), doubleArrayOf(.5, 9000.0, .3)) }
+    fun iplik(s: Int) { for ((i, d) in listOf(0, 2, 4).withIndex()) e(kal(i * .07, nota(d), .4)) }
+    fun guc(s: Int) { for ((i, d) in listOf(0, 2, 3, 5).withIndex()) e(kal(i * .07, nota(d), .42, false, .4, (i - 1.5) * .15)); e(cal(DUM, 0.0, 1.0, .4)) }
+    fun nazar() { for (i in 0..8) { val f = rast(1100.0, 2300.0); e(os(i * .018, f, f * .9, .12, .06, 0, .004, .5, rast(-.6, .6))) }; e(cal(TEK, 0.0, .7, .7)) }
     fun ez() = e(cal(DUM, 0.0, 1.1, .7), cal(TEK, 0.0, .55, .5), Hisir(0.0, 1500.0, 500.0, .12, .4, 1.0, 0.0))
-    fun tam() { for ((i, d) in listOf(7, 9, 11, 14).withIndex()) { val f = nota(d, 0, 1); e(os(i * .04, f, f, .24, .26, 1, .002, 1.0)) } }
-    fun igne(x: Double) = e(cal(DUM, 0.0, .55, .9, yan = x * .2), Hisir(0.0, 5200.0, 1800.0, .07, .5, 3.0, x * .2), os(0.0, 1500.0, 300.0, .07, .12, 3))
-    fun makas(x: Double) = e(Hisir(0.0, 5200.0, 7600.0, .05, .6, 3.0, x * .25), Hisir(.07, 7000.0, 4200.0, .05, .7, 3.0, x * .25))
+    fun tam() { for ((i, d) in listOf(3, 5).withIndex()) e(kal(i * .08, nota(d), .3, false, .3)) }
+    fun igne(x: Double) = e(cal(DUM, 0.0, .55, .9, yan = x * .2), Hisir(0.0, 2600.0, 1100.0, .07, .32, 1.4, x * .2))
+    fun makas(x: Double) = e(Hisir(0.0, 2600.0, 3600.0, .06, .34, 1.4, x * .25), Hisir(.08, 3400.0, 2200.0, .06, .38, 1.4, x * .25))
     fun pati(x: Double, dev: Boolean) = e(cal(DUM, 0.0, if (dev) .42 else .8, if (dev) 1.1 else .7, yan = x * .2), Hisir(0.0, 500.0, 160.0, .2, if (dev) .7 else .35, .8, x * .2))
-    fun buhar(x: Double, dev: Boolean) = e(Hisir(0.0, 2600.0, 6200.0, if (dev) .8 else .5, if (dev) .6 else .38, .7, x * .2), Hisir(0.0, 420.0, 160.0, .18, .4, 1.0, x * .2))
+    fun buhar(x: Double, dev: Boolean) = e(Hisir(0.0, 1500.0, 3000.0, if (dev) .8 else .5, if (dev) .36 else .22, .7, x * .2), Hisir(0.0, 420.0, 160.0, .18, .4, 1.0, x * .2))
     fun koza(x: Double) = e(os(0.0, 720.0, 210.0, .22, .2, 1, .004, 0.0, x * .2), cal(DUM, .2, 1.5, .45, yan = x * .2))
     fun kanat() { for (i in 0..5) e(Hisir(i * .09, 300.0, 900.0, .08, .55, 1.2, if (i % 2 == 0) -.4 else .4)) }
     fun miyav(p: Double) = e(Miyav(p))
-    fun sokul() { for (i in 0 until 26) e(telV((i / 26.0).pow(1.6) * 1.5, nota((14 - i * .55).toInt(), 1), .42 * (1 - i / 40.0))); e(os(0.0, 300.0, 55.0, 1.4, .16, 2, .02, 1.0)); sira.add { kisik = .2 } }
-    fun saat() = e(cal(TEK, 0.0, 1.9, .45), os(0.0, 1180.0, 1180.0, .05, .14, 1))
+    fun sokul() { for (i in 0 until 12) e(kal((i / 12.0).pow(1.4) * 1.5, nota(8 - i), .36 * (1 - i / 18.0), false, .3)); e(os(0.0, 260.0, 60.0, 1.3, .12, 1, .03, .5)); sira.add { kisik = .2 } }
+    fun saat() = e(cal(TEK, 0.0, 1.4, .4))
     /** koşu sonu: yaylanan düşüş; kedi yakaladıysa miyav, ip bittiyse iç çekiş */
     fun dusus(n: Int) {
         if (n == 0) { e(os(0.0, 420.0, 190.0, .6, .3, 1, .04), os(.62, 210.0, 150.0, .35, .22, 1, .03), cal(DUM, .3, 1.1, .5)) }
-        else { e(cal(DUM, 0.0, .7, .9), os(.02, 180.0, 760.0, .3, .3, 1), cal(DUM, .56, 1.0, .8), os(.58, 260.0, 420.0, .14, .22, 1), cal(DUM, .84, 1.4, .45)); for (i in 0..4) { val f = nota(listOf(9, 8, 9, 7, 8)[i], 0, 1); e(os(.95 + i * .13, f, f * 1.01, .2, .1, 1, .003, 1.0)) } }
+        else { e(cal(DUM, 0.0, .7, .9), os(.02, 170.0, 520.0, .3, .24, 0, .01), cal(DUM, .56, 1.0, .8), os(.58, 260.0, 420.0, .14, .22, 1), cal(DUM, .84, 1.4, .45)); for (i in 0..2) e(kal(.95 + i * .16, nota(4 - i * 2), .28, false, .4)) }
         sira.add { kisik = .35 }
     }
-    fun dugme() = e(cal(TEK, 0.0, 1.5, .35), os(0.0, 520.0, 700.0, .06, .1, 1))
-    fun rekor() { for ((i, d) in listOf(0, 2, 4, 7, 4, 7, 9, 11).withIndex()) e(telV(i * .09, nota(d, 0, 1), .32)) }
+    fun dugme() = e(cal(TEK, 0.0, 1.5, .35), os(0.0, 420.0, 520.0, .06, .08, 0))
+    fun rekor() { for ((i, d) in listOf(0, 2, 4, 5, 7).withIndex()) e(kal(i * .11, nota(d), .4, false, .4)) }
 
     // ----- müzik -----
     private var adim = 0; private var bolum = 0; private var sonraki = 0.0; private var ezD = 0
@@ -158,43 +146,32 @@ class Ses(val hz: Int) {
     private fun muzik(blok: Int) {
         if (sonraki < an) sonraki = an.toDouble()
         while (sonraki < an + blok) {
-            an0 = sonraki.toLong(); val m = mod; val y = yuz; val h = hiz
-            val cift = ON[Dunya.D[ezD].ezgi]; val e = if (bolum % 4 < 2) cift.first else cift.second; val o = e.o * 2; val i = adim % o; val bar = adim / o
-            if (i == 0) { kok = Dunya.D[diyar].kok; if (ezD != diyar) { ezD = diyar; adim = 0; bolum = 0; continue } }
-            val ar = when (e.o) { 9 -> ARKA9; 7 -> ARKA7; else -> ARKA[Dunya.D[ezD].ezgi % 3] }
-            val bir = 60.0 / (if (m > 0) 116 + 30 * h else 92.0) / 4 * hz; val sn = bir / hz; val r = { .85 + rs.nextDouble() * .3 }
+            // adım bir sekizliktir; ezgi sekiz ölçü, akor ölçüde bir değişir
+            an0 = sonraki.toLong(); val m = mod; val alt = yuz == 1; val h = hiz; val i = adim % 8; val bar = adim / 8
+            if (i == 0 && (adim % 32 == 0) && ezD != diyar) { ezD = diyar; adim = 0; bolum = 0; kok = Math.floorMod((Dunya.D[ezD].kok / 100).roundToInt() + 5, 12) * 100.0 - 500; continue }
+            val z = EZGI[Dunya.D[ezD].ezgi % EZGI.size]; val bir = 60.0 / (if (m > 0) 92 + 16 * h else 80.0) / 2 * hz; val sn = bir / hz; val r = .88 + rs.nextDouble() * .24
+            val ak = (if (m >= 2) BOS else if (alt) ALT else z.y)[bar % 4] - 1
+            // zemin: akorun üç sesi, yavaş açılan sinüs
+            if (i == 0) for ((q, d) in intArrayOf(0, 2, 4).withIndex()) koy(listOf(Osil(0.0, ses(ak + d, if (ak + d > 6) -1 else 0), ses(ak + d, if (ak + d > 6) -1 else 0), sn * 9, if (alt) .085 else .06, 0, .35, true, (q - 1) * .3, .35)))
+            // bas
+            val b = ses(ak, if (ak > 3) -2 else -1); if (i == 0 || i == 4 && m > 0 || i == 7 && m > 0 && bar % 2 == 1 || m >= 2 && i % 2 == 0) koy(listOf(Osil(0.0, b, b, sn * (if (m >= 2) 1.4 else 2.6), (if (i == 0) .3 else .2) * r, 0, .012, true, 0.0, 0.0), Osil(0.0, b * 2, b * 2, sn * 1.2, .05, 0, .012, true, 0.0, 0.0)))
+            // hafif davul
             if (m > 0) {
-                val dum: Boolean; val tek: Boolean
-                when (e.o) { 9 -> { dum = i == 0 || i == 8; tek = i == 4 || i == 12 || i == 14 && bar % 2 == 1 || i == 16 }; 7 -> { dum = i == 0 || i == 6; tek = i == 4 || i == 10 || i == 12 && bar % 2 == 1 }
-                    else -> { dum = i == 0 || i == 8 || i == 14 && bar % 4 == 3; tek = i == 2 || i == 6 || i == 12 } }
-                if (dum) koy(listOf(cal(DUM, 0.0, if (y == 1) .86 else 1.0, .95 * r(), true)))
-                if (tek || h > .35 && i == o - 1) koy(listOf(cal(TEK, 0.0, if (y == 1) .8 else 1.0, (if (tek) .5 else .25) * r(), true, .1, .25)))
-                if (y == 0 && (i % 2 == 1 || h > .5) && rs.nextDouble() < .4 + h * .4) koy(listOf(cal(KA, 0.0, 1.0, .17 * r(), true, 0.0, .4)))
-                if (i % 2 == 0 && !(y == 1 && i % 4 != 0)) koy(listOf(cal(ZIL, 0.0, 1.0, (if (i % 4 == 2) .2 else .09) * r(), true, 0.0, -.45)))
-                if (h > .25 && y == 0 && e.o == 8 && i == 12 && bar % 2 == 1) koy(listOf(cal(SIP, 0.0, 1.0, .3, true, .3)))
-                if (dum || i == 6 && e.o == 8 || i == 10 && bar % 2 == 1) koy(listOf(cal(TELLER[1], 0.0, nota(if (i == 10) 4 else 0, 0, -2) / TF, .24, true)))
-                if (m >= 2 && i % 4 == 0) koy(listOf(cal(DUM, 0.0, 1.5, .5, true), cal(TELLER[1], if (m == 3) sn * 2 else 0.0, nota(intArrayOf(0, 1, 0, 3, 1)[i / 4 % 5], 1, -1) / TF, .42, true)))
-                val t = "1.51.5.1.51.5.15"[i % 16]; if (y == 0 && t != '.') koy(listOf(cal(TELLER[0], 0.0, nota(if (t == '5') 4 else 0, 0, -1) / TF, (.13 + .1 * h) * r(), true, 0.0, -.3)))
+                if (i == 0 || i == 4 && !alt || m >= 2 && i % 2 == 0) koy(listOf(cal(DUM, 0.0, 1.0, (if (i == 0) .5 else .36) * r, true)))
+                if (!alt && (i == 2 || i == 6)) koy(listOf(cal(TEK, 0.0, 1.0, .1 * r, true, .1, .2)))
+                if (!alt && i % 2 == 1 && h > .3) koy(listOf(cal(KUM, 0.0, 1.0, .07 * r, true, 0.0, -.3)))
             }
-            if (i % 2 == 0) {
-                val s = if (y == 1) ar else e; val k = adim / 2 % s.n.length; val c = s.n[k]
-                if (c != '.') {
-                    var d = 1; while (d < 6 && k + d < s.n.length && s.n[k + d] == '.') d++; val n = c - '1'; val f = nota(n, s.m)
-                    if (y == 1) for ((q, a) in listOf(1 to 1.0, 2 to .32, 3 to .1)) koy(listOf(Osil(0.0, f * q, f * q, d * sn * 2 * .95, .17 * a, 0, .07, true, .1, if (q < 3) 1.0 else 0.0, .007)))
-                    else {
-                        val q = Dunya.D[ezD].tel; koy(telV(0.0, f, if (m > 0) .8 else .85, true, .25, q))
-                        if (q == 2 && d > 1) for (z in 1 until d * 2) koy(telV(sn * z, f, .8 * .42 * (1 - z / 14.0), true, .2, q)) // kanun titretmesi
-                        else if (d > 1 && rs.nextDouble() < .5) koy(telV(sn * 2, nota(n, s.m), .2, true, .25, q))
-                        if (m > 0 && rs.nextDouble() < .16) koy(telV(sn * .3, nota(n + 1, s.m), .14, true, .1, q))
-                    }
-                }
+            // ezgi; alt dünyada ve bossta yerini akorun ağır ağır açılan sesleri alır
+            if (alt || m >= 2) { if (i % 2 == 0 && (m >= 2 || (i + bar * 2) % 6 != 4)) koy(listOf(kal(0.0, ses(ak + intArrayOf(0, 2, 4, 2)[i / 2], if (ak > 3) -1 else 0), .3 * r, true, .5, (i - 3) * .08))) }
+            else {
+                val t = z.n[bolum % 2]; val c = t[adim % t.length]; if (c != '.') koy(listOf(kal(0.0, ses(c - '1'), .5 * r, true, .35, -.08)))
+                else if (i == 5 && bar % 2 == 1 && m > 0) koy(listOf(kal(0.0, ses(ak + 4, if (ak > 2) -1 else 0), .15 * r, true, .35, .3)))
             }
-            sonraki += bir; adim++; if (adim >= e.n.length * 2) { adim = 0; bolum++ }
+            sonraki += bir; adim++; if (adim >= 64) { adim = 0; bolum++ }
         }
     }
 
     // ----- karıştırıcı -----
-    private val padF = doubleArrayOf(146.83, 146.83, 220.2, 73.4); private val padD = doubleArrayOf(-5.0, 6.0, 3.0, 0.0); private val padFaz = DoubleArray(4); private var padG = 0.0; private val padS = Suzgec().also { it.alcak(700.0, .8, hz) }
     private inner class Tarak(n: Int) { val b = DoubleArray((n * hz / 44100.0).toInt()); var i = 0; var l = 0.0; fun gec(x: Double): Double { val y = b[i]; l = y * .72 + l * .28; b[i] = x + l * .83 + 1e-18; if (++i == b.size) i = 0; return y } }
     private inner class Tum(n: Int) { val b = DoubleArray((n * hz / 44100.0).toInt()); var i = 0; fun gec(x: Double): Double { val y = b[i]; b[i] = x + y * .5; if (++i == b.size) i = 0; return y - x } }
     private val tr = Array(2) { s -> intArrayOf(1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617).map { Tarak(it + s * 23) }.toTypedArray() }; private val tm = Array(2) { s -> intArrayOf(556, 441, 341, 225).map { Tum(it + s * 23) }.toTypedArray() }
@@ -205,9 +182,8 @@ class Ses(val hz: Int) {
         while (true) (sira.poll() ?: break)()
         while (true) { val v = yeni.poll() ?: break; if (voz.size < 90) { v.bas = an + (v.gecikme * hz).toLong(); voz.add(v) } }
         val muzikVar = muzikAcik && !disMuzik; if (muzikVar) muzik(n)
-        val hedM = if (muzikVar) MG * ortam * kisik else 0.0; val hedE = if (efektAcik) .8 else 0.0; val hedP = if (yuz == 1) .026 else .006
-        val kM = 1 - exp(-1.0 / (.12 * hz)); val kP = 1 - exp(-1.0 / (.4 * hz)); if (mod > 0) kisik += (1 - kisik) * .02 else kisik += (1 - kisik) * .004
-        val ks = 2.0.pow(kok / 1200)
+        val hedM = if (muzikVar) MG * ortam * kisik else 0.0; val hedE = if (efektAcik) .8 else 0.0
+        val kM = 1 - exp(-1.0 / (.12 * hz)); if (mod > 0) kisik += (1 - kisik) * .02 else kisik += (1 - kisik) * .004
         for (i in 0 until n) {
             val z = an + i; var mL = 0.0; var mR = 0.0; var eL = 0.0; var eR = 0.0; var rL = 0.0; var rR = 0.0; var j = 0
             while (j < voz.size) {
@@ -219,8 +195,6 @@ class Ses(val hz: Int) {
                 }
                 j++
             }
-            // sürekli dem
-            padG += (hedP - padG) * kP; var d = 0.0; for (k in 0..3) { padFaz[k] = kesir(padFaz[k] + padF[k] * ks * (1 + padD[k] * 5.8e-4) / hz); d += 2 * padFaz[k] - 1 }; d = padS.gec(d * padG); mL += d; mR += d; rL += d * gM; rR += d * gM
             gM += (hedM - gM) * kM; gE += (hedE - gE) * kM
             // müziğin üstüne çekilen perde
             if (i and 31 == 0) { while (lh.isNotEmpty() && lh.first()[0] <= z) { val h = lh.removeFirst(); lhG = h[1]; lhS = h[2] }; lf += (lhG - lf) * (1 - exp(-32.0 / hz / lhS)); lfs.alcak(lf, .9, hz) }

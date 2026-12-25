@@ -99,7 +99,6 @@ class Savrul(val a: Double, var b: Double, val c: Double, val q: Double) { var x
 class Engel(val m: Tur, val x: Double, val z: Double, val s: Int, val f: Double, val c: Renk) {
     var w = m.w; var h = m.h; var d = m.d
     /** oyuncuya doğru yuvarlanma */ var k = 0.0
-    /** kumaş treninin o anki yeri */ fun yeri(pz: Double) = if (m == Tur.BALYA) z + k * kis(z - pz, -26.0, 26.0) else z
     /** yandaki şeritten kayarak gelme */ var xr = 0.0
     var yok = false; var ok = false; var sira = 0
     /** balyanın önünde cetvelden rampa var mı */ var rampa = false
@@ -276,7 +275,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             val on = ur.z + v * .98; val boy = 2.0 * (kis(v * .62, 8.0, 14.0)).roundToInt(); val l = if (r() < .6) kis(ur.l + yan(), -1, 1) else ur.l; val son = on + boy; var ust = 9
             for (i in -1..1) if (i != l) {
                 val q = r(); if (q > .88) continue
-                koy(Tur.BALYA, i.toDouble(), (on + son) / 2, 0) { this.d = boy / 2.0; rampa = q < .56; if (!rampa && ur.z > 380 && r() < .55) k = .55 }; if (q < .56) ust = i
+                koy(Tur.BALYA, i.toDouble(), (on + son) / 2, 0) { this.d = boy / 2.0; rampa = q < .56 }; if (q < .56) ust = i
             }
             val h = Tur.BALYA.h; var e = ur.z + 2.0
             while (e < son - 1) {
@@ -284,8 +283,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
                 else esya(Es.BONCUK, kar(ur.l.toDouble(), l.toDouble(), t) * LW, .7, e, 0); e += 1.8 }
             val g = yol.nextInt(3) - 1; e = on; while (e < son) { esya(Es.BONCUK, g * LW, .7, e, 1); e += 1.8 }
             if (on > ur.sn) sandik(son - 3, g, 1)
-            val tren = ob.any { it.k > .5 && it.m == Tur.BALYA && it.z > on }; val pay = if (tren) 14.0 else 0.0; e = son + 1; while (tren && e < son + pay - 1) { esya(Es.BONCUK, l * LW, .7, e, 0); e += 1.8 }
-            izle?.invoke(on, l, 0, 0, 'v'); izle?.invoke(son, l, 0, 0, 'v'); ur.z = son + pay; ur.l = l; ur.s = 0; ur.a = 0; ur.m = 'k'; ur.n = 1
+            izle?.invoke(on, l, 0, 0, 'v'); izle?.invoke(son, l, 0, 0, 'v'); ur.z = son; ur.l = l; ur.s = 0; ur.a = 0; ur.m = 'k'; ur.n = 1
         }
     }
     /** denemeler için: üretilen güvenli yolu bildirir */
@@ -414,7 +412,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     private fun zemin() {
         val once = p.zem; var zem = 0.0
         if (p.halR <= .12 && !p.dus) for (o in ob) {
-            if (o.m != Tur.BALYA || o.s != p.s || abs(o.yeri(pz) - pz) > o.d + .2 || abs(o.x - p.x) > o.w + .25) continue
+            if (o.m != Tur.BALYA || o.s != p.s || abs(o.z - pz) > o.d + .2 || abs(o.x - p.x) > o.w + .25) continue
             val h = if (o.rampa) o.h * kis((pz - o.z + o.d) / RAMPA, 0.0, 1.0) else o.h
             if (p.y >= h - .5) { zem = max(zem, h); continue }
             if (abs(p.l * LW - o.x) < .5 && abs(p.l * LW - p.x) > .5 && p.dal == 0.0 && p.big <= 0) { p.l = kis(p.l + (if (o.x > p.x) -1 else 1), -1, 1); if (p.inv <= 0) carp(o, 14.0, true); continue }
@@ -467,7 +465,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     private fun odul(t: String) { S.o++; S.b += 40; S.pu += 300 * kat(); bildir(t + 300 * kat()); ss = .4; tit(30); sac(30, p.x, 2.5, pz + 4, 9.0, 0) { sec(Rk.RE) }; ses.guc(p.s); for (i in 0 until 14) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 16 + i * 1.2, p.s, 0.0)) }
     private fun al(o: Esya) {
         if (o.m == Es.BONCUK) {
-            val dg = (if (p.s == 1 && p.halR < .5) 3 else 1); S.b += dg; if (rast(1.0) < .08 * ky.g[6]) S.b++; if (p.halR > .5) S.h++; p.kb++; S.pu += 5 * dg * kat(); ses.boncuk(p.kb % 15, p.s, o.x); if (rast(1.0) < .6) sac(1, o.x, o.y, o.z, 3.0, 2) { Rk.SA }; return }
+            val dg = (if (p.s == 1 && p.halR < .5) 3 else 1); S.b += dg; if (rast(1.0) < .08 * ky.g[6]) S.b++; if (p.halR > .5) S.h++; p.kb++; S.pu += 5 * dg * kat(); ses.boncuk(p.kb, o.x); if (rast(1.0) < .6) sac(1, o.x, o.y, o.z, 3.0, 2) { Rk.SA }; return }
         tit(20); sac(12, o.x, 1.0, o.z, 6.0, 0) { sec(ipRenk) }
         if (o.m == Es.IPLIK) { p.ip = min(100.0, p.ip + 24); ses.iplik(p.s); bildir("İplik!"); return }
         ses.guc(p.s)

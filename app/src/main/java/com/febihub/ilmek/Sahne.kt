@@ -96,9 +96,7 @@ class Sahne(val o: Oyun) {
         if (e.dogum >= 0 && e.m == Tur.HALKA) sy = 1 - exp(-(sr - e.dogum) * 9) * cos((sr - e.dogum) * 16)
         e.ez?.let { x += it.x; y = it.y + 1; z = e.z + it.z; rx = it.r; rz = it.r * .6; s = 2; k = 2 }
         if (e.m == Tur.BALYA) {
-            val n = e.d.roundToInt(); for (i in 0 until n) { val z = e.yeri(o.pz) - e.d + 1 + i * 2; if (z - o.pz < -11 || e.rampa && z - 1 < e.z - e.d + RAMPA - .6) continue; koy(M.balya, T(e.x, 0.0, z), BALYAR[(e.f * 10).toInt() % 4], e.s, z, e.h, 0.0, 0) }
-            if (e.k > .5) { val z = e.yeri(o.pz) - e.d; for (d in doubleArrayOf(-1.0, 1.0)) { koy(M.cam, T(e.x + d * .42, 1.2, z - .02, 0.0, 0.0, 0.0, .3, .3, .14), Rk.BE, e.s, z, e.h, .5, 0); koy(M.cam, T(e.x + d * .38, 1.16, z - .13, 0.0, 0.0, 0.0, .13, .15, .06), Rk.SI, e.s, z, e.h, 0.0, 0) }
-                koy(M.dikis, mul(T(e.x, .5, z - .04), T(-.42, 0.0, 0.0, 0.0, 0.0, -PI / 2, .07, .84, .07)), Rk.SI, e.s, z, e.h, 0.0, 0) }
+            val n = e.d.roundToInt(); for (i in 0 until n) { val z = e.z - e.d + 1 + i * 2; if (z - o.pz < -11 || e.rampa && z - 1 < e.z - e.d + RAMPA - .6) continue; koy(M.balya, T(e.x, 0.0, z), BALYAR[(e.f * 10).toInt() % 4], e.s, z, e.h, 0.0, 0) }
             if (e.rampa) { koy(M.cetvel, T(e.x, 0.0, e.z - e.d), Rk.BE, e.s, e.z - e.d + RAMPA, e.h, 0.0, 0) }; return
         }
         if (e.m == Tur.PATI || e.m == Tur.DEVPATI) { pati(e, u); return }
