@@ -201,9 +201,16 @@ class Sahne(val o: Oyun) {
     private fun igneler() {
         val e = if (o.mk.n > 0) o.mk else if (o.kd.n > 0) o.kd else if (o.bs.n > 0) o.bs else return; val h = o.bosYer(e)
         for (a in o.atis) { val yer = { w: Double -> v3(kar(a.x, h[0], w), kar(a.y, h[1], w) + sin(w * PI) * 2.2, o.pz + kar(.8, h[2] - 1.5, w)) }; val q = kis(a.t); val p = yer(q); val n = yer(q + .03); val d = birim(v3(n[0] - p[0], n[1] - p[1], n[2] - p[2]))
-            koy(M.toplu, T(p[0], p[1], p[2], asin(d[1]), PI + atan2(d[0], d[2]), a.t * 14, 1.5), Rk.KI, 2, p[2], 0.0, .5)
-            for (i in 1..6) { val b = yer(max(0.0, q - i * .035)); val c = yer(max(0.0, q - (i - 1) * .035)); koy(M.dikis, kol(b[0], b[1], b[2], c[0], c[1], c[2], .09 * (1 - i / 7.0)), Rk.SA, 2, b[2], 0.0, 1.2) } }
+            if (a.tur == 'm') koy(M.toplu, T(p[0], p[1], p[2], asin(d[1]), PI + atan2(d[0], d[2]), a.t * 14, 1.5), Rk.KI, 2, p[2], 0.0, .5) else mermi(a.tur, T(p[0], p[1], p[2], a.t * 11, a.t * 6, 0.0, 1.5), 2, p[2], 2)
+            for (i in 1..6) { val b = yer(max(0.0, q - i * .035)); val c = yer(max(0.0, q - (i - 1) * .035)); koy(M.dikis, kol(b[0], b[1], b[2], c[0], c[1], c[2], .09 * (1 - i / 7.0)), mermiR(a.tur), 2, b[2], 0.0, 1.2) } }
     }
+    private fun mermiR(c: Char) = when (c) { 'm' -> Rk.SA; 'c' -> SU; 'x' -> TAS; 'g' -> Rk.YU; else -> BUZ }
+    /** su balonu, taş, naftalin topları ya da buz */
+    private fun mermi(c: Char, w: Mat, s: Int, z: Double, k: Int) { when (c) {
+        'c' -> { koy(M.balon, w, SU, s, z, 1.2, .3, k); koy(M.cam, mul(w, T(-.15, .1, -.31, sx = .07)), Rk.BE, s, z, 1.2, .5, k) }
+        'x' -> { koy(M.tas, w, TAS, s, z, 1.2, .12, k); koy(M.tas, mul(w, T(.34, -.2, .12, .4, 1.0, 0.0, .5)), hx(0xb9b4ab), s, z, 1.2, .12, k) }
+        'g' -> for (i in 0..2) koy(M.top, mul(w, T(cos(i * 2.09) * .22, if (i == 2) .2 else -.12, sin(i * 2.09) * .2, sx = .27)), Rk.BE, s, z, 1.2, .25, k)
+        else -> koy(M.buz, w, BUZ, s, z, 1.2, .35, k) } }
     /** her diyarın ortasında bir büyük yapı; hepsi yolun dışında ve üstünde kalır */
     private fun yapilar() {
         val pz = o.pz; val t = o.sr
@@ -255,8 +262,8 @@ class Sahne(val o: Oyun) {
             // üst dünyadan görünen altın dikişli işaret
             if (o.p.s == 0) for (n in 0 until 12) { val a = n / 12.0 * TAU + sr * .8; koy(M.dikis, mul(T(i.x + cos(a) * .95, .07, i.z + sin(a) * 1.25, 0.0, -a), T(0.0, 0.0, 0.0, PI / 2, 0.0, 0.0, .07, .22, .07)), Rk.SA, 2, i.z, 0.0, 1.2) } else hale(i.x, 1.0, i.z, 1, Rk.SA); return }
         if (i.m == Es.BONCUK) { q(M.boncuk, T(i.x, y, i.z, 0.0, sr * 3 + i.z * .4, PI / 2, 1.05), Rk.SA, .45); return }
-        if (i.m == Es.TOPLU) { q(M.toplu, T(i.x, y + .15, i.z, 1.15, sin(sr * 2.6) * .5, 0.0, 1.55), Rk.KI, .6); hale(i.x, y + .15, i.z, i.s, Rk.KI)
-            for (n in 0 until 10) { val a = n / 10.0 * TAU - sr; q(M.dikis, mul(T(i.x + cos(a) * .85, .07, i.z + sin(a) * .85, 0.0, -a), T(0.0, -.0, 0.0, PI / 2, 0.0, 0.0, .06, .3, .06)), Rk.KI, 1.0) }; return }
+        if (i.m == Es.TOPLU) { val R = if (i.tur == 'm') Rk.KI else mermiR(i.tur); if (i.tur == 'm') q(M.toplu, T(i.x, y + .15, i.z, 1.15, sin(sr * 2.6) * .5, 0.0, 1.55), Rk.KI, .6) else mermi(i.tur, T(i.x, y + .15, i.z, .15, sin(sr * 2) * .6, .1, 1.35), i.s, i.z, 0); hale(i.x, y + .15, i.z, i.s, R)
+            for (n in 0 until 10) { val a = n / 10.0 * TAU - sr; q(M.dikis, mul(T(i.x + cos(a) * .85, .07, i.z + sin(a) * .85, 0.0, -a), T(0.0, -.0, 0.0, PI / 2, 0.0, 0.0, .06, .3, .06)), R, 1.0) }; return }
         val ip = o.ipRenk[0]; hale(i.x, y + .1, i.z, i.s, if (i.m == Es.IPLIK) ip else Rk.SA); val d = sr * 2
         when (i.m) {
             Es.IPLIK -> q(M.yumak, T(i.x, y, i.z, .2, d, 0.0, .4), ip, .4); Es.DEV -> q(M.yumak, T(i.x, y, i.z, .2, d, 0.0, .5), Rk.SA, .4); Es.SIRMA -> q(M.makara, T(i.x, y - .42, i.z, 0.0, d, 0.0, .42), Rk.AL, .4)
@@ -304,13 +311,16 @@ class Sahne(val o: Oyun) {
         val ds = Dunya.D[o.bio(pz + 30)].desen
         for (i in 0 until 46) { val h = ozet(i.toDouble()); val z = pz - 6 + mod(h * 977 + i * 2.1 - pz, 64.0); val w = if (ds == 2) 2.0 else if (ds == 3 || ds == 6) 1.5 else 1.0; koy(M.top, T((ozet(i + .5) - .5) * 24 + sin(sr + i) * .7, mod(ozet(i + .2) * 5 - sr * .4 * w, 5.0) + .2, z, 0.0, 0.0, 0.0, .035 * w + .02 * h), if (p.s == 1) Rk.SA else if (ds == 3) Rk.PE else Rk.YU, 2, z, 0.0, if (p.s == 1) 1.2 else 0.0) }
         // hız iplikleri
-        val hn = if (kos && p.olu == 0.0) min(18.0, (o.hz - 18) * 2) else 0.0; var i = 0
+        val hn = if (kos && p.olu == 0.0) min(30.0, (o.hz - 15) * 2 + vites * 14) else 0.0; var i = 0
         while (i < hn) { val z = pz - 9 + mod(ozet(i + .7) * 4211 - pz * 1.6, 60.0); val x = (if (i % 2 == 1) 1 else -1) * (4.6 + ozet(i + .1) * 6); val y = .6 + ozet(i + .9) * 5; koy(M.dikis, kol(x, y, z, x, y, z + 2 + o.hz * .12, .018), if (p.s == 1) GECE else Rk.BE, 2, z, 0.0, .6); i++ }
         susler(); val ba = yum(.05, .9, max(o.mk.a, max(o.kd.a, o.bs.a))); if (ba < .99) { if (ba > 0) kokM = T(0.0, -24 * ba, 0.0).copyOf(); yapilar(); kokM = null }; if (!sade) gokyuzu(); boss(o.kd, 0); boss(o.bs, 1); boss(o.mk, 2); yikilan(); igneler(); adimGt = gt; adam(); kamera(gt, kos, wr, wa, wo)
     }
     private val GECE = hx(0x8fd8ff)
 
+    /** 0 başlangıç hızı, 1 en yüksek hız; ilk hızlanmalar daha çok hissedilir */ private fun hizK() = kis((o.hz - 14.0) / 17).pow(.75)
+    /** yeni diyara girerken ileri atılma */ private var vites = 0.0; private var vitesB = 0
     private fun kamera(gt: Double, kos: Boolean, wr: Double, wa: Double, wo: Double) {
+        if (o.biT != vitesB) { if (kos && o.biT != 0) vites = 1.0; vitesB = o.biT }; vites = if (sakin) 0.0 else vites * exp(-gt * 1.5)
         val p = o.p; val mn = !kos; val ed = as_ > 1.25; val yer = o.und(o.pz); val K = 1 - exp(-gt * (if (mn) 3.4 else if (p.yon > .3) 4.0 else 9.0)); val h = Kamera()
         val fov = max((if (mn) .31 else .35) / as_, if (mn) .4 else .44)
         // menülerde kahraman, arayüzün boş bıraktığı yerin ortasına gelsin
@@ -322,13 +332,13 @@ class Sahne(val o: Oyun) {
             if (ed) { h.pit = .02; if (as_ < 1.8) h.yaw = atan(.08 * fov * as_) } else { val hu = if (as_ < .5556) 400 / as_ else 720.0; h.pit = atan(1.25 / d) + atan((1 - 2 * ((hu - 200) / 2 / hu + (if (as_ < .5556) .025 else .04))) * fov) }
         }
         else if (p.olu > 0) { h.x = p.x * .8; h.y = yer + 3.6; h.z = -6.4; h.pit = .42 }
-        else { h.x = p.x * .74 + bx * 90; h.y = yer + 5.7 + p.zem * .6 + p.bigR * .8 + p.yuk * .8; h.z = -10 - p.bigR * 1.6 - p.halR * 1.2; h.pit = .27 + p.halR * .05; h.yaw = bx * 22; h.rol = -p.eg * .09 }
+        else { val hk = hizK(); h.x = p.x * .74 + bx * 90; h.y = yer + 5.7 - .8 * hk + p.zem * .6 + p.bigR * .8 + p.yuk * .8; h.z = -10 + 1.9 * hk - p.bigR * 1.6 - p.halR * 1.2; h.pit = .27 - .035 * hk + p.halR * .05; h.yaw = bx * 22; h.rol = -p.eg * .09 }
         kam.x += (h.x - kam.x) * K; kam.y += (h.y - kam.y) * (1 - exp(-gt * 7)); kam.z += (h.z - kam.z) * K; kam.yaw += (h.yaw - kam.yaw) * K; kam.pit += (h.pit - kam.pit) * K; kam.rol += (h.rol - kam.rol) * K
         val gir = if (kos && o.bosT < 1.7) sin(kis(o.bosT / 1.7) * PI) else 0.0; val yer2 = if (sakin || mn || p.olu > 0) 0.0 else 1.0
         val d = sin(o.dalKam * PI); kam.don += bx * o.hz * gt * .9; val sl = if (sakin) 0.0 else o.ss * o.ss * .22
         cik.x = kam.x + rast(-1.0, 1.0) * sl; cik.y = kam.y + (sin(p.faz * 2) * .022 - max(0.0, p.sq) * .5) * yer2 - d * 1.5 * (1 - p.halR) + rast(-1.0, 1.0) * sl; cik.z = kam.z; cik.yaw = kam.yaw; cik.pit = kam.pit - gir * .05 * yer2; cik.rol = kam.rol + sin(p.faz) * .0035 * yer2; cik.don = kam.don
         cik.k = if (p.s == 1) kar(wa, 1.0, yum(0.0, 1.0, (wr - abs(70 - wo)) / 9)) else 0.0
-        cik.fov = fov * (1 + .0032 * o.hz * (if (kos) 1 else 0) + p.bigR * .05 + d * .12 - gir * .07 * yer2); cik.egri = if (sakin) 0.0 else d * 1.3 + max(0.0, o.hz - 19) * .012
+        cik.fov = fov * (1 + (if (kos) .02 + .32 * hizK() + vites * .13 else 0.0) + p.bigR * .05 + d * .12 - gir * .07 * yer2); cik.egri = if (sakin) 0.0 else d * 1.3 + (if (kos) .22 * hizK() + vites * .35 else 0.0)
         if (o.st == St.KOS && p.ip < 26 && p.olu == 0.0) u.yaz("uF", .6, .06, .08, max(o.vig[3], .34 + .2 * sin(o.sr * 8))) else u.yaz("uF", o.vig, 0)
     }
 }

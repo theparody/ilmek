@@ -130,6 +130,8 @@ class Ses(val hz: Int) {
     fun firlat() = e(Hisir(0.0, 700.0, 2100.0, .2, .22, 1.0, 0.0), kal(0.0, nota(3), .25))
     /** k: bossun ne kadar yıprandığı; her vuruş biraz daha yukarıdan çınlar */
     fun vurus(k: Double) = e(cal(DUM, 0.0, .9, .75), kal(.01, nota((k * 6).toInt()), .5, false, .3), Hisir(0.0, 900.0, 400.0, .12, .3, .8, 0.0))
+    /** çarpan şeyin kendi sesi: su şapırtısı, taş tıkırtısı, naftalin pufu, buzun cızırtısı */
+    fun isabet(b: Char) = when (b) { 'c' -> e(Hisir(0.0, 1300.0, 420.0, .32, .5, .8, 0.0), os(.02, 520.0, 240.0, .14, .16, 0, .01)); 'x' -> e(cal(TEK, 0.0, .8, .6), cal(TEK, .06, 1.1, .35)); 'g' -> e(Hisir(0.0, 500.0, 260.0, .28, .45, .7, 0.0)); 'u' -> e(Hisir(0.0, 1900.0, 2700.0, .5, .24, .8, 0.0), kal(0.0, nota(6), .2)); else -> {} }
     fun bosGir() = e(cal(DUM, 0.0, .5, .9), cal(DUM, .28, .5, .7), os(0.0, 82.0, 62.0, 1.1, .22, 1, .05, .4))
     fun zafer() { e(cal(DUM, 0.0, .55, .9)); for ((i, d) in listOf(0, 2, 3, 5, 7).withIndex()) e(kal(.08 + i * .1, nota(d), .5, false, .5, (i - 2) * .12)); for (d in listOf(0, 2, 3)) e(kal(.62, nota(d + 5), .34, false, .6)) }
     fun miyav(p: Double) = e(Miyav(p))

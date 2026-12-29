@@ -345,12 +345,18 @@ object M {
     val cember = Model { boru({ t -> v3(cos(t * TAU), sin(t * TAU), 0.0) }, 64, r(.045), 8, BE, 11, uv = 30.0) }
     /** elde fırlatılan toplu iğne; ucu -z yönünde */
     val toplu = Model { yer(0.0, 0.0, .55, -PI / 2); torna(listOf(nk(0.0, 0.0, CE, 2), nk(.045, .22), nk(.045, 1.1)), 8); torna(yay(.24, 10, 1.14), 16, BE, 13) }
+    /** su balonu: damla gövde, düğümlü ağız */
+    val balon = Model { torna(listOf(nk(0.0, -.42, BE, 13), nk(.2, -.38), nk(.36, -.2), nk(.4, 0.0), nk(.33, .2), nk(.18, .36), nk(.07, .44), nk(.05, .47), nk(.12, .56), nk(0.0, .55)), 22) }
+    /** köşeli çakıl taşı */
+    val tas = Model { torna(listOf(nk(0.0, -.3, BE, 10), nk(.3, -.26), nk(.44, -.02), nk(.34, .22), nk(.12, .32), nk(0.0, .32)), 7) }
+    /** buz küpü */
+    val buz = Model { kutu(0.0, -.33, 0.0, .66, .66, .66, BE, 13); kutu(0.0, -.36, 0.0, .5, .72, .5, BE, 13); yer(.1, .06, -.34); kutu(0.0, 0.0, 0.0, .14, .05, .03, YU, 5); yer(-.12, -.12, -.34); kutu(0.0, 0.0, 0.0, .07, .05, .03, YU, 5) }
     /** dantel çark: iki halka arasında yapraklar */
     val dantel = Model { boru({ t -> v3(cos(t * TAU), sin(t * TAU), 0.0) }, 48, r(.035), 6, BE, 10); boru({ t -> v3(.72 * cos(t * TAU), .72 * sin(t * TAU), 0.0) }, 40, r(.025), 6, BE, 10)
         for (i in 0..11) { val a = i / 12.0 * TAU; boru({ t -> val q = t * TAU; v3(.86 * cos(a) + .13 * cos(q) * cos(a) - .1 * sin(q) * sin(a), .86 * sin(a) + .13 * cos(q) * sin(a) + .1 * sin(q) * cos(a), 0.0) }, 12, r(.02), 5, BE, 10) } }
     /** saray kulesi: boğumlu gövde, soğan kubbe, tepede düğüm */
     val kule = Model { torna(listOf(nk(0.0, 0.0, BE, 11), nk(1.0, 0.0), nk(.92, 3.4), nk(1.12, 3.5, SA, 1), nk(1.12, 3.8), nk(.84, 3.9, BE, 11), nk(.78, 6.6), nk(1.05, 6.7, SA, 1), nk(1.05, 7.0), nk(.8, 7.1, YU, 0), nk(1.2, 7.7), nk(1.25, 8.2), nk(.9, 8.9), nk(.35, 9.5), nk(.1, 10.1, SA, 3), nk(.22, 10.3), nk(0.0, 10.6)), 28)
         for (i in 0..5) { val a = i / 6.0 * TAU; yer(.9 * cos(a), 5.2, .9 * sin(a), 0.0, -a); kutu(0.0, -.45, 0.0, .12, .9, .3, SI, 0) } }
-    val hepsi: List<Model> = listOf(cember, toplu, dantel, kule, balya, cetvel, sandik, makara, igneler, topuz, dugme, makas, mezura, utu, kanca, yuksuk, guve, kanat, kulah, ponpon, fermuar, kasnak, boncuk, top, cam, yumak, telYumak, dikis, sis,
+    val hepsi: List<Model> = listOf(cember, toplu, balon, tas, buz, dantel, kule, balya, cetvel, sandik, makara, igneler, topuz, dugme, makas, mezura, utu, kanca, yuksuk, guve, kanat, kulah, ponpon, fermuar, kasnak, boncuk, top, cam, yumak, telYumak, dikis, sis,
         miknatis, nazar, ok, halka, makine, batan, ayak, sepet, puskul, koza, haliSerit, sacak, pati, bacak, kedi, flama, asili, bere, fes, tac, hasir, silindir, pervane, pal, kulak)
 }

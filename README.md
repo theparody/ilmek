@@ -19,7 +19,7 @@ Resim, ses, yazı tipi ya da model dosyası bulunmaz. Gördüğün her şekil, d
 
 Makaradaki ip canındır, sürekli azalır; küçük yumaklarla tamamlanır. Yoldaki tebeşir çizimleri, öbür yüzde seni bekleyen engellerdir.
 
-Bosslar: Dikiş makinesi, Dev makas, Güve kraliçesi, Kızgın ütü ve Dev kedi. Yoldaki toplu iğneleri toplayınca bossa fırlar; canı bitince devrilir.
+Bosslar: Dikiş makinesi, Dev makas, Güve kraliçesi, Kızgın ütü ve Dev kedi. Yolda bossa göre değişen şeyler çıkar (makineye iğne, kediye su balonu, makasa taş, kraliçeye naftalin, ütüye buz); topladığın bossa fırlar, canı bitince devrilir.
 
 Alt dünyada boncuklar üç kat değerlidir; ay batınca yukarı çıkarsın.
 

@@ -35,7 +35,7 @@ enum class Tur(val w: Double, val h: Double, val d: Double) {
     DELIK(0.0, 0.0, 0.0),
     /** üstünde koşulan uzun kumaş yığını */ BALYA(.95, 1.9, 8.0)
 }
-enum class Es { BONCUK, IPLIK, MIKNATIS, NAZAR, DEV, SIRMA, HALI, SANDIK, /** bossa fırlayan toplu iğne */ TOPLU }
+enum class Es { BONCUK, IPLIK, MIKNATIS, NAZAR, DEV, SIRMA, HALI, SANDIK, /** bossa fırlatılan şey; türü bossa göre değişir */ TOPLU }
 
 object Dunya {
     private fun c(vararg a: Int) = a
@@ -104,13 +104,13 @@ class Engel(val m: Tur, val x: Double, val z: Double, val s: Int, val f: Double,
     /** balyanın önünde cetvelden rampa var mı */ var rampa = false
     /** hangi bossun engeli (0 hiçbiri) */ var bos = 0; var dogum = -1.0; var ses = -9.0; var ez: Savrul? = null
 }
-class Esya(val m: Es, var x: Double, var y: Double, var z: Double, var s: Int, val f: Double) { var al = false }
+class Esya(val m: Es, var x: Double, var y: Double, var z: Double, var s: Int, val f: Double) { var al = false; /** fırlatılacak şey hangi boss için: m iğne, c su balonu, x taş, g naftalin, u buz */ var tur = 'm' }
 class Parca(val m: Int, var x: Double, var y: Double, var z: Double, val a: Double, var b: Double, val c: Double, var r: Double, val q: Double, var t: Double, val k: Renk, val s: Double)
 class Iz(val x0: Double, val z0: Double, val x1: Double, val z1: Double, val s: Int)
 class Dalga(val z: Double, val a: Int, val b: Int) { var t = 0.0; val r get() = 60 * t + 170 * t * t }
 class Olay { /** x makas, g güve kraliçesi, u ütü */ var tur = ' '; var t = 9.0; var a = 0.0; var x = 0.0; var y = 3.0; var z = 0.0; var son = 0.0; var n = 0; val q = ArrayList<Engel>()
     /** can, tam can, son vuruştan beri geçen süre, kaçıncı boss */ var can = 0; var can0 = 0; var vt = 9.0; var no = 0 }
-/** bossa uçan iğne */ class Atis(val x: Double, val y: Double) { var t = 0.0 }
+/** bossa uçan iğne */ class Atis(val x: Double, val y: Double, val tur: Char) { var t = 0.0 }
 /** yenilip düşen boss */ class Yikik(val e: Olay) { var t = 0.0 }
 class Oyuncu(var dt: Double, val kz: Double) {
     var x = 0.0; var l = 0; var y = 0.0; var vy = 0.0; var g = 40.0; var s = 0; var ip = 100.0; var inv = 0.0; var dal = 0.0; var buf = -9.0; var faz = 0.0; var eg = 0.0
@@ -147,7 +147,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     /** ekran değişince artar; arayüz kaydırmayı sıfırlar */ var ekranNo = 0
     val ipRenk get() = Dunya.IPL[if (denIp >= 0) denIp else ky.r].r; val sapkaNo get() = if (denS >= 0) denS else ky.h
 
-    fun dif(z: Double) = 1 - exp(-max(z, 0.0) / 2400); fun hizZ(z: Double) = 13.5 + 15.5 * dif(z)
+    fun dif(z: Double) = 1 - exp(-max(z, 0.0) / 2400); /** koşu hızı: ilk yarım kilometrede belirgin, sonra yavaşlayarak artar */ fun hizZ(z: Double) = 13.5 + 18.5 * (1 - exp(-max(z, 0.0) / 1300))
     fun und(z: Double) = sin(z * .07) * .4 + sin(z * .031 + 1) * .6
     fun bio(z: Double) = floor(max(z, 0.0) / BL).toInt() % Dunya.D.size
     fun kat() = (1 + min(7, p.kb / 30)) * (if (p.x2 > 0) 2 else 1)
@@ -263,7 +263,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             for (i in 0 until n) {
                 val e = ur.z + .9 + i * 1.8; val t = (e - ur.z) / (z - ur.z); val k = if (t < .45) ur.s else s; if (ur.s != s && abs(t - .45) < .07) continue
                 val x = kar(ur.l.toDouble(), l.toDouble(), yum(.3, .62, t)) * LW
-                if (igne && i == (n * .72).toInt()) { esya(Es.TOPLU, x, max(if (ur.a != 0) y(e - ur.z) else .7, if (a != 0) y(z - e) else .7) + .35, e, k); continue }
+                if (igne && i == (n * .72).toInt()) { esya(Es.TOPLU, x, max(if (ur.a != 0) y(e - ur.z) else .7, if (a != 0) y(z - e) else .7) + .35, e, k); it.last().tur = m; continue }
                 if (igne && abs(i - (n * .72).toInt()) == 1) continue
                 if (i == (n * .72).toInt() && (ip || gu)) {
                     if (gu) { ur.gu = z + 270 + r() * 120; esya(listOf(Es.MIKNATIS, Es.NAZAR, Es.DEV, Es.SIRMA, Es.HALI)[yol.nextInt(5)], x, 1.0, e, k) } else { ur.ip = z + 125 + r() * 45; esya(Es.IPLIK, x, .95, e, k) }
@@ -383,7 +383,6 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             val o = ob.find { it.ok && it.s == p.s && it.ez == null && it.z > pz && it.z - pz < hz * 1.5 }
             if (o != null) { if (!dalIp) { dalIp = true; ipucu("Buradan atlanmaz.|Aşağı kaydır, " + (if (p.s == 0) "alt dünyaya dal" else "üst dünyaya çık"), "_") } } else if (dalIp) { dalIp = false; ky.dl++; kaydet(); ipucu() }
         }
-        if (st == St.MENU && sr - p.dt > 8) dal(true)
         if (p.olu > 0) { p.olu += gt; if (p.olu > 1.75 && kos) bitir() }
         ss = max(0.0, ss - gt * 2.6); vig[3] = max(0.0, vig[3] - gt * 1.4); dalKam = max(0.0, dalKam - gt * 2.5)
     }
@@ -473,7 +472,8 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         } else kd.a += (0 - kd.a) * (1 - exp(-dt * 2))
     }
     private fun kartGoster(ad: String, alt: String, bos: Boolean) { kart = ad; kartAlt = alt; kartBos = bos; kartNo++ }
-    private fun bosGir(e: Olay, ad: String) { bosNo++; e.can0 = min(7, 4 + bosNo); e.can = e.can0; e.no = bosNo; bosT = 0.0; ses.bosGir(); tit(30, 60, 30); kartGoster(ad, "İğneleri topla, bossa fırlat", true) }
+    private fun bosGir(e: Olay, ad: String) { bosNo++; e.can0 = min(7, 4 + bosNo); e.can = e.can0; e.no = bosNo; bosT = 0.0; ses.bosGir(); tit(30, 60, 30); kartGoster(ad, when (bosTur(e)) { 'm' -> "İğneleri topla, makineye fırlat"; 'c' -> "Su balonlarını topla, kediyi ıslat"; 'x' -> "Taşları topla, makası körelt"; 'g' -> "Naftalinleri topla, kraliçeyi kov"; else -> "Buzları topla, ütüyü soğut" }, true) }
+    private fun bosTur(e: Olay) = if (e === mk) 'm' else if (e === kd) 'c' else e.tur
     /** sahnedeki boss */ private fun bosu() = if (mk.z > 0 && mk.n > 0) mk else if (kd.z > 0 && kd.n > 0) kd else if (bs.z > 0 && bs.n > 0) bs else null
     /** bossun gövdesi: x, y, oyuncudan uzaklık */
     fun bosYer(e: Olay) = if (e === mk) v3(mk.x, 6.5, 30.0) else if (e === kd) v3(kd.x, 4.5, 58.0) else when (e.tur) { 'x' -> v3(e.x * .8, 8.6, 34.0); 'g' -> v3(e.x * .7, 7.6, 42.0); else -> v3(e.x * .75, 6.2, 28.0) }
@@ -484,17 +484,17 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     }
     private fun vurul(e: Olay) {
         val h = bosYer(e); e.can--; e.vt = 0.0; ss = max(ss, .35); tit(18); S.pu += 100 * kat(); ses.vurus(1 - e.can.toDouble() / e.can0)
-        sac(16, h[0], h[1], pz + h[2] - 2, 9.0, 0) { sec(Rk.RE) }; sac(8, h[0], h[1], pz + h[2] - 2, 7.0, 2) { Rk.SA }
+        val bt = bosTur(e); if (bt == 'm') sac(16, h[0], h[1], pz + h[2] - 2, 9.0, 0) { sec(Rk.RE) } else sac(26, h[0], h[1], pz + h[2] - 2, 10.0, if (bt == 'g') 1 else 2) { when (bt) { 'c' -> SU; 'x' -> TAS; 'g' -> Rk.YU; else -> BUZ } }; ses.isabet(bt)
         if (e.can <= 0) yenil(e)
     }
     /** boss yenildi: kalan engelleri dağılır, yol açılır */
     private fun yenil(e: Olay) {
-        val h = bosYer(e); val z = pz + h[2]; for (o in ob) if (o.bos == e.no && o.ez == null) { if (o.m == Tur.DELIK || o.yok || o.m == Tur.PATI || o.m == Tur.DEVPATI || o.m == Tur.BUHAR || o.m == Tur.DEVBUHAR) { if (o.z > pz + 6 || o.yok) { o.yok = true; o.bos = -1 } } else if (o.z > pz + 2) ezil(o) }
+        val bt = bosTur(e); val h = bosYer(e); val z = pz + h[2]; for (o in ob) if (o.bos == e.no && o.ez == null) { if (o.m == Tur.DELIK || o.yok || o.m == Tur.PATI || o.m == Tur.DEVPATI || o.m == Tur.BUHAR || o.m == Tur.DEVBUHAR) { if (o.z > pz + 6 || o.yok) { o.yok = true; o.bos = -1 } } else if (o.z > pz + 2) ezil(o) }
         ob.removeAll { it.bos == -1 }; for (i in it.indices) if (it[i].m == Es.TOPLU) { val q = it[i]; it[i] = Esya(Es.BONCUK, q.x, q.y - .25, q.z, q.s, q.f) }
         if (ur.kac == e.no && ur.m in "mcxgu") ur.n = 0; atis.clear()
         yikik = Yikik(e); when { e === mk -> { S.m++; mk = Olay() }; e === kd -> { S.c++; kd = Olay(); ses.miyav(.8) }; else -> bs = Olay() }
         sac(60, h[0], h[1], z - 2, 15.0, 0) { sec(Rk.RE) }; sac(24, h[0], h[1], z - 2, 11.0, 2) { Rk.SA }
-        S.o++; S.b += 100; S.pu += 1000 * kat(); p.kb += 30; p.ip = min(100.0, p.ip + 20); p.zaf = .4; ss = .9; tit(0, 60, 50, 140); ses.zafer(); kartGoster("Yenildi!", "+100 boncuk, +" + 1000 * kat() + " puan", false)
+        S.o++; S.b += 100; S.pu += 1000 * kat(); p.kb += 30; p.ip = min(100.0, p.ip + 20); p.zaf = .4; ss = .9; tit(0, 60, 50, 140); ses.zafer(); kartGoster(when (bt) { 'm' -> "Makine bozuldu!"; 'c' -> "Kedi kaçtı!"; 'x' -> "Makas köreldi!"; 'g' -> "Kraliçe kovuldu!"; else -> "Ütü soğudu!" }, "+100 boncuk, +" + 1000 * kat() + " puan", false)
         for (i in 0 until 26) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 14 + i * .8, p.s, 0.0))
     }
     private fun odul(t: String) { S.o++; S.b += 40; S.pu += 300 * kat(); bildir(t + 300 * kat()); ss = .4; tit(30); sac(30, p.x, 2.5, pz + 4, 9.0, 0) { sec(Rk.RE) }; ses.guc(p.s); for (i in 0 until 14) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 16 + i * 1.2, p.s, 0.0)) }
@@ -502,7 +502,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (o.m == Es.BONCUK) {
             val dg = (if (p.s == 1 && p.halR < .5) 3 else 1); S.b += dg; if (rast(1.0) < .08 * ky.g[6]) S.b++; if (p.halR > .5) S.h++; p.kb++; S.pu += 5 * dg * kat(); ses.boncuk(p.kb, o.x); if (rast(1.0) < .6) sac(1, o.x, o.y, o.z, 3.0, 2) { Rk.SA }; return }
         tit(20); sac(12, o.x, 1.0, o.z, 6.0, 0) { sec(ipRenk) }
-        if (o.m == Es.TOPLU) { if (bosu() != null) atis.add(Atis(o.x, p.y + 1.2)); ses.firlat(); return }
+        if (o.m == Es.TOPLU) { if (bosu() != null) atis.add(Atis(o.x, p.y + 1.2, o.tur)); ses.firlat(); return }
         if (o.m == Es.IPLIK) { p.ip = min(100.0, p.ip + 24); ses.iplik(p.s); bildir("İplik!"); return }
         ses.guc(p.s)
         if (o.m == Es.SANDIK) {
@@ -595,4 +595,5 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
     }
 }
 /** kırılan nazar boncuğunun renkleri */
+val SU = hx(0x3fa9f0); val BUZ = hx(0xbfeaff); val TAS = hx(0x8d8a94)
 private val NZ = listOf(hx(0x1838a8), Rk.BE, hx(0x58b8ee))

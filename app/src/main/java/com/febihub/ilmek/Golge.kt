@@ -202,6 +202,8 @@ if(uD.z>0.){for(int i=0;i<4;i++)s+=vec4(texture(uT,u+uD.xy*(vec2(i%2,i/2)-.5)).r
 else{s=texture(uT,u)*.227;for(int i=1;i<5;i++){vec2 d=uD.xy*float(i);float w=i==1?.194:i==2?.121:i==3?.054:.016;s+=(texture(uT,u+d)+texture(uT,u-d))*w;}}o=s;}"""
 const val FC = """in vec2 v;out vec4 o;uniform sampler2D uT,uB2;uniform vec4 uD,uF,uK;void main(){vec2 u=v*.5+.5;float r=dot(v,v);
 vec2 z=u+(u-.5)*uD.z*.035*r;vec3 c=texture(uT,z).rgb;if(uD.z>.01){c.r=texture(uT,z+(u-.5)*.005*uD.z).r;c.b=texture(uT,z-(u-.5)*.005*uD.z).b;}
+// hızda kenarlardan merkeze akan bulanıklık
+if(uD.z>.03&&uD.y>0.){vec2 e=(u-.5)*min(uD.z,.8)*.05*smoothstep(.12,1.1,r);vec3 w=c;for(int i=1;i<6;i++)w+=texture(uT,z-e*float(i)).rgb;c=w/6.;}
 vec4 b=texture(uB2,z);c=mix(c,b.rgb,uD.w*clamp(smoothstep(.66,.95,u.y)*.75+smoothstep(.1,0.,u.y),0.,1.));c+=b.rgb*b.a*uD.x;
 // güneşten taşan ışık demetleri
 if(uD.y>0.){vec2 g=vec2(.15/(uK.x*uK.y),(.27+uK.z)/uK.y)*.5+.5,d=(g-u)*.085,q=u;vec3 w=vec3(0);float e=1.;for(int i=0;i<10;i++){q+=d;vec4 s=texture(uB2,q);w+=s.rgb*s.a*e;e*=.9;}c+=w*uD.y*smoothstep(1.35,.2,length((u-g)*vec2(uK.x,1.)));}

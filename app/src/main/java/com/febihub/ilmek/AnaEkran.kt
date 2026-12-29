@@ -110,7 +110,6 @@ class AnaEkran : Activity() {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                     val i = e.actionIndex; val x = e.getX(i); val y = e.getY(i); val d = arayuz.bas(x, y); pid = e.getPointerId(i); ax = x; ay = y; yon = ' '; oyunda = !d
-                    if (!d) synchronized(oyun) { if (oyun.st == St.MENU) oyun.dal() }
                 }
                 MotionEvent.ACTION_MOVE -> { val i = e.findPointerIndex(pid); if (i < 0) return true; if (!oyunda) { arayuz.surukle(e.getY(i)); return true }
                     for (h in 0 until e.historySize) kaydir(e.getHistoricalX(i, h), e.getHistoricalY(i, h)); kaydir(e.getX(i), e.getY(i)) }

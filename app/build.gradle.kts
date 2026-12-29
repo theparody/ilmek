@@ -10,8 +10,8 @@ android {
         applicationId = "com.febihub.ilmek"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.0.0"
+        versionCode = 11
+        versionName = "2.1.0"
     }
     signingConfigs {
         // Herkese açık anahtar: yalnız elden kurulum içindir. Play Store'a çıkarken ayrı ve gizli bir anahtar kullanılmalı.

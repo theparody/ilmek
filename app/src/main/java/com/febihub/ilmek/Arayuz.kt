@@ -239,7 +239,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     /** boss adı ve ne kadar kaldığı */
     private fun bossCubugu(y: Float) {
         if (bosAd.isEmpty()) return
-        val m = W / 2; val g = min(120 * u, W * .3f); kutu(m - g - 10 * u, y, m + g + 10 * u, y + 38 * u, 12 * u, dol(0xff10163a.toInt(), 175)); yz.orta(c, bosAd, m, y + 5 * u, 13 * u, 0xffffc9a0.toInt(), true)
+        val m = W / 2; val g = min(110 * u, W * .2f); kutu(m - g - 10 * u, y, m + g + 10 * u, y + 38 * u, 12 * u, dol(0xff10163a.toInt(), 175)); yz.orta(c, bosAd, m, y + 5 * u, 13 * u, 0xffffc9a0.toInt(), true)
         kutu(m - g, y + 25 * u, m + g, y + 32 * u, 3.5f * u, dol(0xff2a3160.toInt())); if (canG > .02f) kutu(m - g, y + 25 * u, m - g + 2 * g * canG, y + 32 * u, 3.5f * u, dol(0xffe0503c.toInt()))
         for (i in 1 until bosCan0) { val x = m - g + 2 * g * i / bosCan0; hat(x, y + 25 * u, x, y + 32 * u, cizgi(0xff10163a.toInt(), 2f * u)) }
     }
