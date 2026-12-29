@@ -59,7 +59,7 @@ object Dunya {
     class Sapka(val ad: String, val f: Int)
     val SAPKA = listOf(Sapka("Şapkasız", 0), Sapka("Bere", 300), Sapka("Hasır şapka", 600), Sapka("Fes", 900), Sapka("Pervane", 1400), Sapka("Kedi kulağı", 1800), Sapka("Silindir", 2400), Sapka("Taç", 4000))
     class Guc(val ad: String, val a: String)
-    val GUC = listOf(Guc("Sıkı sarım", "İp koşusunda ip yavaş biter"), Guc("Mıknatıs", "Boncukları çeker"), Guc("Dev yumak", "Engelleri ezer"), Guc("Sırma", "İki kat puan"),
+    val GUC = listOf(Guc("Sıkı sarım", "İp daha yavaş biter"), Guc("Mıknatıs", "Boncukları çeker"), Guc("Dev yumak", "Engelleri ezer"), Guc("Sırma", "İki kat puan"),
         Guc("Uçan halı", "Yolun üstünden uçar"), Guc("Uğurlu başlangıç", "Koşuya nazar boncuğuyla başlama şansı"), Guc("Bereket", "Bazı boncuklar iki sayılır"))
     val BED = intArrayOf(120, 300, 650, 1300, 2400)
     class GorevT(val k: Char, val t: String, val n: Int)
@@ -125,7 +125,8 @@ class Oyuncu(var dt: Double, val kz: Double) {
 }
 class Sayac { var d = 0.0; var b = 0; var f = 0; var p = 0; var k = 0; var t = 0.0; var tt = 0.0; var m = 0; var c = 0; var h = 0; var o = 0; var pu = 0.0
     fun al(q: Char): Double = when (q) { 'd' -> d; 'b' -> b.toDouble(); 'f' -> f.toDouble(); 'p' -> p.toDouble(); 'k' -> k.toDouble(); 't' -> t; 'm' -> m.toDouble(); 'h' -> h.toDouble(); 'o' -> o.toDouble(); else -> c.toDouble() } }
-class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0; val cv = ArrayList<Char>(); var dv = false }
+class Uretec { var z = 30.0; var l = 0; var s = 0; var a = 0; var n = 0; var m = 'k'; var ip = 110.0; var gu = 230.0; var mk = 430.0; var z0 = 0.0; var kac = 0; var gz = 0.0; var sn = 150.0; val cv = ArrayList<Char>(); var dv = false
+    /** şimdiki bossun sıra sayısı ve zorluğu (0 ilk boss, 1 en zor) */ var bn = 11; var bz = 0.0 }
 class Adim(val z: Double, val sn: Double, val kosul: () -> Boolean, val ok: String, val t: String, val yavas: Boolean = true)
 enum class St { MENU, KOS, DUR, SON, DUKKAN, ARSIV, AYAR }
 
@@ -185,12 +186,12 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             val r = r()
             if (ur.z > ur.mk) { // her boss sırayla gelir, sıra her koşuda karışır
                 if (ur.cv.isEmpty()) ur.cv.addAll("mcxgu".toList().shuffled(Random(yol.nextLong())))
-                ur.m = ur.cv.removeAt(0); ur.n = if (ur.m == 'm') 13 else 11; ur.kac++; ur.mk = ur.z + 760 }
+                ur.m = ur.cv.removeAt(0); ur.kac++; ur.bz = 1 - exp(-(ur.kac - 1) / 3.5); ur.n = (if (ur.m == 'm') 13 else 11) + (7 * ur.bz).roundToInt(); ur.bn = ur.n; ur.mk = ur.z + 760 }
             else if (s == 0 && ur.a == 0 && ur.z > 130 && r < .27) { balyalar(v, d); return }
             else { ur.m = if (ur.z < 200 || r < .55 || s == 1 && r >= .74) 'k' else if (r < .74) 'd' else if (r < .86) 's' else 'h'; ur.n = if (ur.m == 'k') 5 + yol.nextInt(4) else 3 + yol.nextInt(3) }
             ur.z0 = ur.z
         }
-        val m = ur.m; val z = ur.z + v * (when (m) { 'm' -> .86; 'c', 'u' -> if (ur.dv) 1.25 else .98; 'x' -> 1.04; 'g' -> .96; else -> max(kar(1.2, .7, d), if (ur.dv) 1.3 else 0.0) }); val B = Dunya.D[bio(z)]; val r = r()
+        val m = ur.m; val z = ur.z + v * (if (m in "mcxgu") 1 - .15 * ur.bz else 1.0) * (when (m) { 'm' -> .86; 'c', 'u' -> if (ur.dv) 1.25 else .98; 'x' -> 1.04; 'g' -> .96; else -> max(kar(1.2, .7, d), if (ur.dv) 1.3 else 0.0) }); val B = Dunya.D[bio(z)]; val r = r()
         when (m) {
             'k' -> { if (uzunGece || r < .26 && ur.z > 110) { s = s xor 1; dv = r() < .8 } else if (r < .54) a = 1 else if (r < .64) a = 2; if (r() < .62) l = kis(l + yan(), -1, 1) }
             'd' -> { s = s xor 1; dv = true; if (r() < .3) l = kis(l + yan(), -1, 1); if (d > .35 && r() < .2) a = 1 }
@@ -205,8 +206,8 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (ur.s == 0 && s == 1) ur.gz = z
         if (m == 'd' && ur.n == 0) ds.add(doubleArrayOf(ur.z0, z))
         if (m == 'm') {
-            if (mk.z == 0.0 || ur.n == 12) { mk.z = z; mk.son = 0.0 }
-            (-1..1).filter { it != l && (it == ur.l || r() < .35 + .4 * d) }.forEachIndexed { n, i -> mk.q.add(koy(Tur.HALKA, i.toDouble(), z + n * .01, 2) { yok = true; sira = n }) }
+            if (mk.z == 0.0 || ur.n == ur.bn - 1) { mk.z = z; mk.son = 0.0 }
+            (-1..1).filter { it != l && (it == ur.l || r() < .35 + .4 * d + .3 * ur.bz) }.forEachIndexed { n, i -> mk.q.add(koy(Tur.HALKA, i.toDouble(), z + n * .01, 2) { yok = true; sira = n }) }
             if (ur.n == 0) mk.son = z
         } else if (m == 'x') {
             if (bs.z == 0.0) { bs.z = z; bs.tur = 'x' }
@@ -214,15 +215,15 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
             if (ur.n == 0) bs.son = z
         } else if (m == 'g') {
             if (bs.z == 0.0) { bs.z = z; bs.tur = 'g' }
-            for (i in -1..1) if (a == 1) koy(Tur.KOZA, i.toDouble(), z, 2) { k = .35; yok = true } else if (i != l && (i == ur.l || r() < .4 + .4 * d)) koy(if (r() < .6) Tur.KOZA else Tur.GUVE, i.toDouble(), z, 2) { if (this.m == Tur.KOZA) k = .35; yok = true }
+            for (i in -1..1) if (a == 1) koy(Tur.KOZA, i.toDouble(), z, 2) { k = .35; yok = true } else if (i != l && (i == ur.l || r() < .4 + .4 * d + .3 * ur.bz)) koy(if (r() < .6) Tur.KOZA else Tur.GUVE, i.toDouble(), z, 2) { if (this.m == Tur.KOZA) k = .35; yok = true }
             if (ur.n == 0) bs.son = z
         } else if (m == 'u') {
             if (bs.z == 0.0) { bs.z = z; bs.tur = 'u' }
-            if (dv) koy(Tur.DEVBUHAR, 0.0, z, s xor 1) { ok = true } else for (i in -1..1) if (i != l && (i == ur.l || r() < .35 + .4 * d)) koy(Tur.BUHAR, i.toDouble(), z, s)
+            if (dv) koy(Tur.DEVBUHAR, 0.0, z, s xor 1) { ok = true } else for (i in -1..1) if (i != l && (i == ur.l || r() < .35 + .4 * d + .3 * ur.bz)) koy(Tur.BUHAR, i.toDouble(), z, s)
             if (ur.n == 0) bs.son = z
         } else if (m == 'c') {
-            if (ur.n == 10) { kd.z = z; kd.son = 0.0 }
-            if (dv) koy(Tur.DEVPATI, 0.0, z, s xor 1) { ok = true } else for (i in -1..1) if (i != l && (i == ur.l || r() < .3 + .4 * d)) koy(Tur.PATI, i.toDouble(), z, s)
+            if (kd.z == 0.0 || ur.n == ur.bn - 1) { kd.z = z; kd.son = 0.0 }
+            if (dv) koy(Tur.DEVPATI, 0.0, z, s xor 1) { ok = true } else for (i in -1..1) if (i != l && (i == ur.l || r() < .3 + .4 * d + .3 * ur.bz)) koy(Tur.PATI, i.toDouble(), z, s)
             if (ur.n == 0) kd.son = z
         } else {
             val c = Array(2) { y -> IntArray(3) { n -> if (y == s && n - 1 == l) (if (a == 1) 1 else 0) else { val e = r(); if (e < (if (y == s) .32 + .33 * d else .28 + .3 * d) * q) 2 else if (e < (.55 + .35 * d) * q) 1 else 0 } } }
@@ -257,7 +258,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         // boncuk dizisi güvenli yolu izler
         val boss = m in "mcxgu"; val h = v * kar(.64, .55, d) * .46; fun y(o: Double) = if (o < h) .7 + 2.05 * (1 - (o / h) * (o / h)) else .7
         if (boss) for (i in ilkOb until ob.size) ob[i].bos = ur.kac
-        val igne = boss && ur.n in 2..10; val ip = z > ur.ip && !boss; val gu = z > ur.gu && !boss
+        val igne = boss && ur.n in 2..ur.bn - 1; val ip = z > ur.ip && !boss; val gu = z > ur.gu && !boss
         if (r() < .68 || ip || gu || igne) {
             val n = ((z - ur.z) / 1.8).toInt()
             for (i in 0 until n) {
@@ -472,7 +473,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         } else kd.a += (0 - kd.a) * (1 - exp(-dt * 2))
     }
     private fun kartGoster(ad: String, alt: String, bos: Boolean) { kart = ad; kartAlt = alt; kartBos = bos; kartNo++ }
-    private fun bosGir(e: Olay, ad: String) { bosNo++; e.can0 = min(7, 4 + bosNo); e.can = e.can0; e.no = bosNo; bosT = 0.0; ses.bosGir(); tit(30, 60, 30); kartGoster(ad, when (bosTur(e)) { 'm' -> "İğneleri topla, makineye fırlat"; 'c' -> "Su balonlarını topla, kediyi ıslat"; 'x' -> "Taşları topla, makası körelt"; 'g' -> "Naftalinleri topla, kraliçeyi kov"; else -> "Buzları topla, ütüyü soğut" }, true) }
+    private fun bosGir(e: Olay, ad: String) { bosNo++; e.can0 = min(11, (5 + .85 * (bosNo - 1)).toInt()); e.can = e.can0; e.no = bosNo; bosT = 0.0; ses.bosGir(); tit(30, 60, 30); kartGoster(ad, when (bosTur(e)) { 'm' -> "İğneleri topla, makineye fırlat"; 'c' -> "Su balonlarını topla, kediyi ıslat"; 'x' -> "Taşları topla, makası körelt"; 'g' -> "Naftalinleri topla, kraliçeyi kov"; else -> "Buzları topla, ütüyü soğut" }, true) }
     private fun bosTur(e: Olay) = if (e === mk) 'm' else if (e === kd) 'c' else e.tur
     /** sahnedeki boss */ private fun bosu() = if (mk.z > 0 && mk.n > 0) mk else if (kd.z > 0 && kd.n > 0) kd else if (bs.z > 0 && bs.n > 0) bs else null
     /** bossun gövdesi: x, y, oyuncudan uzaklık */
@@ -494,7 +495,7 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
         if (ur.kac == e.no && ur.m in "mcxgu") ur.n = 0; atis.clear()
         yikik = Yikik(e); when { e === mk -> { S.m++; mk = Olay() }; e === kd -> { S.c++; kd = Olay(); ses.miyav(.8) }; else -> bs = Olay() }
         sac(60, h[0], h[1], z - 2, 15.0, 0) { sec(Rk.RE) }; sac(24, h[0], h[1], z - 2, 11.0, 2) { Rk.SA }
-        S.o++; S.b += 100; S.pu += 1000 * kat(); p.kb += 30; p.ip = min(100.0, p.ip + 20); p.zaf = .4; ss = .9; tit(0, 60, 50, 140); ses.zafer(); kartGoster(when (bt) { 'm' -> "Makine bozuldu!"; 'c' -> "Kedi kaçtı!"; 'x' -> "Makas köreldi!"; 'g' -> "Kraliçe kovuldu!"; else -> "Ütü soğudu!" }, "+100 boncuk, +" + 1000 * kat() + " puan", false)
+        val od = 75 + 25 * e.no; val op = 750 + 250 * e.no; S.o++; S.b += od; S.pu += op * kat(); p.kb += 30; p.ip = min(100.0, p.ip + 20); p.zaf = .4; ss = .9; tit(0, 60, 50, 140); ses.zafer(); kartGoster(when (bt) { 'm' -> "Makine bozuldu!"; 'c' -> "Kedi kaçtı!"; 'x' -> "Makas köreldi!"; 'g' -> "Kraliçe kovuldu!"; else -> "Ütü soğudu!" }, "+" + od + " boncuk, +" + op * kat() + " puan", false)
         for (i in 0 until 26) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 14 + i * .8, p.s, 0.0))
     }
     private fun odul(t: String) { S.o++; S.b += 40; S.pu += 300 * kat(); bildir(t + 300 * kat()); ss = .4; tit(30); sac(30, p.x, 2.5, pz + 4, 9.0, 0) { sec(Rk.RE) }; ses.guc(p.s); for (i in 0 until 14) it.add(Esya(Es.BONCUK, (i % 3 - 1) * LW, .7, pz + 16 + i * 1.2, p.s, 0.0)) }
@@ -569,7 +570,9 @@ class Oyun(val ses: Ses, val titresim: (LongArray) -> Unit, val sakla: (String) 
                 if (i >= 0 && ky.p >= Dunya.IPL[i].f) { ky.p -= Dunya.IPL[i].f; ky.k = ky.k or (1 shl i); ky.r = i; denIp = -1; ses.guc(0) }
                 if (h >= 0 && ky.p >= Dunya.SAPKA[h].f) { ky.p -= Dunya.SAPKA[h].f; ky.hk = ky.hk or (1 shl h); ky.h = h; denS = -1; ses.guc(0) }; kaydet() }
             "menu" -> { denIp = -1; denS = -1; if (st == St.DUR) banka(); gunluk = false; yeni(); biT = 0; ekran(St.MENU) }
-            "atolye" -> ekran(St.DUKKAN); "arsiv" -> ekran(St.ARSIV); "ayar" -> ekran(St.AYAR); "geri" -> { denIp = -1; denS = -1; ekran(St.MENU) }; "mola" -> mola()
+            // biten koşudan geliniyorsa sahneyi tazele: yoksa savrulmuş kahraman ve engeller orada kalır
+            "atolye", "arsiv", "ayar" -> { if (st == St.SON || p.olu > 0) { gunluk = false; yeni(); biT = 0 }; ekran(if (k == "atolye") St.DUKKAN else if (k == "arsiv") St.ARSIV else St.AYAR) }
+            "geri" -> { denIp = -1; denS = -1; ekran(St.MENU) }; "mola" -> mola()
             "devam" -> { ekran(St.KOS); bek = 1.5 }
             "bagla" -> if (ky.p >= bag && p.dr < 2) { ky.p -= bag; p.dr++; kaydet(); p.olu = 0.0; p.neden = 0; p.ay = 1.0; p.zem = 0.0; p.ip = 70.0; p.inv = 2.6; p.y = 0.0; p.vy = 0.0; p.dus = false; p.yv = 0.0; p.rk = true; p.gt = 0; S.tt = 0.0; zm = 1.0; ob.removeAll { it.z - it.d <= pz + 24 }; ekran(St.KOS); bek = 1.5; ses.iplik(p.s) }
             "muzik" -> { ky.muzik = !ky.muzik; ses.muzikAcik = ky.muzik; kaydet() }; "efekt" -> { ky.efekt = !ky.efekt; ses.efektAcik = ky.efekt; kaydet() }; "titre" -> { ky.titre = !ky.titre; kaydet(); tit(30) }
