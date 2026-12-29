@@ -127,6 +127,11 @@ class Ses(val hz: Int) {
     fun buhar(x: Double, dev: Boolean) = e(Hisir(0.0, 1500.0, 3000.0, if (dev) .8 else .5, if (dev) .36 else .22, .7, x * .2), Hisir(0.0, 420.0, 160.0, .18, .4, 1.0, x * .2))
     fun koza(x: Double) = e(os(0.0, 720.0, 210.0, .22, .2, 1, .004, 0.0, x * .2), cal(DUM, .2, 1.5, .45, yan = x * .2))
     fun kanat() { for (i in 0..5) e(Hisir(i * .09, 300.0, 900.0, .08, .55, 1.2, if (i % 2 == 0) -.4 else .4)) }
+    fun firlat() = e(Hisir(0.0, 700.0, 2100.0, .2, .22, 1.0, 0.0), kal(0.0, nota(3), .25))
+    /** k: bossun ne kadar yıprandığı; her vuruş biraz daha yukarıdan çınlar */
+    fun vurus(k: Double) = e(cal(DUM, 0.0, .9, .75), kal(.01, nota((k * 6).toInt()), .5, false, .3), Hisir(0.0, 900.0, 400.0, .12, .3, .8, 0.0))
+    fun bosGir() = e(cal(DUM, 0.0, .5, .9), cal(DUM, .28, .5, .7), os(0.0, 82.0, 62.0, 1.1, .22, 1, .05, .4))
+    fun zafer() { e(cal(DUM, 0.0, .55, .9)); for ((i, d) in listOf(0, 2, 3, 5, 7).withIndex()) e(kal(.08 + i * .1, nota(d), .5, false, .5, (i - 2) * .12)); for (d in listOf(0, 2, 3)) e(kal(.62, nota(d + 5), .34, false, .6)) }
     fun miyav(p: Double) = e(Miyav(p))
     fun sokul() { for (i in 0 until 12) e(kal((i / 12.0).pow(1.4) * 1.5, nota(8 - i), .36 * (1 - i / 18.0), false, .3)); e(os(0.0, 260.0, 60.0, 1.3, .12, 1, .03, .5)); sira.add { kisik = .2 } }
     fun saat() = e(cal(TEK, 0.0, 1.4, .4))

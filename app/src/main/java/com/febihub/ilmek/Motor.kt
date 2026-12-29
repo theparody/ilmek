@@ -170,6 +170,6 @@ class Motor(val u: Degerler) {
         }
         gec(h[1], h[0], 1.0 / W, 1.0 / H, kar(.93, .74, c.k), 0.0); gec(h[3], h[1], 1.0 / h[1].w, 0.0, 0.0, 0.0); gec(h[2], h[3], 0.0, 1.0 / h[2].h, 0.0, 0.0)
         gec(h[5], h[2], 1.0 / h[2].w, 0.0, 0.0, 0.0); gec(h[4], h[5], 0.0, 1.0 / h[4].h, 0.0, 0.0)
-        glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, h[4].t); glActiveTexture(GL_TEXTURE1); gec(null, h[0], .9, 0.0, c.egri, if (kalite > 3) 0.0 else .8)
+        glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, h[4].t); glActiveTexture(GL_TEXTURE1); gec(null, h[0], .9, if (kalite < 3) .045 else 0.0, c.egri, if (kalite > 3) 0.0 else .8)
     }
 }

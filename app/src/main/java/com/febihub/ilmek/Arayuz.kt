@@ -13,10 +13,10 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     /** ekran yoğunluğu */ var yogun = 1f; var sakin = false
 
     // oyundan alınan kopya (çizim ipliğiyle yarışmasın diye kilit altında alınır)
-    private var bosAd = ""; private var bosK = 0.0; private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private val kalan = DoubleArray(4); private var ay = 1.0; private var alt = false; private var ekNo = -1
+    private var bosAd = ""; private var bosK = 0.0; private var bosCan = 0; private var bosCan0 = 1; private var canG = 1f; private var kart = ""; private var kartAlt = ""; private var kartBos = false; private var kartNo = 0; private var kartT = 9f; private var st = St.MENU; private var puan = 0.0; private var kat = 1; private var bon = 0; private var ip = 100.0; private var kal = 0; private val guc = DoubleArray(4); private val kalan = DoubleArray(4); private var ay = 1.0; private var alt = false; private var ekNo = -1
     private var bil = ""; private var bilNo = 0; private var bilT = 9f; private var ipu = ""; private var ipOk = ""; private var ipT = 0f; private var renk = o.ipRenk; private var menT = 0f; private var t = 0f; private var olu = false; private var ogret = false
     fun kopya() {
-        bosAd = o.bosAd; bosK = kis((o.pz - o.bosS + 20) / max(o.bosE - o.bosS + 20, 1.0)); st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); kalan[0] = o.p.mag; kalan[1] = o.p.big; kalan[2] = o.p.x2; kalan[3] = o.p.hal; ay = o.p.ay; alt = o.p.s == 1; renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
+        bosCan = o.bosCan; bosCan0 = o.bosCan0; if (o.kartNo != kartNo) { kartNo = o.kartNo; kart = o.kart; kartAlt = o.kartAlt; kartBos = o.kartBos; kartT = 0f; bilT = 9f }; bosAd = o.bosAd; bosK = kis((o.pz - o.bosS + 20) / max(o.bosE - o.bosS + 20, 1.0)); st = o.st; puan = o.S.pu; kat = o.kat(); bon = o.S.b; ip = o.p.ip; kal = o.p.kal; guc[0] = o.p.mag / o.sure(0); guc[1] = o.p.big / o.sure(1); guc[2] = o.p.x2 / o.sure(2); guc[3] = o.p.hal / o.sure(3); kalan[0] = o.p.mag; kalan[1] = o.p.big; kalan[2] = o.p.x2; kalan[3] = o.p.hal; ay = o.p.ay; alt = o.p.s == 1; renk = o.ipRenk; olu = o.p.olu > 0; ogret = o.ogretide
         if (o.bildirimNo != bilNo) { bilNo = o.bildirimNo; bil = o.bildirim; bilT = 0f }; if (o.ipuc != ipu) { ipu = o.ipuc; ipOk = o.ipucOk; ipT = 0f }
         if (o.ekranNo != ekNo) { if (ekNo < 0 || st == St.MENU && o.ekranNo != ekNo) menT = 0f; ekNo = o.ekranNo; kay = 0f; kayH = 0f; olculdu = false; basili = null; acT = 0f; if (st == St.DUKKAN) sekme = 0 }
     }
@@ -167,7 +167,7 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
     fun ciz(t0: Canvas, w: Int, h: Int, gt: Float) {
         if (w < 2 || h < 2) return
         c = t0; val eskiU = u; if (W != w.toFloat() || H != h.toFloat()) { olculdu = false; kay = 0f }; W = w.toFloat(); H = h.toFloat(); u = min(if (yatay) min(H / 400, W / 720) else min(W / 400, H / 720), 1.7f * yogun); if (u != eskiU || kece == null) { yz.u = u; olculdu = false; kumaslar.clear(); dokular() }
-        t += gt; bilT += gt; ipT += gt; acT += gt; if (st == St.MENU) menT += gt; dug = ArrayList(); ox = 0f; oy = 0f
+        t += gt; bilT += gt; kartT += gt; canG += ((if (bosAd.isEmpty()) 1f else bosCan.toFloat() / bosCan0) - canG) * min(1f, gt * 9); ipT += gt; acT += gt; if (st == St.MENU) menT += gt; dug = ArrayList(); ox = 0f; oy = 0f
         val a = pSol + (if (yatay) 10 else 12) * u; val b = W - pSag - (if (yatay) 10 else 12) * u; val y0 = pUst + 10 * u; val y1 = H - pAlt - 14 * u; val or = (a + b) / 2; val g = min(b - a, 400 * u) / 2; val ge = if (yatay) min(b - a, 740 * u) / 2 else g
         when (st) {
             St.MENU -> menu(a, b, y0, y1); St.KOS -> hud(a, b)
@@ -233,19 +233,32 @@ class Arayuz(val o: Oyun, private val eylem: (String) -> Unit) {
         repeat(kal) { val x = a + 11 * u + it * 25 * u; val z = q + 9 * u; c.drawCircle(x, z + 1.6f * u, 10.5f * u, dol(0, 90)); c.drawCircle(x, z, 10.5f * u, dol(0xff1838a8.toInt())); c.drawCircle(x, z, 6.6f * u, dol(-1)); c.drawCircle(x, z, 4.6f * u, dol(0xff58b8ee.toInt())); c.drawCircle(x, z, 2.2f * u, dol(0xff10131f.toInt())); c.drawCircle(x - 4 * u, z - 5 * u, 1.8f * u, dol(-1, 170)) }; if (kal > 0) q += 28 * u
         for (i in 0..3) if (guc[i] > 0) q += gucHalka(a, q, i)
         yz.orta(c, sayi(puan), m, y + 2 * u, 25 * u, KREM, true); if (kat > 1) yz.orta(c, "x$kat", m, y + 39 * u, 14 * u, SARI, true)
-        if (!olu) bossCubugu(y + 62 * u)
+        if (!olu && !(kartBos && kartT < 1.9f)) bossCubugu(y + 62 * u)
         if (st == St.KOS && !olu) yuvarlak(b - 25 * u, y + 20 * u, 50f, 0xfff0a51e.toInt(), 1, "mola")
     }
     /** boss adı ve ne kadar kaldığı */
     private fun bossCubugu(y: Float) {
         if (bosAd.isEmpty()) return
         val m = W / 2; val g = min(120 * u, W * .3f); kutu(m - g - 10 * u, y, m + g + 10 * u, y + 38 * u, 12 * u, dol(0xff10163a.toInt(), 175)); yz.orta(c, bosAd, m, y + 5 * u, 13 * u, 0xffffc9a0.toInt(), true)
-        kutu(m - g, y + 25 * u, m + g, y + 32 * u, 3.5f * u, dol(0xff2a3160.toInt())); kutu(m - g, y + 25 * u, m - g + 2 * g * max(.04f, 1 - bosK.toFloat()), y + 32 * u, 3.5f * u, dol(0xffe0503c.toInt()))
+        kutu(m - g, y + 25 * u, m + g, y + 32 * u, 3.5f * u, dol(0xff2a3160.toInt())); if (canG > .02f) kutu(m - g, y + 25 * u, m - g + 2 * g * canG, y + 32 * u, 3.5f * u, dol(0xffe0503c.toInt()))
+        for (i in 1 until bosCan0) { val x = m - g + 2 * g * i / bosCan0; hat(x, y + 25 * u, x, y + 32 * u, cizgi(0xff10163a.toInt(), 2f * u)) }
+    }
+    /** sinematik başlık: bossta üstten alttan perde, diyarda işlemeli ad */
+    private fun kartCiz() {
+        val sure = if (kartBos) 2.1f else 1.8f; if (kartT > sure || st != St.KOS || kart.isEmpty()) return
+        val q = min(1f, kartT / .28f); val s = min(1f, (sure - kartT) / .3f); val a = q * s; val e = 1 - (1 - q) * (1 - q) * (1 - q); val al = (a * 255).toInt().coerceIn(0, 255)
+        var h = (if (kartBos) 38 else 27) * u; val g = yz.en(kart, h); val en = W - pSol - pSag - 44 * u; if (g > en) h *= en / g
+        val y = H * (if (yatay) .22f else .235f); val b = min(en, yz.en(kart, h) + 40 * u) / 2 * e
+        if (kartBos) { val p1 = H * .034f * e * s; c.drawRect(0f, 0f, W, p1, dol(0xff0b0d20.toInt())); c.drawRect(0f, H - p1, W, H, dol(0xff0b0d20.toInt())); kutu(W / 2 - b - 10 * u, y - 14 * u, W / 2 + b + 10 * u, y + h + 38 * u, 14 * u, dol(0xff10163a.toInt(), (al * .72f).toInt())) }
+        val k = if (sakin) 1f else 1.25f - .25f * e; c.save(); c.scale(k, k, W / 2, y + h / 2); yz.orta(c, kart, W / 2, y, h, if (kartBos) 0xffffb48a.toInt() else KREM, true, al); c.restore()
+        val z = y + h + 9 * u; val d = cizgi(if (kartBos) 0xffe0503c.toInt() else SARI, 2.4f * u, 8 * u, 5 * u); d.alpha = al; hat(W / 2 - b, z, W / 2 + b, z, d)
+        if (kartAlt.isNotEmpty()) { var hh = 13.5f * u; val w = yz.en(kartAlt, hh); if (w > en) hh *= en / w; yz.orta(c, kartAlt, W / 2, z + 8 * u, hh, KREM, true, al) }
     }
     private fun bildirimler() {
+        kartCiz()
         if (bilT < 1.5f && bil.isNotEmpty() && (st == St.KOS || st == St.MENU)) {
             val k = bilT / 1.5f; val s = if (sakin) 1f else if (k < .14f) .4f + .72f * k / .14f else if (k < .22f) 1.12f - .12f * (k - .14f) / .08f else 1f; val a = if (k < .1f) k * 10 else if (k > .78f) (1 - k) / .22f else 1f; var h = 18 * u; val e = yz.en(bil, h); val g = W - pSol - pSag - 40 * u; if (e > g) h *= g / e
-            val y = H * (if (yatay) .25f else .205f) - (if (k > .78f) (k - .78f) * 90 * u else 0f); c.save(); c.scale(s, s, W / 2, y + h / 2); yz.orta(c, bil, W / 2, y, h, KREM, true, (a * 255).toInt().coerceIn(0, 255)); c.restore()
+            val y = H * (if (yatay) (if (kartT < 2f) .47f else .25f) else if (kartT < 2f) .335f else .205f) - (if (k > .78f) (k - .78f) * 90 * u else 0f); c.save(); c.scale(s, s, W / 2, y + h / 2); yz.orta(c, bil, W / 2, y, h, KREM, true, (a * 255).toInt().coerceIn(0, 255)); c.restore()
         }
         if (ipu.isNotEmpty() && st == St.KOS) {
             val h = 12.5f * u; val l = yz.bol(ipu, h, min(W - 90 * u, 310 * u)); val g = l.maxOf { yz.en(it, h) } / 2 + 30 * u; val ok = if (ipOk.isEmpty()) 0f else 44 * u; val b = ok + l.size * 25 * u + 24 * u; val a = min(1f, ipT * 7); val y = H * (if (ipu.startsWith("Buradan")) (if (yatay) .64f else .7f) else if (yatay) .33f else .29f) + (1 - a) * 12 * u; val m = W / 2

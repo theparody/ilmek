@@ -78,7 +78,7 @@ class AnaEkran : Activity() {
             val s = sahne; val m = motor; if (hata.isNotEmpty() || s == null || m == null) return
             val t = System.nanoTime(); val ham = (t - son) / 1e9; val gt = kis(ham, .001, .05); son = t; s.sakin = arayuz.sakin; val st: St; val pz: Double
             synchronized(oyun) { oyun.kare(gt); st = oyun.st; if (st != St.DUR || sonSt != st) s.kur(gt); pz = oyun.pz }
-            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; m.ciz(s.cik, pz); if (st == St.DUR) SystemClock.sleep(90) // duran sahneyi tam hız çizip pili ve işlemciyi yorma
+            if (st != sonSt) Log.i("ILMEK", "ekran $st"); sonSt = st; val ip = oyun.ipuc; if (ip != sonIp) { sonIp = ip; if (ip.isNotEmpty()) Log.i("ILMEK", "ipucu ${oyun.ipucOk} $ip") }; s.sade = m.kalite >= 3; m.ciz(s.cik, pz); if (st == St.DUR) SystemClock.sleep(90) // duran sahneyi tam hız çizip pili ve işlemciyi yorma
             val takilma = ham > .1 && oncekiKare < .1; oncekiKare = ham // tek seferlik takılma ölçüye girmesin
             if (st != St.DUR && t - bas > 1_500_000_000L && !takilma && !kilit) {
                 kareT += min(ham, .3)

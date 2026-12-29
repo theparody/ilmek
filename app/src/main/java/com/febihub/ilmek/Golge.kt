@@ -19,14 +19,16 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h1(i),
 """
 // parça gölgelendiricilerin ortak ışığı: gölge, kabartma, keçe tüyü, sis
 const val GF = GC + """uniform highp sampler2DShadow uSh;in vec3 vW,vQ;out vec4 o;
-float shd(vec3 w){vec3 q=(uL*vec4(w,1.)).xyz*.5+.5;if(q.x<.01||q.x>.99||q.y<.01||q.y>.99||q.z>1.)return 1.;q.z-=.0014;
+float shg(vec3 w){vec3 q=(uL*vec4(w,1.)).xyz*.5+.5;if(q.x<.01||q.x>.99||q.y<.01||q.y>.99||q.z>1.)return 1.;q.z-=.0014;
 vec2 e=1.3/vec2(textureSize(uSh,0));
 return .25*(texture(uSh,q+vec3(-e.x,-e.y*.4,0))+texture(uSh,q+vec3(e.x*.4,-e.y,0))+texture(uSh,q+vec3(e.x,e.y*.4,0))+texture(uSh,q+vec3(-e.x*.4,e.y,0)));}
+// yolun ve tepelerin üstünden ağır ağır geçen bulut gölgeleri
+float shd(vec3 w){return shg(w)*mix(.5,1.,smoothstep(.36,.6,ns(vec2(w.x+uC.z*1.5,w.z+uC.w)*.042)));}
 vec3 bmp(vec3 N,float h){vec3 a=dFdx(vW),b=dFdy(vW),r=cross(b,N),s=cross(N,a);float d=dot(a,r);return normalize(abs(d)*N-sign(d)*(dFdx(h)*r+dFdy(h)*s));}
 vec3 lit(vec3 c,vec3 N,vec3 V,float s,float z,float k){
 vec3 a=mix(uS[2],uS[3],k),u=mix(uS[0],uS[1],k);float f=1.-abs(dot(N,V));
 return c*(mix(mix(uS[4],uS[5],k),a,N.y*.5+.5)+u*s*clamp(dot(N,L)*.8+.2,0.,1.))+z*f*f*f*(c*.6+.12)*(a+u*.4*s);}
-vec4 fin(vec3 c,float a,float k){float d=length(vQ)*.0088;c=mix(c,mix(uS[6]*1.25,uS[7],k),1.-exp(-d*d*d));
+vec4 fin(vec3 c,float a,float k){float d=length(vQ)*.0076;c=mix(c,mix(uS[6]*1.25,uS[7],k),1.-exp(-d*d*d));
 c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return vec4(pow(clamp(c,0.,1.),vec3(.4545)),a);}
 """
 // nesneler: yüzü etkin olmayanlar yola yatıp tebeşir çizimine döner
@@ -198,8 +200,10 @@ c*=1.25-.25*k;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),ve
 const val FD = """in vec2 v;out vec4 o;uniform sampler2D uT;uniform vec4 uD;void main(){vec2 u=v*.5+.5;vec4 s=vec4(0);
 if(uD.z>0.){for(int i=0;i<4;i++)s+=vec4(texture(uT,u+uD.xy*(vec2(i%2,i/2)-.5)).rgb,0)*.25;s.a=clamp((max(s.r,max(s.g,s.b))-uD.z)*3.,0.,1.);}
 else{s=texture(uT,u)*.227;for(int i=1;i<5;i++){vec2 d=uD.xy*float(i);float w=i==1?.194:i==2?.121:i==3?.054:.016;s+=(texture(uT,u+d)+texture(uT,u-d))*w;}}o=s;}"""
-const val FC = """in vec2 v;out vec4 o;uniform sampler2D uT,uB2;uniform vec4 uD,uF;void main(){vec2 u=v*.5+.5;float r=dot(v,v);
+const val FC = """in vec2 v;out vec4 o;uniform sampler2D uT,uB2;uniform vec4 uD,uF,uK;void main(){vec2 u=v*.5+.5;float r=dot(v,v);
 vec2 z=u+(u-.5)*uD.z*.035*r;vec3 c=texture(uT,z).rgb;if(uD.z>.01){c.r=texture(uT,z+(u-.5)*.005*uD.z).r;c.b=texture(uT,z-(u-.5)*.005*uD.z).b;}
 vec4 b=texture(uB2,z);c=mix(c,b.rgb,uD.w*clamp(smoothstep(.66,.95,u.y)*.75+smoothstep(.1,0.,u.y),0.,1.));c+=b.rgb*b.a*uD.x;
+// güneşten taşan ışık demetleri
+if(uD.y>0.){vec2 g=vec2(.15/(uK.x*uK.y),(.27+uK.z)/uK.y)*.5+.5,d=(g-u)*.085,q=u;vec3 w=vec3(0);float e=1.;for(int i=0;i<10;i++){q+=d;vec4 s=texture(uB2,q);w+=s.rgb*s.a*e;e*=.9;}c+=w*uD.y*smoothstep(1.35,.2,length((u-g)*vec2(uK.x,1.)));}
 c*=1.-.2*r*r*.5;c=mix(c,uF.rgb,uF.a*smoothstep(.1,1.6,r));float ly=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(ly),c,1.13),0.);c*=mix(vec3(.95,.98,1.06),vec3(1.05,1.,.95),smoothstep(.1,.8,ly));c=mix(c,c*c*(3.-2.*c),.3);vec3 q=fract(vec3(gl_FragCoord.xyx)*.1031);q+=dot(q,q.yzx+33.33);o=vec4(c+(fract((q.x+q.y)*q.z)-.5)/200.,1);}"""
 }
